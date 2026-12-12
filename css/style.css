@@ -144,6 +144,33 @@ h1, h2, h3, p { margin: 0; }
 .legend { font-size: 15px; color: var(--soft); margin-top: 6px; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: middle; }
 
+/* Unit cards open the unit */
+.unit { padding: 0; overflow: hidden; }
+.unit-open {
+  display: block; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; background: transparent; text-align: left; border-radius: 14px;
+}
+.unit-open:active { background: var(--sun-pale); }
+.unit-open .unit-top, .unit-open .bar { display: flex; }
+.unit-open .bar { display: block; }
+.unit .story-btn { margin: 0 14px 12px; width: calc(100% - 28px); }
+.chev { font-size: 22px; font-weight: 900; color: var(--sun); margin-left: 4px; }
+.units-hint { margin: -4px 0 10px; }
+.cando { font-size: 17px; color: var(--soft); margin: -4px 0 12px; }
+.word-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.word-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 14px;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; box-shadow: var(--shadow);
+}
+.word-row:active { transform: translateY(2px); box-shadow: none; }
+.wr-pic { font-size: 34px; width: 52px; text-align: center; flex: none; line-height: 1; }
+.wr-pic.multi { font-size: 22px; letter-spacing: -2px; white-space: nowrap; }
+.wr-text { flex: 1; min-width: 0; }
+.wr-es { display: block; font-size: 19px; font-weight: 800; }
+.wr-en { display: block; font-size: 15px; color: var(--soft); }
+.wr-status { font-size: 20px; font-weight: 900; width: 28px; text-align: center; flex: none; }
+.st-learned { color: var(--leaf); }
+.st-new { color: #a08f80; }
+
 /* ---------- Lesson ---------- */
 .lesson-top { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
 .progress { flex: 1; height: 16px; background: rgba(255, 255, 255, 0.9); border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }

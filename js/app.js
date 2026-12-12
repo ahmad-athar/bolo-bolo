@@ -2,7 +2,7 @@
 import { loadContent } from './content.js';
 import * as store from './store.js';
 import { buildSession, poolFor } from './lesson.js';
-import { grade, introduce, isMastered, isLearned } from './srs.js';
+import { grade, introduce, isMastered, isLearned, isDue } from './srs.js';
 import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen } from './speech.js';
 import { characterHTML, castInfo, castKey } from './characters.js';
 import { esc, checkTyped, checkSpoken } from './text.js';
@@ -156,10 +156,13 @@ function showChild(id) {
           ${characterHTML('Lola', 'char tiny')}<span><b>New story!</b> <span lang="es">${esc(content.stories.get(ready.n).title)}</span></span></button>` : '';
       })()}
       <h2 class="h2">Units</h2>
+      <p class="hint units-hint">Tap any unit to practise it, in any order.</p>
       <ol class="units">${s.byUnit.map(u => `
         <li class="unit">
-          <div class="unit-top"><span>${u.n}. ${esc(u.theme)}</span><span class="unit-num">⭐ ${u.mastered}/${u.total}</span></div>
-          <div class="bar"><i class="learned" style="width:${pct(u.learned, u.total)}%"></i><i class="mastered" style="width:${pct(u.mastered, u.total)}%"></i></div>
+          <button class="unit-open" data-action="unit" data-unit="${u.n}" aria-label="Unit ${u.n}: ${esc(u.theme)}. ${u.learned} of ${u.total} learned, ${u.mastered} mastered. Open to practise.">
+            <span class="unit-top"><span>${u.n}. ${esc(u.theme)}</span><span class="unit-num">⭐ ${u.mastered}/${u.total} <span class="chev" aria-hidden="true">›</span></span></span>
+            <span class="bar"><i class="learned" style="width:${pct(u.learned, u.total)}%"></i><i class="mastered" style="width:${pct(u.mastered, u.total)}%"></i></span>
+          </button>
           ${content.stories.has(u.n) ? storyButton(p, u) : ''}
         </li>`).join('')}
       </ol>
@@ -169,10 +172,11 @@ function showChild(id) {
 
 // ---------- Lessons ----------
 
-function startLesson() {
+function startLesson(unit = null) {
   const p = store.getProfile(current);
   if (!p) return showPick();
-  const steps = buildSession({ content, profile: p, progress: store.getProgress(p.id) });
+  unit = Number(unit) || null;
+  const steps = buildSession({ content, profile: p, progress: store.getProgress(p.id), unit });
   if (!steps.length) {
     view('empty', `
       <main class="done"><div class="confetti">🌙</div><h1 class="logo small">All done for today</h1>
@@ -180,7 +184,7 @@ function startLesson() {
       <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back</button></main>`);
     return;
   }
-  lesson = { p, steps, i: 0, locked: false, tries: 0, right: 0, graded: 0, newWords: steps.filter(s => s.kind === 'intro').length };
+  lesson = { p, unit, steps, i: 0, locked: false, tries: 0, right: 0, graded: 0, newWords: steps.filter(s => s.kind === 'intro').length };
   showStep();
 }
 
@@ -284,7 +288,9 @@ function shuffled(arr) {
 function record(s, ok) {
   const L = lesson;
   if (s.graded && !s.retry) {
-    grade(store.cardFor(L.p.id, s.id), ok, Date.now());
+    const card = store.cardFor(L.p.id, s.id);
+    const now = Date.now();
+    grade(card, ok, now, { practice: !isDue(card, now) });
     store.save();
     L.graded++;
     if (ok) L.right++;
@@ -402,15 +408,61 @@ function finishLesson() {
     <main class="done">
       <div class="confetti" aria-hidden="true">🎉</div>
       <h1 class="logo small">¡Terminaste!</h1>
-      <p class="sub">You finished today's lesson.</p>
+      <p class="sub">${L.unit ? `You finished practising Unit ${L.unit}: ${esc(content.units.find(u => u.n === L.unit)?.theme || '')}.` : "You finished today's lesson."}</p>
       <div class="stats">
         <div class="stat"><b>🆕 ${L.newWords}</b><span>new words</span></div>
         <div class="stat"><b>✅ ${L.right}/${L.graded}</b><span>right first time</span></div>
         <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
       </div>
+      ${L.unit ? `<button class="secondary" data-action="unit-start" data-unit="${L.unit}"><span aria-hidden="true">🔁</span> Do Unit ${L.unit} again</button>` : ''}
       <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back to my page</button>
     </main>`);
   speak('¡Muy bien!');
+}
+
+// ---------- A unit's page: practise it, read its story, hear its words ----------
+
+function showUnit(n) {
+  const p = store.getProfile(current);
+  if (!p) return showPick();
+  n = Number(n);
+  const u = stats(p).byUnit.find(x => x.n === n);
+  if (!u) return showChild(current);
+  lesson = null;
+  const prog = store.getProgress(p.id);
+  const words = poolFor(content, p.mode).filter(w => w.unit === n);
+  const label = u.learned === 0 ? `Start Unit ${n}` : u.learned < u.total ? `Practise Unit ${n}` : `Redo Unit ${n}`;
+  const status = w => {
+    const c = prog[w.id];
+    if (isMastered(c)) return { icon: '⭐', text: 'mastered' };
+    if (isLearned(c)) return { icon: '✓', text: 'learned' };
+    return { icon: '•', text: 'new' };
+  };
+  view('unit', `
+    <header class="top row">${backButton('open-current', 'Back to my page')}
+      <h1 class="hello">Unit ${n}: ${esc(u.theme)}</h1></header>
+    <main>
+      ${u.canDo ? `<p class="cando"><b>By the end:</b> ${esc(u.canDo)}</p>` : ''}
+      <div class="stats">
+        <div class="stat"><b>📚 ${u.learned}/${u.total}</b><span>learned</span></div>
+        <div class="stat"><b>⭐ ${u.mastered}</b><span>mastered</span></div>
+        <div class="stat"><b>🆕 ${u.total - u.learned}</b><span>still new</span></div>
+      </div>
+      <button class="primary huge" data-action="unit-start" data-unit="${n}">${label}</button>
+      ${content.stories.has(n) ? storyButton(p, u) : ''}
+      <h2 class="h2">Words in this unit</h2>
+      <p class="hint">Tap a word to hear it.</p>
+      <ul class="word-list">${words.map(w => {
+        const st = status(w);
+        return `
+        <li><button class="word-row" data-action="hear-word" data-id="${esc(w.id)}" aria-label="${esc(w.es)}, ${esc(w.en)}, ${st.text}. Tap to hear.">
+          <span class="wr-pic${multi(w.pic) ? ' multi' : ''}" aria-hidden="true">${esc(w.pic || '🔤')}</span>
+          <span class="wr-text"><span class="wr-es" lang="es">${esc(w.es)}</span><span class="wr-en">${esc(w.en)}</span></span>
+          <span class="wr-status st-${st.text}" aria-hidden="true" title="${st.text}">${st.icon}</span>
+        </button></li>`;
+      }).join('')}</ul>
+      <p class="legend">⭐ mastered · ✓ learned · • new</p>
+    </main>`);
 }
 
 
@@ -674,7 +726,16 @@ app.addEventListener('click', e => {
     case 'pick': return showPick();
     case 'parents': return showParents();
     case 'start': return startLesson();
-    case 'quit': stopReading(); story = null; return showChild(current);
+    case 'quit': {
+      stopReading();
+      story = null;
+      if (lesson?.unit) return showUnit(lesson.unit);
+      return showChild(current);
+    }
+    case 'unit': return showUnit(b.dataset.unit);
+    case 'unit-start': return startLesson(b.dataset.unit);
+    case 'open-current': return showChild(current);
+    case 'hear-word': { const w = word(b.dataset.id); return w && speak(voiceText(w)); }
     case 'story': return startStory(b.dataset.unit);
     case 'story-next': return storyMove(1);
     case 'story-back': return storyMove(-1);
@@ -727,7 +788,8 @@ app.addEventListener('submit', e => {
 
 // Android's back button steps back inside the app instead of closing it.
 function goBack() {
-  if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done'].includes(screen)) { stopReading(); story = null; return showChild(current); }
+  if (screen === 'lesson' && lesson?.unit) return showUnit(lesson.unit);
+  if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done', 'unit'].includes(screen)) { stopReading(); story = null; return showChild(current); }
   if (screen !== 'pick') return showPick();
 }
 

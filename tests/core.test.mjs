@@ -146,3 +146,32 @@ test('the Unit 1 story only uses words the children met in Unit 1', () => {
   const used = content.stories.get(1).pages.flatMap(p => p.lines.flatMap(l => tokens(l.es)));
   assert.deepEqual([...new Set(used.filter(x => !known.has(x)))], []);
 });
+
+test('a unit lesson covers only that unit, and any unit can be started first', () => {
+  const steps = buildSession({ content, profile: { mode: 'older' }, progress: {}, now: Date.now(), rng: seeded(3), unit: 5 });
+  assert.ok(steps.length > 0);
+  assert.ok(steps.every(s => content.byId.get(s.id).unit === 5), 'only Unit 5 words');
+  assert.equal(steps.filter(s => s.kind === 'intro').length, 5, 'new Unit 5 words are taught, out of order');
+});
+
+test('redoing a finished unit practises its words even when none are due', () => {
+  const now = Date.now();
+  const unit1 = poolFor(content, 'young').filter(w => w.unit === 1);
+  const progress = {};
+  for (const w of unit1) progress[w.id] = { ...newCard(), introduced: now - 20 * DAY, box: 4, due: now + 5 * DAY };
+  const steps = buildSession({ content, profile: { mode: 'young' }, progress, now, rng: seeded(9), unit: 1 });
+  assert.equal(steps.filter(s => s.kind === 'intro').length, 0);
+  assert.equal(steps.filter(s => s.graded).length, 8, 'a full set of practice questions');
+  assert.ok(steps.every(s => content.byId.get(s.id).unit === 1));
+});
+
+test('practising a word early counts the answer but keeps its review schedule', () => {
+  const now = new Date(2027, 0, 4, 10).getTime();
+  const c = { ...newCard(), introduced: now - 10 * DAY, box: 3, due: now + 2 * DAY };
+  grade(c, true, now, { practice: true });
+  assert.equal(c.box, 3);
+  assert.equal(c.due, now + 2 * DAY);
+  assert.equal(c.right, 1);
+  grade(c, false, now, { practice: true });
+  assert.equal(c.box, 1, 'a wrong answer still brings it back sooner');
+});

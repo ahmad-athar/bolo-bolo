@@ -1,6 +1,8 @@
-// Builds one daily session: new words first (taught before tested), then practice
-// that mixes the new words with reviews that are due, then a recall round for the new words.
-import { isDue } from './srs.js';
+// Builds one session: new words first (taught before tested), then practice that mixes
+// the new words with reviews, then a recall round for the new words.
+// Without a unit it's the daily lesson across the course. With a unit it covers only that
+// unit, so any unit can be started, or redone, at any time and in any order.
+import { isDue, isLearned } from './srs.js';
 import { canType } from './text.js';
 
 export const SETTINGS = {
@@ -37,17 +39,26 @@ function distractors(word, pool, field, count, rng) {
   return out;
 }
 
-export function buildSession({ content, profile, progress, now = Date.now(), rng = Math.random }) {
+export function buildSession({ content, profile, progress, now = Date.now(), rng = Math.random, unit = null }) {
   const mode = profile.mode === 'young' ? 'young' : 'older';
   const cfg = SETTINGS[mode];
   const pool = poolFor(content, mode);
   const card = id => progress[id];
+  const unitNo = Number(unit) || null;
+  const scope = unitNo ? pool.filter(w => w.unit === unitNo) : pool;
 
-  const dueAll = pool.filter(w => isDue(card(w.id), now)).sort((a, b) => card(a.id).due - card(b.id).due);
+  const dueAll = scope.filter(w => isDue(card(w.id), now)).sort((a, b) => card(a.id).due - card(b.id).due);
   const due = dueAll.slice(0, cfg.maxReviews);
   // If a lot of reviews have piled up (after a break), catch up before adding new words.
   const nNew = dueAll.length > cfg.maxReviews * 1.5 ? 0 : cfg.newPerDay;
-  const fresh = pool.filter(w => !card(w.id)?.introduced).slice(0, nNew);
+  const fresh = scope.filter(w => !card(w.id)?.introduced).slice(0, nNew);
+  // Redoing a unit: top up with words already learned there, weakest first, even if not due yet.
+  const extra = unitNo
+    ? scope
+        .filter(w => isLearned(card(w.id)) && !isDue(card(w.id), now))
+        .sort((a, b) => card(a.id).box - card(b.id).box || card(a.id).due - card(b.id).due)
+        .slice(0, Math.max(0, cfg.maxReviews - due.length))
+    : [];
 
   const make = (kind, w, extra = {}) => {
     const s = { kind, id: w.id, graded: kind !== 'intro' && kind !== 'say', retry: false, ...extra };
@@ -67,7 +78,7 @@ export function buildSession({ content, profile, progress, now = Date.now(), rng
   const steps = fresh.map(w => make('intro', w));
   const practice = [
     ...fresh.map(recognise),
-    ...due.map(w => ((card(w.id).box || 1) <= 2 ? recognise(w) : recall(w))),
+    ...[...due, ...extra].map(w => ((card(w.id).box || 1) <= 2 ? recognise(w) : recall(w))),
   ];
   steps.push(...shuffle(practice, rng));
   for (const w of fresh) {

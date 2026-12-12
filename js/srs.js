@@ -31,7 +31,14 @@ export function introduce(card, now) {
   return card;
 }
 
-export function grade(card, correct, now) {
+// practice: the child chose to redo a word that isn't due yet. A right answer is counted but
+// doesn't move the word up early (that would spoil the spacing); a wrong answer still counts.
+export function grade(card, correct, now, { practice = false } = {}) {
+  if (practice && correct && card.introduced && card.due > now) {
+    card.seen++;
+    card.right++;
+    return card;
+  }
   if (!card.introduced) introduce(card, now);
   card.seen++;
   const today = dayKey(now);

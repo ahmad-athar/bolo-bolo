@@ -7,6 +7,7 @@ No ads, no accounts, no paid tier. It costs nothing to run.
 - **Teaches before it tests.** Every new word is shown with a picture, the Spanish voice and its meaning before any question.
 - **Spaced repetition.** Words come back after 1, 3, 7 and 21 days. A word counts as *mastered* only when it's answered right on two days at least a week apart.
 - **Speaking practice.** The child hears the word, taps the microphone and says it. Checking is lenient, because speech recognisers are trained mostly on adult voices.
+- **Any unit, any order.** Tap a unit on a child's page to start it, practise it or redo it, with its word list and story. Redoing words early doesn't upset the review schedule.
 - **Works offline** once opened, except speaking practice, which needs internet.
 - **Lessons come from your spreadsheet.** The words live in `content/words.csv`, exported from the *Spanish A1 word list* Sheet.
 
