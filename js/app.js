@@ -19,6 +19,8 @@ let content = null;
 let screen = 'loading';
 let current = null; // id of the child whose page is open
 let lesson = null;
+let userActed = false;
+['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { userActed = true; }, { capture: true, passive: true }));
 
 const word = id => content.byId.get(id);
 // "tengo … años" can't be read out as it stands, so the voice reads the example instead.
@@ -31,6 +33,13 @@ function view(name, html) {
   screen = name;
   app.innerHTML = html;
   window.scrollTo(0, 0);
+  // Screen readers and keyboards start at the new screen's heading (only after a tap or key press,
+  // so the first screen doesn't grab focus on its own).
+  const heading = userActed && app.querySelector('h1, .prompt');
+  if (heading) {
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  }
 }
 
 // Pictures made of two emoji (👋🚪) are drawn a little smaller so they fit.
@@ -42,7 +51,7 @@ function picHTML(w, cls = 'pic') {
 }
 
 function backButton(action, label = 'Back') {
-  return `<button class="back" data-action="${action}" aria-label="${label}">←</button>`;
+  return `<button class="back" data-action="${action}" aria-label="${label}" title="${label}"><span aria-hidden="true">←</span></button>`;
 }
 
 // ---------- Who's learning ----------
@@ -56,14 +65,14 @@ function showPick() {
     <header class="top"><h1 class="logo">¡Hola!</h1><p class="sub">Who's learning today?</p></header>
     <main class="stack">
       ${ps.map(p => `
-        <button class="kid" data-action="open" data-id="${esc(p.id)}">
-          <span class="avatar">${esc(p.avatar)}</span>
+        <button class="kid" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${store.currentStreak(p)} ${daysWord(store.currentStreak(p))} in a row">
+          <span class="avatar" aria-hidden="true">${esc(p.avatar)}</span>
           <span class="kid-name">${esc(p.name)}</span>
-          <span class="kid-meta">🔥 ${store.currentStreak(p)}</span>
+          <span class="kid-meta" aria-hidden="true">🔥 ${store.currentStreak(p)}</span>
         </button>`).join('')}
       <button class="ghost" data-action="add">+ Add a child</button>
     </main>
-    <footer class="foot"><button class="link" data-action="parents">For grown-ups</button>
+    <footer class="foot"><button class="secondary" data-action="parents">For grown-ups</button>
       ${framed ? '<p class="foot-note">Preview: speaking practice, offline use and backups work once the app is installed on the phone.</p>' : ''}</footer>`);
 }
 
@@ -168,7 +177,8 @@ function startLesson() {
 }
 
 function optionButtons(s, field) {
-  return s.options.map(id => `<button class="opt" data-action="answer" data-id="${esc(id)}">${esc(word(id)[field])}</button>`).join('');
+  const lang = field === 'es' ? ' lang="es"' : '';
+  return s.options.map(id => `<button class="opt" data-action="answer" data-id="${esc(id)}"${lang}>${esc(word(id)[field])}</button>`).join('');
 }
 
 function showStep() {
@@ -185,20 +195,28 @@ function showStep() {
     body = `
       <p class="prompt">New word</p>
       ${picHTML(w)}
-      <h2 class="es">${esc(w.es)} <button class="say-btn" data-action="hear" aria-label="Hear it again">🔊</button></h2>
+      <h2 class="es"><span lang="es">${esc(w.es)}</span> <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
       <p class="en">${esc(w.en)}</p>
-      ${!young && w.exEs ? `<div class="example"><p class="ex-es">${esc(w.exEs)} <button class="mini" data-action="hear-ex" aria-label="Hear the example">🔊</button></p><p class="ex-en">${esc(w.exEn)}</p></div>` : ''}
+      ${!young && w.examples.length ? `
+        <div class="example">
+          <p class="ex-title">Examples</p>
+          ${w.examples.map((ex, i) => `
+            <div class="ex-row">
+              <button class="mini" data-action="hear-ex" data-i="${i}" aria-label="Hear example ${i + 1}"><span aria-hidden="true">🔊</span></button>
+              <div><p class="ex-es" lang="es">${esc(ex.es)}</p><p class="ex-en">${esc(ex.en)}</p></div>
+            </div>`).join('')}
+        </div>` : ''}
       ${!young && w.note ? `<p class="note">💡 ${esc(w.note)}</p>` : ''}
       <button class="primary" data-action="next">Next</button>`;
   } else if (s.kind === 'listenPick') {
     body = `
       <p class="prompt">Listen and tap the picture</p>
-      <button class="say-btn big" data-action="hear" aria-label="Hear it again">🔊</button>
-      <div class="grid pics">${s.options.map(id => `<button class="opt pic-opt${multi(word(id).pic) ? ' multi' : ''}" data-action="answer" data-id="${esc(id)}">${esc(word(id).pic)}</button>`).join('')}</div>`;
+      <button class="say-btn big" data-action="hear"><span class="say-icon" aria-hidden="true">🔊</span><span class="btn-label">Listen</span></button>
+      <div class="grid pics">${s.options.map(id => `<button class="opt pic-opt${multi(word(id).pic) ? ' multi' : ''}" data-action="answer" data-id="${esc(id)}" aria-label="${esc(word(id).en)}"><span aria-hidden="true">${esc(word(id).pic)}</span></button>`).join('')}</div>`;
   } else if (s.kind === 'listenMeaning') {
     body = `
       <p class="prompt">Listen. What does it mean?</p>
-      <button class="say-btn big" data-action="hear" aria-label="Hear it again">🔊</button>
+      <button class="say-btn big" data-action="hear"><span class="say-icon" aria-hidden="true">🔊</span><span class="btn-label">Listen</span></button>
       <div class="list">${optionButtons(s, 'en')}</div>`;
   } else if (s.kind === 'chooseSpanish') {
     body = `
@@ -212,17 +230,17 @@ function showStep() {
       ${picHTML(w, 'pic small')}
       <h2 class="en-big">${esc(w.en)}</h2>
       <form id="typeForm" class="type-form">
-        <input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="Escribe aquí">
-        <div class="accents">${ACCENT_KEYS.map(c => `<button type="button" class="key" data-action="key" data-key="${c}">${c}</button>`).join('')}</div>
+        <input id="answer" aria-label="Your answer in Spanish" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="Escribe aquí">
+        <div class="accents">${ACCENT_KEYS.map(c => `<button type="button" class="key" data-action="key" data-key="${c}" aria-label="Type ${c}">${c}</button>`).join('')}</div>
         <button class="primary" type="submit">Check</button>
-        <button type="button" class="link" data-action="dontknow">I don't know</button>
+        <button type="button" class="secondary" data-action="dontknow">I don't know</button>
       </form>`;
   } else if (s.kind === 'say') {
     const mic = micOK();
     body = `
       <p class="prompt">${young ? 'Listen, then say it!' : 'Say it out loud'}</p>
       ${picHTML(w)}
-      <h2 class="es">${esc(w.es)} <button class="say-btn" data-action="hear" aria-label="Hear it again">🔊</button></h2>
+      <h2 class="es"><span lang="es">${esc(w.es)}</span> <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
       ${mic ? `<button class="mic" data-action="mic"><span class="mic-icon">🎤</span><span class="mic-label">Tap and speak</span></button>
                <p class="hint" id="micHint"></p>`
             : `<p class="hint">Say it out loud, then tap Next.</p>`}
@@ -231,11 +249,11 @@ function showStep() {
 
   view('lesson', `
     <header class="lesson-top">
-      <button class="close" data-action="quit" aria-label="Stop the lesson">✕</button>
-      <div class="progress" role="progressbar" aria-valuenow="${pct(L.i, L.steps.length)}"><i style="width:${pct(L.i, L.steps.length)}%"></i></div>
+      <button class="close" data-action="quit" aria-label="Stop the lesson" title="Stop the lesson"><span aria-hidden="true">✕</span></button>
+      <div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(L.i, L.steps.length)}"><i style="width:${pct(L.i, L.steps.length)}%"></i></div>
     </header>
     <main class="lesson ${esc(s.kind)}">${body}</main>
-    <div class="feedback" id="fb" hidden></div>`);
+    <div class="feedback" id="fb" role="status" hidden></div>`);
 
   if (s.kind === 'intro') {
     introduce(store.cardFor(L.p.id, w.id), Date.now());
@@ -471,7 +489,7 @@ app.addEventListener('click', e => {
     case 'quit': return showChild(current);
     case 'next': return next();
     case 'hear': return lesson && speak(voiceText(word(lesson.steps[lesson.i].id)));
-    case 'hear-ex': return lesson && speak(word(lesson.steps[lesson.i].id).exEs);
+    case 'hear-ex': return lesson && speak(word(lesson.steps[lesson.i].id).examples[Number(b.dataset.i) || 0]?.es || '');
     case 'answer': return onAnswer(b);
     case 'key': return insertKey(b.dataset.key);
     case 'dontknow': return onTyped(null);

@@ -30,6 +30,13 @@ test('course loads all 489 words in 12 units', () => {
   assert.equal(ids.size, content.words.length, 'IDs are unique');
 });
 
+test('every word has three example sentences with English', () => {
+  for (const w of content.words) {
+    assert.equal(w.examples.length, 3, w.es);
+    assert.ok(w.examples.every(e => e.es && e.en), w.es);
+  }
+});
+
 test('young pool has only words for both kids, each with a picture', () => {
   const pool = poolFor(content, 'young');
   assert.ok(pool.length > 350);

@@ -30,6 +30,12 @@ export function buildContent(wordsText, unitsText = '') {
       forYoung: (w['For'] || '').toLowerCase().startsWith('both'),
       exEs: w['Example (Spanish)'],
       exEn: w['Example (English)'],
+      // Up to three example sentences, shown under each new word.
+      examples: [
+        [w['Example (Spanish)'], w['Example (English)']],
+        [w['Example 2 (Spanish)'], w['Example 2 (English)']],
+        [w['Example 3 (Spanish)'], w['Example 3 (English)']],
+      ].filter(([es]) => es).map(([es, en]) => ({ es, en: en || '' })),
       note: w['Note'],
     }))
     .filter(w => w.id && w.es && w.en && Number.isFinite(w.unit) && w.unit > 0);

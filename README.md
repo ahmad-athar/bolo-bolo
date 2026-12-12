@@ -57,6 +57,7 @@ Rules for the word list:
 - **ID** must be unique, and must not change once children have started, because progress is saved by ID.
 - **Unit** is a number. Words are taught in the order of the rows.
 - **For** is `Both kids` or `9-year-old`. Only `Both kids` rows that have a **Picture** appear in *Pictures and sounds* mode.
+- Each word can have up to three example sentences (**Example**, **Example 2**, **Example 3**, each in Spanish and English). They appear under the new word in *Reading and typing* mode.
 
 ## 4. Build more with Claude Code
 
