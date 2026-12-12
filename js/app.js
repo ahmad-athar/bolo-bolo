@@ -1,0 +1,529 @@
+// ¡Hola! — a Spanish course for children. Screens, lessons and the grown-ups page.
+import { loadContent } from './content.js';
+import * as store from './store.js';
+import { buildSession, poolFor } from './lesson.js';
+import { grade, introduce, isMastered, isLearned } from './srs.js';
+import { speak, initVoices, voiceInfo, canListen, listen } from './speech.js';
+import { esc, checkTyped, checkSpoken } from './text.js';
+
+const app = document.getElementById('app');
+const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
+const PRAISE = ['¡Muy bien!', '¡Excelente!', '¡Bravo!', '¡Genial!', '¡Perfecto!'];
+const ACCENT_KEYS = ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'];
+
+// Inside another page (such as a preview), the microphone, downloads and offline mode are blocked.
+const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const micOK = () => !framed && canListen();
+
+let content = null;
+let screen = 'loading';
+let current = null; // id of the child whose page is open
+let lesson = null;
+
+const word = id => content.byId.get(id);
+// "tengo … años" can't be read out as it stands, so the voice reads the example instead.
+const voiceText = w => (/\s…\s/.test(w.es) && w.exEs ? w.exEs : w.es);
+const choose = arr => arr[Math.floor(Math.random() * arr.length)];
+const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
+const daysWord = n => (n === 1 ? 'day' : 'days');
+
+function view(name, html) {
+  screen = name;
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function picHTML(w, cls = 'pic') {
+  return w.pic ? `<div class="${cls}" aria-hidden="true">${esc(w.pic)}</div>` : '';
+}
+
+function backButton(action, label = 'Back') {
+  return `<button class="back" data-action="${action}" aria-label="${label}">←</button>`;
+}
+
+// ---------- Who's learning ----------
+
+function showPick() {
+  current = null;
+  lesson = null;
+  const ps = store.profiles();
+  if (!ps.length) return showAddChild(true);
+  view('pick', `
+    <header class="top"><h1 class="logo">¡Hola!</h1><p class="sub">Who's learning today?</p></header>
+    <main class="stack">
+      ${ps.map(p => `
+        <button class="kid" data-action="open" data-id="${esc(p.id)}">
+          <span class="avatar">${esc(p.avatar)}</span>
+          <span class="kid-name">${esc(p.name)}</span>
+          <span class="kid-meta">🔥 ${store.currentStreak(p)}</span>
+        </button>`).join('')}
+      <button class="ghost" data-action="add">+ Add a child</button>
+    </main>
+    <footer class="foot"><button class="link" data-action="parents">For grown-ups</button>
+      ${framed ? '<p class="foot-note">Preview: speaking practice, offline use and backups work once the app is installed on the phone.</p>' : ''}</footer>`);
+}
+
+function showAddChild(first = false) {
+  view('add', `
+    <header class="top">
+      ${first ? '' : backButton('pick')}
+      <h1 class="logo small">${first ? '¡Bienvenidos!' : 'Add a child'}</h1>
+      ${first ? '<p class="sub">Make a profile for each child.</p>' : ''}
+    </header>
+    <main>
+      <form class="card form" id="addForm">
+        <label class="field"><span class="label">Name</span><input name="name" required maxlength="30" autocomplete="off"></label>
+        <fieldset class="field"><legend class="label">Lessons</legend>
+          <label class="choice-row"><input type="radio" name="mode" value="young" checked>
+            <span><b>Pictures and sounds</b><small>No reading or typing. Best for ages 5 to 7.</small></span></label>
+          <label class="choice-row"><input type="radio" name="mode" value="older">
+            <span><b>Reading and typing too</b><small>More words and grammar tips. Best for ages 8 and up.</small></span></label>
+        </fieldset>
+        <fieldset class="field"><legend class="label">Pick an animal</legend>
+          <div class="avatars">${AVATARS.map((a, i) => `
+            <label class="av"><input type="radio" name="avatar" value="${a}" ${i === 0 ? 'checked' : ''}><span>${a}</span></label>`).join('')}
+          </div>
+        </fieldset>
+        <button class="primary" type="submit">Save</button>
+      </form>
+    </main>`);
+  document.getElementById('addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    store.addProfile({ name: f.get('name'), mode: f.get('mode'), avatar: f.get('avatar') });
+    store.askToKeepData();
+    showPick();
+  });
+}
+
+// ---------- A child's page ----------
+
+function stats(p) {
+  const pool = poolFor(content, p.mode);
+  const prog = store.getProgress(p.id);
+  const byUnit = content.units
+    .map(u => {
+      const ws = pool.filter(w => w.unit === u.n);
+      return {
+        ...u,
+        total: ws.length,
+        learned: ws.filter(w => isLearned(prog[w.id])).length,
+        mastered: ws.filter(w => isMastered(prog[w.id])).length,
+      };
+    })
+    .filter(u => u.total);
+  const learned = byUnit.reduce((s, u) => s + u.learned, 0);
+  const mastered = byUnit.reduce((s, u) => s + u.mastered, 0);
+  return { byUnit, learned, mastered, total: pool.length };
+}
+
+function showChild(id) {
+  const p = store.getProfile(id);
+  if (!p) return showPick();
+  current = id;
+  lesson = null;
+  const s = stats(p);
+  const unitNow = s.byUnit.find(u => u.learned < u.total) || s.byUnit[s.byUnit.length - 1];
+  view('child', `
+    <header class="top row">${backButton('pick')}
+      <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello">¡Hola, ${esc(p.name)}!</h1></header>
+    <main>
+      <div class="stats">
+        <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
+        <div class="stat"><b>⭐ ${s.mastered}</b><span>words mastered</span></div>
+        <div class="stat"><b>📚 ${s.learned}</b><span>words learned</span></div>
+      </div>
+      <button class="primary huge" data-action="start">Start today's lesson</button>
+      ${unitNow ? `<p class="now">Now on <b>Unit ${unitNow.n}: ${esc(unitNow.theme)}</b></p>` : ''}
+      <h2 class="h2">Units</h2>
+      <ol class="units">${s.byUnit.map(u => `
+        <li class="unit">
+          <div class="unit-top"><span>${u.n}. ${esc(u.theme)}</span><span class="unit-num">⭐ ${u.mastered}/${u.total}</span></div>
+          <div class="bar"><i class="learned" style="width:${pct(u.learned, u.total)}%"></i><i class="mastered" style="width:${pct(u.mastered, u.total)}%"></i></div>
+        </li>`).join('')}
+      </ol>
+      <p class="legend"><i class="dot learned"></i> learned <i class="dot mastered"></i> mastered</p>
+    </main>`);
+}
+
+// ---------- Lessons ----------
+
+function startLesson() {
+  const p = store.getProfile(current);
+  if (!p) return showPick();
+  const steps = buildSession({ content, profile: p, progress: store.getProgress(p.id) });
+  if (!steps.length) {
+    view('empty', `
+      <main class="done"><div class="confetti">🌙</div><h1 class="logo small">All done for today</h1>
+      <p class="sub">There's nothing to practise right now. Come back tomorrow!</p>
+      <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back</button></main>`);
+    return;
+  }
+  lesson = { p, steps, i: 0, locked: false, tries: 0, right: 0, graded: 0, newWords: steps.filter(s => s.kind === 'intro').length };
+  showStep();
+}
+
+function optionButtons(s, field) {
+  return s.options.map(id => `<button class="opt" data-action="answer" data-id="${esc(id)}">${esc(word(id)[field])}</button>`).join('');
+}
+
+function showStep() {
+  const L = lesson;
+  if (L.i >= L.steps.length) return finishLesson();
+  const s = L.steps[L.i];
+  const w = word(s.id);
+  const young = L.p.mode === 'young';
+  L.locked = false;
+  L.tries = 0;
+  let body = '';
+
+  if (s.kind === 'intro') {
+    body = `
+      <p class="prompt">New word</p>
+      ${picHTML(w)}
+      <h2 class="es">${esc(w.es)} <button class="say-btn" data-action="hear" aria-label="Hear it again">🔊</button></h2>
+      <p class="en">${esc(w.en)}</p>
+      ${!young && w.exEs ? `<div class="example"><p class="ex-es">${esc(w.exEs)} <button class="mini" data-action="hear-ex" aria-label="Hear the example">🔊</button></p><p class="ex-en">${esc(w.exEn)}</p></div>` : ''}
+      ${!young && w.note ? `<p class="note">💡 ${esc(w.note)}</p>` : ''}
+      <button class="primary" data-action="next">Next</button>`;
+  } else if (s.kind === 'listenPick') {
+    body = `
+      <p class="prompt">Listen and tap the picture</p>
+      <button class="say-btn big" data-action="hear" aria-label="Hear it again">🔊</button>
+      <div class="grid pics">${s.options.map(id => `<button class="opt pic-opt" data-action="answer" data-id="${esc(id)}">${esc(word(id).pic)}</button>`).join('')}</div>`;
+  } else if (s.kind === 'listenMeaning') {
+    body = `
+      <p class="prompt">Listen. What does it mean?</p>
+      <button class="say-btn big" data-action="hear" aria-label="Hear it again">🔊</button>
+      <div class="list">${optionButtons(s, 'en')}</div>`;
+  } else if (s.kind === 'chooseSpanish') {
+    body = `
+      <p class="prompt">How do you say this in Spanish?</p>
+      ${picHTML(w, 'pic small')}
+      <h2 class="en-big">${esc(w.en)}</h2>
+      <div class="list">${optionButtons(s, 'es')}</div>`;
+  } else if (s.kind === 'type') {
+    body = `
+      <p class="prompt">Write it in Spanish</p>
+      ${picHTML(w, 'pic small')}
+      <h2 class="en-big">${esc(w.en)}</h2>
+      <form id="typeForm" class="type-form">
+        <input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="Escribe aquí">
+        <div class="accents">${ACCENT_KEYS.map(c => `<button type="button" class="key" data-action="key" data-key="${c}">${c}</button>`).join('')}</div>
+        <button class="primary" type="submit">Check</button>
+        <button type="button" class="link" data-action="dontknow">I don't know</button>
+      </form>`;
+  } else if (s.kind === 'say') {
+    const mic = micOK();
+    body = `
+      <p class="prompt">${young ? 'Listen, then say it!' : 'Say it out loud'}</p>
+      ${picHTML(w)}
+      <h2 class="es">${esc(w.es)} <button class="say-btn" data-action="hear" aria-label="Hear it again">🔊</button></h2>
+      ${mic ? `<button class="mic" data-action="mic"><span class="mic-icon">🎤</span><span class="mic-label">Tap and speak</span></button>
+               <p class="hint" id="micHint"></p>`
+            : `<p class="hint">Say it out loud, then tap Next.</p>`}
+      <button class="${mic ? 'secondary' : 'primary'}" data-action="next">${mic ? 'Skip' : 'Next'}</button>`;
+  }
+
+  view('lesson', `
+    <header class="lesson-top">
+      <button class="close" data-action="quit" aria-label="Stop the lesson">✕</button>
+      <div class="progress" role="progressbar" aria-valuenow="${pct(L.i, L.steps.length)}"><i style="width:${pct(L.i, L.steps.length)}%"></i></div>
+    </header>
+    <main class="lesson ${esc(s.kind)}">${body}</main>
+    <div class="feedback" id="fb" hidden></div>`);
+
+  if (s.kind === 'intro') {
+    introduce(store.cardFor(L.p.id, w.id), Date.now());
+    store.save();
+  }
+  if (['intro', 'listenPick', 'listenMeaning', 'say'].includes(s.kind)) speak(voiceText(w));
+  if (s.kind === 'type') document.getElementById('answer')?.focus();
+}
+
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Saves the result. A wrong answer brings the question back at the end of the lesson.
+function record(s, ok) {
+  const L = lesson;
+  if (s.graded && !s.retry) {
+    grade(store.cardFor(L.p.id, s.id), ok, Date.now());
+    store.save();
+    L.graded++;
+    if (ok) L.right++;
+  }
+  if (!ok && !s.retry) L.steps.push({ ...s, retry: true, options: s.options ? shuffled(s.options) : undefined });
+}
+
+function feedback(kind, lines = []) {
+  const fb = document.getElementById('fb');
+  const title = kind === 'good' ? choose(PRAISE) : kind === 'bad' ? '¡Casi! Almost!' : 'Good try!';
+  fb.className = `feedback ${kind}`;
+  fb.hidden = false;
+  fb.innerHTML = `
+    <div class="fb-text"><b>${title}</b>${lines.filter(Boolean).map(l => `<span>${esc(l)}</span>`).join('')}</div>
+    <button class="primary" data-action="next">Continue</button>`;
+  fb.querySelector('button').focus({ preventScroll: true });
+}
+
+function onAnswer(btn) {
+  const L = lesson;
+  if (!L || L.locked) return;
+  L.locked = true;
+  const s = L.steps[L.i];
+  const w = word(s.id);
+  const ok = btn.dataset.id === s.id;
+  app.querySelectorAll('[data-action="answer"]').forEach(el => {
+    el.disabled = true;
+    if (el.dataset.id === s.id) el.classList.add('right');
+  });
+  if (!ok) btn.classList.add('wrong');
+  record(s, ok);
+  const reveal = s.kind === 'listenPick' ? `${w.es} = ${w.en}` : s.kind === 'listenMeaning' ? `${w.es} = ${w.en}` : `${w.en} = ${w.es}`;
+  feedback(ok ? 'good' : 'bad', [ok && s.kind === 'listenPick' ? '' : reveal]);
+  speak(voiceText(w));
+}
+
+function onTyped(value) {
+  const L = lesson;
+  if (!L || L.locked) return;
+  const s = L.steps[L.i];
+  const w = word(s.id);
+  if (value !== null && !value.trim()) return;
+  L.locked = true;
+  const r = value === null ? { ok: false, note: '' } : checkTyped(value, w.es);
+  const input = document.getElementById('answer');
+  input.disabled = true;
+  input.classList.add(r.ok ? 'right' : 'wrong');
+  record(s, r.ok);
+  feedback(r.ok ? 'good' : 'bad', r.ok ? [r.note] : [`The answer is: ${w.es}`]);
+  speak(voiceText(w));
+}
+
+function insertKey(ch) {
+  const input = document.getElementById('answer');
+  if (!input || input.disabled) return;
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+  input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+  input.focus();
+  input.setSelectionRange(start + ch.length, start + ch.length);
+}
+
+async function onMic(btn) {
+  const L = lesson;
+  if (!L || L.locked) return;
+  const s = L.steps[L.i];
+  const w = word(s.id);
+  const label = btn.querySelector('.mic-label');
+  const hint = document.getElementById('micHint');
+  btn.disabled = true;
+  btn.classList.add('listening');
+  label.textContent = 'Listening…';
+  const r = await listen();
+  if (lesson !== L || L.steps[L.i] !== s) return; // moved on meanwhile
+  btn.disabled = false;
+  btn.classList.remove('listening');
+  if (r.ok && checkSpoken(r.heard, w.es)) {
+    L.locked = true;
+    feedback('good', ['You said it!']);
+    return;
+  }
+  if (r.error === 'not-allowed' || r.error === 'service-not-allowed') {
+    label.textContent = 'Microphone is off';
+    hint.textContent = 'Allow the microphone for this app in Chrome, or just say it and tap Skip.';
+    return;
+  }
+  if (r.error === 'network') {
+    label.textContent = 'No internet';
+    hint.textContent = 'Speaking practice needs internet. Say it out loud and tap Skip.';
+    return;
+  }
+  L.tries++;
+  if (L.tries >= 3) {
+    L.locked = true;
+    feedback('okay', [`Keep practising: ${w.es}`]);
+    return;
+  }
+  label.textContent = 'Try again';
+  hint.textContent = r.heard?.[0] ? `I heard "${r.heard[0]}". Listen and try once more.` : "I didn't hear you. Speak a little louder.";
+  speak(voiceText(w));
+}
+
+function next() {
+  if (!lesson) return;
+  lesson.i++;
+  showStep();
+}
+
+function finishLesson() {
+  const L = lesson;
+  store.finishDay(L.p.id);
+  const p = store.getProfile(L.p.id);
+  lesson = null;
+  view('done', `
+    <main class="done">
+      <div class="confetti" aria-hidden="true">🎉</div>
+      <h1 class="logo small">¡Terminaste!</h1>
+      <p class="sub">You finished today's lesson.</p>
+      <div class="stats">
+        <div class="stat"><b>🆕 ${L.newWords}</b><span>new words</span></div>
+        <div class="stat"><b>✅ ${L.right}/${L.graded}</b><span>right first time</span></div>
+        <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
+      </div>
+      <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back to my page</button>
+    </main>`);
+  speak('¡Muy bien!');
+}
+
+// ---------- For grown-ups ----------
+
+function showParents(message = '') {
+  current = null;
+  lesson = null;
+  const v = voiceInfo();
+  const ps = store.profiles();
+  view('parents', `
+    <header class="top row">${backButton('pick')}<h1 class="hello">For grown-ups</h1></header>
+    <main class="stack">
+      ${message ? `<p class="msg">${esc(message)}</p>` : ''}
+      <section class="card">
+        <h2 class="h2">Progress</h2>
+        ${ps.length ? ps.map(p => {
+          const s = stats(p);
+          return `
+          <div class="pp">
+            <h3>${esc(p.avatar)} ${esc(p.name)} <small>${p.mode === 'young' ? 'Pictures and sounds' : 'Reading and typing'}</small></h3>
+            <p>🔥 ${store.currentStreak(p)} ${daysWord(store.currentStreak(p))} in a row · 📚 ${s.learned} learned · ⭐ ${s.mastered} mastered, of ${s.total}</p>
+            <table class="tbl"><thead><tr><th>Unit</th><th>Learned</th><th>Mastered</th></tr></thead>
+              <tbody>${s.byUnit.map(u => `<tr><td>${u.n}. ${esc(u.theme)}</td><td>${u.learned}/${u.total}</td><td>${u.mastered}</td></tr>`).join('')}</tbody></table>
+            <div class="row-btns">
+              <button class="small-btn" data-action="mode" data-id="${esc(p.id)}">Switch to ${p.mode === 'young' ? 'reading and typing' : 'pictures and sounds'}</button>
+              <button class="small-btn danger" data-action="delete" data-id="${esc(p.id)}">Remove</button>
+            </div>
+          </div>`;
+        }).join('') : '<p>No children added yet.</p>'}
+        <p class="hint">A word counts as mastered once your child gets it right on two days at least a week apart.</p>
+      </section>
+      <section class="card">
+        <h2 class="h2">Sound check</h2>
+        <p>${v.ok ? '✅' : '⚠️'} Spanish voice: ${esc(v.label)}</p>
+        <button class="small-btn" data-action="test-voice">🔊 Test the voice</button>
+        ${v.ok ? '' : '<p class="hint">On Android: open Settings, search for "Text-to-speech", choose Google, then Install voice data, and download Spanish (United States or Mexico).</p>'}
+        <p>${micOK() ? '✅ Speaking practice works on this device (it needs internet).' : '⚠️ Speaking practice needs Chrome and an internet connection. Children can still say the words out loud.'}</p>
+      </section>
+      <section class="card">
+        <h2 class="h2">Backup</h2>
+        <p>Progress is saved on this phone only. Save a backup now and then, and keep it somewhere safe.</p>
+        ${framed ? '<p class="hint">Backups work in the installed app, not in this preview.</p>' : ''}
+        <div class="row-btns" ${framed ? 'hidden' : ''}>
+          <button class="small-btn" data-action="export">Save a backup</button>
+          <label class="small-btn">Restore a backup<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+        </div>
+      </section>
+      <p class="foot-note">Course: ${content.words.length} words and phrases in ${content.units.length} units.</p>
+    </main>`);
+  document.getElementById('importFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      store.importData(await f.text());
+      showParents('Backup restored.');
+    } catch (err) {
+      showParents(err.message || 'That file could not be read.');
+    }
+  });
+}
+
+function exportBackup() {
+  const blob = new Blob([store.exportData()], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `hola-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// ---------- Taps ----------
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]');
+  if (!b || b.disabled) return;
+  const id = b.dataset.id;
+  switch (b.dataset.action) {
+    case 'open': return showChild(id);
+    case 'add': return showAddChild();
+    case 'pick': return showPick();
+    case 'parents': return showParents();
+    case 'start': return startLesson();
+    case 'quit': return showChild(current);
+    case 'next': return next();
+    case 'hear': return lesson && speak(voiceText(word(lesson.steps[lesson.i].id)));
+    case 'hear-ex': return lesson && speak(word(lesson.steps[lesson.i].id).exEs);
+    case 'answer': return onAnswer(b);
+    case 'key': return insertKey(b.dataset.key);
+    case 'dontknow': return onTyped(null);
+    case 'mic': return onMic(b);
+    case 'test-voice': return speak('¡Hola! ¿Cómo estás? Me llamo Lola.');
+    case 'export': return exportBackup();
+    case 'mode': {
+      const p = store.getProfile(id);
+      if (p) store.updateProfile(id, { mode: p.mode === 'young' ? 'older' : 'young' });
+      return showParents();
+    }
+    case 'delete': {
+      const p = store.getProfile(id);
+      if (!p) return showParents();
+      if (b.dataset.sure !== 'yes') {
+        b.dataset.sure = 'yes';
+        b.textContent = `Tap again to remove ${p.name} and all their progress`;
+        return;
+      }
+      store.deleteProfile(id);
+      return showParents(`${p.name} was removed.`);
+    }
+  }
+});
+
+app.addEventListener('submit', e => {
+  if (e.target.id === 'typeForm') {
+    e.preventDefault();
+    onTyped(document.getElementById('answer').value);
+  }
+});
+
+// Android's back button steps back inside the app instead of closing it.
+function goBack() {
+  if (screen === 'lesson' || screen === 'done' || screen === 'empty') return showChild(current);
+  if (screen !== 'pick') return showPick();
+}
+
+async function init() {
+  view('loading', '<main class="center"><h1 class="logo">¡Hola!</h1><p class="sub">Loading…</p></main>');
+  initVoices();
+  try {
+    content = await loadContent();
+  } catch (err) {
+    view('error', `<main class="center"><h1 class="logo small">Oops</h1><p class="sub">The lessons could not load. Check the internet connection and try again.</p><p class="hint">${esc(err.message)}</p></main>`);
+    return;
+  }
+  if (!framed) {
+    history.replaceState({ app: 'root' }, '');
+    history.pushState({ app: 'in' }, '');
+    window.addEventListener('popstate', () => { history.pushState({ app: 'in' }, ''); goBack(); });
+  }
+  showPick();
+  if (!framed && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+init();

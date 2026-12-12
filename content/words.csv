@@ -1,0 +1,490 @@
+Unit,Spanish,English,Picture,For,Type,Example (Spanish),Example (English),Note,Checked by native speaker,ID
+1,hola,hello,👋,Both kids,Word,"¡Hola, mamá!","Hello, Mom!",,,U01-01
+1,adiós,goodbye,👋,Both kids,Word,"Adiós, papá.","Goodbye, Dad.",,,U01-02
+1,buenos días,good morning,🌅,Both kids,Phrase,"Buenos días, maestra.","Good morning, teacher.",,,U01-03
+1,buenas tardes,good afternoon,🌤️,Both kids,Phrase,"Buenas tardes, señora.","Good afternoon, ma'am.",,,U01-04
+1,buenas noches,good evening / good night,🌙,Both kids,Phrase,"Buenas noches, mamá.","Good night, Mom.",,,U01-05
+1,¿Cómo estás?,How are you?,🙂,Both kids,Question,"Hola, ¿cómo estás?","Hi, how are you?",,,U01-06
+1,bien,well / fine,👍,Both kids,Word,"Estoy bien, gracias.","I'm fine, thanks.",,,U01-07
+1,muy bien,very well,😄,Both kids,Phrase,Estoy muy bien.,I'm very well.,,,U01-08
+1,mal,not well / bad,👎,Both kids,Word,Hoy estoy mal.,Today I'm not well.,,,U01-09
+1,más o menos,so-so,🤷,Both kids,Phrase,Estoy más o menos.,I'm so-so.,,,U01-10
+1,estoy,I am (how I feel),🙋,9-year-old,Word,Estoy bien.,I'm fine.,Used for feelings; more in Unit 7,,U01-11
+1,¿Qué tal?,How's it going?,🙂,Both kids,Question,"Hola, ¿qué tal?","Hi, how's it going?",,,U01-12
+1,¿Y tú?,And you?,👉,Both kids,Question,"Bien, ¿y tú?","Fine, and you?",,,U01-13
+1,gracias,thank you,🙏,Both kids,Word,"Gracias, papá.","Thank you, Dad.",,,U01-14
+1,muchas gracias,thank you very much,🙏,Both kids,Phrase,¡Muchas gracias!,Thank you very much!,,,U01-15
+1,de nada,you're welcome,😊,Both kids,Phrase,—Gracias. —De nada.,"""Thanks."" ""You're welcome.""",,,U01-16
+1,por favor,please,🙏,Both kids,Phrase,"Un momento, por favor.","One moment, please.",,,U01-17
+1,perdón,sorry / excuse me,😅,Both kids,Word,"¡Perdón, señor!","Sorry, sir!",,,U01-18
+1,lo siento,I'm sorry,😔,9-year-old,Phrase,Lo siento mucho.,I'm very sorry.,,,U01-19
+1,sí,yes,✅,Both kids,Word,"Sí, gracias.","Yes, thank you.",,,U01-20
+1,no,no,❌,Both kids,Word,"No, gracias.","No, thank you.",,,U01-21
+1,¿Cómo te llamas?,What's your name?,🏷️,Both kids,Question,"Hola, ¿cómo te llamas?","Hi, what's your name?",,,U01-22
+1,me llamo…,my name is…,🏷️,Both kids,Phrase,Me llamo Sara.,My name is Sara.,,,U01-23
+1,yo,I,🙋,9-year-old,Word,Yo me llamo Ali.,My name is Ali.,,,U01-24
+1,tú,you (to a friend or child),👉,9-year-old,Word,"¿Y tú, cómo te llamas?","And you, what's your name?",Use usted for adults you don't know,,U01-25
+1,usted,"you (polite, to adults)",🧑,9-year-old,Word,¿Cómo está usted?,How are you? (polite),,,U01-26
+1,soy…,I am…,🙋,9-year-old,Phrase,Soy Ali.,I'm Ali.,,,U01-27
+1,mucho gusto,nice to meet you,🤝,Both kids,Phrase,"Mucho gusto, Ana.","Nice to meet you, Ana.",,,U01-28
+1,hasta luego,see you later,👋,Both kids,Phrase,"Hasta luego, amigo.","See you later, friend.",,,U01-29
+1,hasta mañana,see you tomorrow,📅,Both kids,Phrase,"Hasta mañana, maestro.","See you tomorrow, teacher.",,,U01-30
+1,¿De dónde eres?,Where are you from?,🌍,9-year-old,Question,"¿De dónde eres, Ana?","Where are you from, Ana?",,,U01-31
+1,soy de Pakistán,I'm from Pakistan,🇵🇰,9-year-old,Phrase,"Hola, soy Sara. Soy de Pakistán.","Hi, I'm Sara. I'm from Pakistan.",,,U01-32
+1,el amigo,friend (boy),🧒,Both kids,Word,Ali es mi amigo.,Ali is my friend.,,,U01-33
+1,la amiga,friend (girl),👧,Both kids,Word,Sara es mi amiga.,Sara is my friend.,,,U01-34
+1,el niño,boy,👦,Both kids,Word,El niño dice hola.,The boy says hello.,,,U01-35
+1,la niña,girl,👧,Both kids,Word,La niña dice adiós.,The girl says goodbye.,,,U01-36
+1,el maestro,teacher (man),👨‍🏫,Both kids,Word,"Buenos días, maestro.","Good morning, teacher.",Also: el profesor,,U01-37
+1,la maestra,teacher (woman),👩‍🏫,Both kids,Word,"Gracias, maestra.","Thank you, teacher.",Also: la profesora,,U01-38
+1,el señor,sir / Mr,👨,9-year-old,Word,"Buenas tardes, señor.","Good afternoon, sir.",,,U01-39
+1,la señora,ma'am / Mrs,👩,9-year-old,Word,"Gracias, señora.","Thank you, ma'am.",,,U01-40
+1,¡Bienvenidos!,Welcome!,🎉,Both kids,Word,¡Bienvenidos a la clase!,Welcome to the class!,To one boy: bienvenido; to one girl: bienvenida,,U01-41
+1,¡Qué bien!,Great! / How nice!,🤩,Both kids,Phrase,¡Qué bien!,Great!,,,U01-42
+1,¡Vamos!,Let's go!,🏃,Both kids,Word,"¡Vamos, amigos!","Let's go, friends!",,,U01-43
+2,cero,zero,0️⃣,9-year-old,Word,Cinco menos cinco son cero.,Five minus five is zero.,,,U02-01
+2,uno,one,1️⃣,Both kids,Word,"Uno, dos, tres… ¡vamos!","One, two, three… let's go!",Before a noun it becomes un: un amigo,,U02-02
+2,dos,two,2️⃣,Both kids,Word,Uno más uno son dos.,One plus one is two.,,,U02-03
+2,tres,three,3️⃣,Both kids,Word,Dos más uno son tres.,Two plus one is three.,,,U02-04
+2,cuatro,four,4️⃣,Both kids,Word,Dos más dos son cuatro.,Two plus two is four.,,,U02-05
+2,cinco,five,5️⃣,Both kids,Word,Tres más dos son cinco.,Three plus two is five.,,,U02-06
+2,seis,six,6️⃣,Both kids,Word,Tengo seis años.,I'm six years old.,,,U02-07
+2,siete,seven,7️⃣,Both kids,Word,Cuatro más tres son siete.,Four plus three is seven.,,,U02-08
+2,ocho,eight,8️⃣,Both kids,Word,Cuatro más cuatro son ocho.,Four plus four is eight.,,,U02-09
+2,nueve,nine,9️⃣,Both kids,Word,Tengo nueve años.,I'm nine years old.,,,U02-10
+2,diez,ten,🔟,Both kids,Word,Cinco más cinco son diez.,Five plus five is ten.,,,U02-11
+2,once,eleven,11,Both kids,Word,Diez más uno son once.,Ten plus one is eleven.,,,U02-12
+2,doce,twelve,12,Both kids,Word,Seis más seis son doce.,Six plus six is twelve.,,,U02-13
+2,trece,thirteen,13,Both kids,Word,Diez más tres son trece.,Ten plus three is thirteen.,,,U02-14
+2,catorce,fourteen,14,Both kids,Word,Siete más siete son catorce.,Seven plus seven is fourteen.,,,U02-15
+2,quince,fifteen,15,Both kids,Word,Diez más cinco son quince.,Ten plus five is fifteen.,,,U02-16
+2,dieciséis,sixteen,16,Both kids,Word,Ocho más ocho son dieciséis.,Eight plus eight is sixteen.,,,U02-17
+2,diecisiete,seventeen,17,Both kids,Word,Diez más siete son diecisiete.,Ten plus seven is seventeen.,,,U02-18
+2,dieciocho,eighteen,18,Both kids,Word,Nueve más nueve son dieciocho.,Nine plus nine is eighteen.,,,U02-19
+2,diecinueve,nineteen,19,Both kids,Word,Diez más nueve son diecinueve.,Ten plus nine is nineteen.,,,U02-20
+2,veinte,twenty,20,Both kids,Word,Diez más diez son veinte.,Ten plus ten is twenty.,,,U02-21
+2,el número,number,🔢,Both kids,Word,Mi número favorito es el siete.,My favourite number is seven.,,,U02-22
+2,¿Cuántos?,How many?,❓,Both kids,Question,¿Cuántos globos hay?,How many balloons are there?,Cuántas with la-words,,U02-23
+2,hay,there is / there are,👉,Both kids,Word,Hay diez velas.,There are ten candles.,,,U02-24
+2,más,plus / more,➕,Both kids,Word,Dos más dos son cuatro.,Two plus two is four.,,,U02-25
+2,menos,minus / less,➖,9-year-old,Word,Diez menos dos son ocho.,Ten minus two is eight.,,,U02-26
+2,son,is / are (in sums),🟰,9-year-old,Word,Tres más tres son seis.,Three plus three is six.,,,U02-27
+2,contar,to count,🔢,9-year-old,Word,Vamos a contar hasta diez.,Let's count to ten.,,,U02-28
+2,¿Cuántos años tienes?,How old are you?,🎂,Both kids,Question,"¿Cuántos años tienes, Ali?","How old are you, Ali?",,,U02-29
+2,tengo … años,I'm … years old,🎂,Both kids,Phrase,Tengo nueve años.,I'm nine years old.,"Spanish says ""I have … years""",,U02-30
+2,el año,year,📅,9-year-old,Word,Mi hermano tiene un año.,My brother is one year old.,,,U02-31
+2,el cumpleaños,birthday,🎂,Both kids,Word,Hoy es mi cumpleaños.,Today is my birthday.,,,U02-32
+2,¡Feliz cumpleaños!,Happy birthday!,🎉,Both kids,Phrase,"¡Feliz cumpleaños, Sara!","Happy birthday, Sara!",,,U02-33
+2,la fiesta,party,🥳,Both kids,Word,La fiesta es hoy.,The party is today.,,,U02-34
+2,el pastel,cake,🍰,Both kids,Word,El pastel tiene seis velas.,The cake has six candles.,Spain: la tarta,,U02-35
+2,la vela,candle,🕯️,Both kids,Word,Hay nueve velas.,There are nine candles.,,,U02-36
+2,el globo,balloon,🎈,Both kids,Word,Tengo un globo.,I have a balloon.,,,U02-37
+2,el regalo,present / gift,🎁,Both kids,Word,¡Gracias por el regalo!,Thanks for the present!,,,U02-38
+2,muchos,many / lots of,🔢,9-year-old,Word,Hay muchos globos.,There are lots of balloons.,Muchas with la-words,,U02-39
+3,el color,colour,🎨,Both kids,Word,Mi color favorito es el azul.,My favourite colour is blue.,,,U03-01
+3,¿De qué color es?,What colour is it?,❓,Both kids,Question,¿De qué color es? Es rojo.,What colour is it? It's red.,,,U03-02
+3,rojo,red,🔴,Both kids,Word,El lápiz es rojo.,The pencil is red.,,,U03-03
+3,azul,blue,🔵,Both kids,Word,La mochila es azul.,The backpack is blue.,,,U03-04
+3,amarillo,yellow,🟡,Both kids,Word,El libro es amarillo.,The book is yellow.,,,U03-05
+3,verde,green,🟢,Both kids,Word,Mi cuaderno es verde.,My notebook is green.,,,U03-06
+3,anaranjado,orange (colour),🟠,Both kids,Word,El lápiz es anaranjado.,The pencil is orange.,Also: naranja,,U03-07
+3,morado,purple,🟣,Both kids,Word,La silla es morada.,The chair is purple.,Morada with la-words,,U03-08
+3,rosado,pink,🩷,Both kids,Word,La regla es rosada.,The ruler is pink.,Also: rosa,,U03-09
+3,café,brown,🟤,Both kids,Word,La mesa es café.,The table is brown.,Spain and Argentina: marrón,,U03-10
+3,negro,black,⚫,Both kids,Word,El bolígrafo es negro.,The pen is black.,,,U03-11
+3,blanco,white,⚪,Both kids,Word,El papel es blanco.,The paper is white.,,,U03-12
+3,gris,grey,🩶,Both kids,Word,Mi mochila es gris.,My backpack is grey.,,,U03-13
+3,la escuela,school,🏫,Both kids,Word,Esta es mi escuela.,This is my school.,,,U03-14
+3,el salón de clases,classroom,🧑‍🏫,Both kids,Phrase,El salón de clases es grande.,The classroom is big.,Spain: el aula,,U03-15
+3,la clase,class / lesson,📚,Both kids,Word,Me gusta la clase de español.,I like Spanish class.,,,U03-16
+3,el libro,book,📕,Both kids,Word,"Abre el libro, por favor.","Open the book, please.",,,U03-17
+3,el cuaderno,notebook,📓,Both kids,Word,Tengo un cuaderno azul.,I have a blue notebook.,,,U03-18
+3,el lápiz,pencil,✏️,Both kids,Word,Tengo un lápiz rojo.,I have a red pencil.,More than one: los lápices,,U03-19
+3,el bolígrafo,pen,🖊️,Both kids,Word,¿Tienes un bolígrafo?,Do you have a pen?,Mexico: la pluma,,U03-20
+3,el borrador,eraser / rubber,,Both kids,Word,El borrador es blanco.,The eraser is white.,Mexico: la goma. Picture needed,,U03-21
+3,la regla,ruler,📏,Both kids,Word,La regla es amarilla.,The ruler is yellow.,,,U03-22
+3,las tijeras,scissors,✂️,Both kids,Word,Las tijeras son rojas.,The scissors are red.,,,U03-23
+3,el pegamento,glue,🧴,Both kids,Word,¿Tienes pegamento?,Do you have glue?,,,U03-24
+3,el papel,paper,📄,Both kids,Word,Hay mucho papel.,There's lots of paper.,,,U03-25
+3,la mochila,backpack / school bag,🎒,Both kids,Word,Mi mochila es verde.,My backpack is green.,,,U03-26
+3,la mesa,table,,Both kids,Word,El libro está en la mesa.,The book is on the table.,Picture needed,,U03-27
+3,la silla,chair,🪑,Both kids,Word,La silla es azul.,The chair is blue.,,,U03-28
+3,el pizarrón,board (in class),🟩,Both kids,Word,Mira el pizarrón.,Look at the board.,Spain: la pizarra,,U03-29
+3,la computadora,computer,💻,Both kids,Word,Hay una computadora en la clase.,There's a computer in the class.,Spain: el ordenador,,U03-30
+3,los crayones,crayons,🖍️,Both kids,Word,Tengo muchos crayones.,I have lots of crayons.,,,U03-31
+3,¿Qué es esto?,What is this?,❓,Both kids,Question,¿Qué es esto? Es un libro.,What is this? It's a book.,,,U03-32
+3,es un… / es una…,it's a…,👉,Both kids,Phrase,Es una mochila.,It's a backpack.,,,U03-33
+3,un / una,a / an,1️⃣,9-year-old,Word,"un lápiz, una regla","a pencil, a ruler","Un for el-words, una for la-words",,U03-34
+3,el / la,the,👉,9-year-old,Word,"el libro, la silla","the book, the chair",Every noun is either an el-word or a la-word,,U03-35
+3,los / las,the (more than one),👉,9-year-old,Word,"los libros, las sillas","the books, the chairs",,,U03-36
+3,¡Mira!,Look!,👀,Both kids,Word,¡Mira! Es azul.,Look! It's blue.,,,U03-37
+3,escucha,listen,👂,Both kids,Word,Escucha y repite.,Listen and repeat.,,,U03-38
+3,repite,repeat,🔁,Both kids,Word,"Repite, por favor.","Repeat, please.",,,U03-39
+3,abre…,open…,📖,Both kids,Phrase,Abre el cuaderno.,Open the notebook.,,,U03-40
+3,cierra…,close…,📕,Both kids,Phrase,Cierra el libro.,Close the book.,,,U03-41
+3,levanta la mano,raise your hand,✋,Both kids,Phrase,"Levanta la mano, por favor.","Raise your hand, please.",,,U03-42
+3,tengo,I have,🤲,Both kids,Word,Tengo un lápiz.,I have a pencil.,,,U03-43
+3,¿Tienes…?,Do you have…?,❓,Both kids,Question,¿Tienes un borrador?,Do you have an eraser?,,,U03-44
+4,la familia,family,👨‍👩‍👧‍👦,Both kids,Word,Esta es mi familia.,This is my family.,,,U04-01
+4,la mamá,mom,👩,Both kids,Word,"Te quiero, mamá.","I love you, Mom.",,,U04-02
+4,el papá,dad,👨,Both kids,Word,"Hola, papá. ¿Cómo estás?","Hi, Dad. How are you?",,,U04-03
+4,la madre,mother,👩,9-year-old,Word,Mi madre se llama Ana.,My mother's name is Ana.,,,U04-04
+4,el padre,father,👨,9-year-old,Word,Mi padre se llama Omar.,My father's name is Omar.,,,U04-05
+4,los padres,parents,👨‍👩‍👧,9-year-old,Word,Mis padres son de Pakistán.,My parents are from Pakistan.,,,U04-06
+4,el hermano,brother,👦,Both kids,Word,Tengo un hermano.,I have a brother.,,,U04-07
+4,la hermana,sister,👧,Both kids,Word,Tengo una hermana.,I have a sister.,,,U04-08
+4,los hermanos,brothers and sisters,👫,9-year-old,Word,Tengo dos hermanos.,I have two siblings.,"Means brothers, or brothers and sisters",,U04-09
+4,el abuelo,grandfather,👴,Both kids,Word,Mi abuelo dice buenas noches.,My grandfather says good night.,,,U04-10
+4,la abuela,grandmother,👵,Both kids,Word,"Te quiero, abuela.","I love you, Grandma.",,,U04-11
+4,los abuelos,grandparents,👴,Both kids,Word,Mis abuelos son muy buenos.,My grandparents are very kind.,,,U04-12
+4,el tío,uncle,👨,Both kids,Word,Mi tío tiene un perro.,My uncle has a dog.,,,U04-13
+4,la tía,aunt,👩,Both kids,Word,Mi tía es maestra.,My aunt is a teacher.,,,U04-14
+4,el primo,cousin (boy),🧒,Both kids,Word,Mi primo tiene seis años.,My cousin is six years old.,,,U04-15
+4,la prima,cousin (girl),👧,Both kids,Word,Mi prima tiene nueve años.,My cousin is nine years old.,,,U04-16
+4,el bebé,baby,👶,Both kids,Word,El bebé tiene un año.,The baby is one year old.,,,U04-17
+4,el hijo,son,👦,9-year-old,Word,Ali es el hijo de mi tía.,Ali is my aunt's son.,,,U04-18
+4,la hija,daughter,👧,9-year-old,Word,Sara es la hija de mi tío.,Sara is my uncle's daughter.,,,U04-19
+4,él,he,👦,Both kids,Word,Él es mi hermano.,He is my brother.,,,U04-20
+4,ella,she,👧,Both kids,Word,Ella es mi hermana.,She is my sister.,,,U04-21
+4,mi / mis,my,🙋,9-year-old,Word,"mi hermano, mis hermanos","my brother, my brothers",,,U04-22
+4,tu / tus,your,👉,9-year-old,Word,¿Cómo se llama tu hermana?,What's your sister's name?,Tu (your) has no accent; tú (you) does,,U04-23
+4,su / sus,his / her / their,👉,9-year-old,Word,Su mamá es maestra.,His mom is a teacher.,,,U04-24
+4,este es…,this is… (boy or man),👉,Both kids,Phrase,Este es mi papá.,This is my dad.,,,U04-25
+4,esta es…,this is… (girl or woman),👉,Both kids,Phrase,Esta es mi mamá.,This is my mom.,,,U04-26
+4,¿Quién es?,Who is it?,❓,Both kids,Question,¿Quién es? Es mi tío.,Who is it? It's my uncle.,,,U04-27
+4,¿Cómo se llama?,What's his / her name?,🏷️,Both kids,Question,¿Cómo se llama tu papá?,What's your dad's name?,,,U04-28
+4,se llama…,his / her name is…,🏷️,Both kids,Phrase,Mi hermano se llama Ali.,My brother's name is Ali.,,,U04-29
+4,¿Tienes hermanos?,Do you have brothers or sisters?,❓,Both kids,Question,"¿Tienes hermanos? Sí, tengo una hermana.","Do you have any brothers or sisters? Yes, I have a sister.",,,U04-30
+4,tiene,he / she has,🤲,9-year-old,Word,Mi tía tiene un bebé.,My aunt has a baby.,,,U04-31
+4,mayor,older,⬆️,9-year-old,Word,Mi hermana es mayor.,My sister is older.,,,U04-32
+4,menor,younger,⬇️,9-year-old,Word,Mi hermano es menor.,My brother is younger.,,,U04-33
+4,te quiero,I love you,❤️,Both kids,Phrase,"Te quiero mucho, papá.","I love you so much, Dad.",,,U04-34
+4,la foto,photo,📷,Both kids,Word,Mira la foto de mi familia.,Look at the photo of my family.,,,U04-35
+4,el nombre,name,🏷️,Both kids,Word,Mi nombre es Sara.,My name is Sara.,,,U04-36
+5,el animal,animal,🐾,Both kids,Word,¿Qué animal es?,What animal is it?,,,U05-01
+5,la mascota,pet,🐕,Both kids,Word,Mi mascota es un gato.,My pet is a cat.,,,U05-02
+5,el perro,dog,🐶,Both kids,Word,"El perro hace ""guau"".","The dog says ""woof"".",,,U05-03
+5,el gato,cat,🐱,Both kids,Word,"El gato hace ""miau"".","The cat says ""meow"".",,,U05-04
+5,el pájaro,bird,🐦,Both kids,Word,El pájaro vuela.,The bird flies.,,,U05-05
+5,el pez,fish (alive),🐟,Both kids,Word,El pez nada en el agua.,The fish swims in the water.,As food it's el pescado (Unit 6),,U05-06
+5,el conejo,rabbit,🐰,Both kids,Word,El conejo es blanco.,The rabbit is white.,,,U05-07
+5,el ratón,mouse,🐭,Both kids,Word,El ratón es pequeño.,The mouse is small.,,,U05-08
+5,el caballo,horse,🐴,Both kids,Word,El caballo es rápido.,The horse is fast.,,,U05-09
+5,la vaca,cow,🐮,Both kids,Word,"La vaca hace ""muu"".","The cow says ""moo"".",,,U05-10
+5,la oveja,sheep,🐑,Both kids,Word,La oveja es blanca.,The sheep is white.,,,U05-11
+5,la cabra,goat,🐐,Both kids,Word,La cabra es café.,The goat is brown.,,,U05-12
+5,la gallina,hen,🐔,Both kids,Word,La gallina es roja.,The hen is red.,,,U05-13
+5,el pato,duck,🦆,Both kids,Word,El pato es amarillo.,The duck is yellow.,,,U05-14
+5,el león,lion,🦁,Both kids,Word,El león es fuerte.,The lion is strong.,,,U05-15
+5,el tigre,tiger,🐯,Both kids,Word,El tigre es anaranjado y negro.,The tiger is orange and black.,,,U05-16
+5,el elefante,elephant,🐘,Both kids,Word,El elefante es muy grande.,The elephant is very big.,,,U05-17
+5,la jirafa,giraffe,🦒,Both kids,Word,La jirafa es alta.,The giraffe is tall.,,,U05-18
+5,el mono,monkey,🐒,Both kids,Word,¡Mira el mono!,Look at the monkey!,,,U05-19
+5,el oso,bear,🐻,Both kids,Word,El oso es grande y fuerte.,The bear is big and strong.,,,U05-20
+5,la serpiente,snake,🐍,Both kids,Word,La serpiente es verde.,The snake is green.,,,U05-21
+5,la tortuga,turtle / tortoise,🐢,Both kids,Word,La tortuga es lenta.,The tortoise is slow.,,,U05-22
+5,la rana,frog,🐸,Both kids,Word,La rana salta.,The frog jumps.,,,U05-23
+5,la mariposa,butterfly,🦋,Both kids,Word,La mariposa es bonita.,The butterfly is pretty.,,,U05-24
+5,la abeja,bee,🐝,Both kids,Word,La abeja es amarilla y negra.,The bee is yellow and black.,,,U05-25
+5,el zoológico,zoo,🦓,Both kids,Word,Vamos al zoológico.,Let's go to the zoo.,Often just: el zoo,,U05-26
+5,grande,big,🐘,Both kids,Word,El perro es grande.,The dog is big.,,,U05-27
+5,pequeño,small,🐭,Both kids,Word,El gato es pequeño.,The cat is small.,"Also: chico, chiquito",,U05-28
+5,bonito,pretty / lovely,✨,Both kids,Word,¡Qué bonito!,How pretty!,,,U05-29
+5,rápido,fast,⚡,Both kids,Word,El perro es muy rápido.,The dog is very fast.,,,U05-30
+5,lento,slow,🐌,Both kids,Word,¡El gato no es lento!,The cat isn't slow!,,,U05-31
+5,fuerte,strong,💪,Both kids,Word,El caballo es fuerte.,The horse is strong.,,,U05-32
+5,suave,soft,🧸,9-year-old,Word,El conejo es suave.,The rabbit is soft.,,,U05-33
+5,¿Cómo es?,What is it like?,❓,Both kids,Question,¿Cómo es el león? Es grande.,What is the lion like? It's big.,,,U05-34
+5,es,it is / he is / she is,👉,Both kids,Word,Es un perro.,It's a dog.,,,U05-35
+5,muy,very,‼️,Both kids,Word,La jirafa es muy alta.,The giraffe is very tall.,,,U05-36
+5,y,and,➕,Both kids,Word,un perro y un gato,a dog and a cat,,,U05-37
+5,corre,runs,🏃,Both kids,Word,El perro corre.,The dog runs.,,,U05-38
+5,vuela,flies,🕊️,Both kids,Word,La mariposa vuela.,The butterfly flies.,,,U05-39
+5,nada,swims,🏊,Both kids,Word,El pato nada.,The duck swims.,"Nada also means ""nothing""",,U05-40
+5,salta,jumps,🦘,Both kids,Word,El conejo salta.,The rabbit jumps.,,,U05-41
+5,come,eats,😋,9-year-old,Word,El mono come plátanos.,The monkey eats bananas.,,,U05-42
+6,la comida,food / meal,🍛,Both kids,Word,¡Me gusta la comida!,I like the food!,,,U06-01
+6,el agua,water,💧,Both kids,Word,"Agua, por favor.","Water, please.",A la-word that uses el: el agua fría,,U06-02
+6,la leche,milk,🥛,Both kids,Word,Me gusta la leche.,I like milk.,,,U06-03
+6,el jugo,juice,🧃,Both kids,Word,¿Te gusta el jugo de mango?,Do you like mango juice?,Spain: el zumo,,U06-04
+6,el té,tea,🍵,Both kids,Word,Mi abuela toma té.,My grandmother drinks tea.,,,U06-05
+6,el pan,bread,🍞,Both kids,Word,Me gusta el pan.,I like bread.,,,U06-06
+6,el arroz,rice,🍚,Both kids,Word,Me gusta el arroz con pollo.,I like rice with chicken.,,,U06-07
+6,la carne,meat,🥩,Both kids,Word,No me gusta la carne.,I don't like meat.,,,U06-08
+6,el pollo,chicken,🍗,Both kids,Word,El pollo está rico.,The chicken is tasty.,,,U06-09
+6,el pescado,fish (to eat),🐟,Both kids,Word,Hoy comemos pescado.,Today we're eating fish.,Alive it's el pez (Unit 5),,U06-10
+6,el huevo,egg,🥚,Both kids,Word,Como un huevo.,I'm eating an egg.,,,U06-11
+6,el queso,cheese,🧀,Both kids,Word,¿Te gusta el queso?,Do you like cheese?,,,U06-12
+6,la fruta,fruit,🍎,Both kids,Word,Me gusta la fruta.,I like fruit.,,,U06-13
+6,la manzana,apple,🍎,Both kids,Word,La manzana es roja.,The apple is red.,,,U06-14
+6,el plátano,banana,🍌,Both kids,Word,El plátano es amarillo.,The banana is yellow.,"Also: la banana, el banano",,U06-15
+6,la naranja,orange (fruit),🍊,Both kids,Word,¿Te gusta la naranja?,Do you like oranges?,,,U06-16
+6,las uvas,grapes,🍇,Both kids,Word,Las uvas son verdes.,The grapes are green.,,,U06-17
+6,el mango,mango,🥭,Both kids,Word,¡El mango es delicioso!,Mango is delicious!,,,U06-18
+6,la fresa,strawberry,🍓,Both kids,Word,La fresa es roja.,The strawberry is red.,Argentina: la frutilla,,U06-19
+6,la sandía,watermelon,🍉,Both kids,Word,La sandía es grande.,The watermelon is big.,,,U06-20
+6,la papa,potato,🥔,Both kids,Word,Me gustan las papas.,I like potatoes.,Spain: la patata,,U06-21
+6,el tomate,tomato,🍅,Both kids,Word,El tomate es rojo.,The tomato is red.,,,U06-22
+6,la zanahoria,carrot,🥕,Both kids,Word,El conejo come zanahorias.,The rabbit eats carrots.,,,U06-23
+6,las verduras,vegetables,🥦,Both kids,Word,Las verduras son buenas.,Vegetables are good for you.,,,U06-24
+6,la sopa,soup,🍲,Both kids,Word,La sopa está caliente.,The soup is hot.,,,U06-25
+6,la ensalada,salad,🥗,Both kids,Word,Me gusta la ensalada.,I like salad.,,,U06-26
+6,el helado,ice cream,🍦,Both kids,Word,¡Me gusta el helado!,I like ice cream!,,,U06-27
+6,el chocolate,chocolate,🍫,Both kids,Word,El chocolate es delicioso.,Chocolate is delicious.,,,U06-28
+6,las galletas,biscuits / cookies,🍪,Both kids,Word,Me gustan las galletas.,I like biscuits.,,,U06-29
+6,el desayuno,breakfast,🍳,Both kids,Word,El desayuno está listo.,Breakfast is ready.,,,U06-30
+6,el almuerzo,lunch,🥪,Both kids,Word,El almuerzo es a la una.,Lunch is at one o'clock.,Mexico often: la comida,,U06-31
+6,la cena,dinner,🍽️,Both kids,Word,La cena está rica.,Dinner is tasty.,,,U06-32
+6,me gusta…,I like…,❤️,Both kids,Phrase,Me gusta el mango.,I like mango.,,,U06-33
+6,no me gusta…,I don't like…,💔,Both kids,Phrase,No me gusta la sopa.,I don't like soup.,,,U06-34
+6,¿Te gusta…?,Do you like…?,❓,Both kids,Question,¿Te gusta el helado?,Do you like ice cream?,,,U06-35
+6,me gustan…,I like… (more than one),❤️,9-year-old,Phrase,Me gustan las uvas.,I like grapes.,Use gustan when the thing is plural,,U06-36
+6,tengo hambre,I'm hungry,😋,Both kids,Phrase,"Tengo hambre, mamá.","I'm hungry, Mom.","Spanish says ""I have hunger""",,U06-37
+6,tengo sed,I'm thirsty,🥤,Both kids,Phrase,"Tengo sed. Agua, por favor.","I'm thirsty. Water, please.",,,U06-38
+6,¡Qué rico!,Yummy!,😋,Both kids,Phrase,¡Qué rico el helado!,This ice cream is so yummy!,,,U06-39
+6,delicioso,delicious,🤤,Both kids,Word,El pan es delicioso.,The bread is delicious.,,,U06-40
+6,comer,to eat,🍴,9-year-old,Word,Me gusta comer fruta.,I like eating fruit.,,,U06-41
+6,tomar,to drink,🥤,9-year-old,Word,Quiero tomar leche.,I want to drink milk.,Also: beber,,U06-42
+6,el plato,plate,🍽️,Both kids,Word,El plato es blanco.,The plate is white.,,,U06-43
+6,el vaso,glass / cup,🥛,Both kids,Word,"Un vaso de agua, por favor.","A glass of water, please.",,,U06-44
+6,la cuchara,spoon,🥄,Both kids,Word,¿Dónde está la cuchara?,Where's the spoon?,,,U06-45
+6,el tenedor,fork,🍴,Both kids,Word,El tenedor está en la mesa.,The fork is on the table.,,,U06-46
+6,¡Buen provecho!,Enjoy your meal!,🍽️,Both kids,Phrase,"¡Buen provecho, familia!","Enjoy your meal, everyone!",,,U06-47
+7,el cuerpo,body,🧍,Both kids,Word,Este es mi cuerpo.,This is my body.,,,U07-01
+7,la cabeza,head,🙂,Both kids,Word,Levanta la cabeza.,Lift your head.,,,U07-02
+7,el pelo,hair,💇,Both kids,Word,Mi pelo es negro.,My hair is black.,Also: el cabello,,U07-03
+7,la cara,face,😊,Both kids,Word,Tengo una cara feliz.,I have a happy face.,,,U07-04
+7,los ojos,eyes,👀,Both kids,Word,Mis ojos son cafés.,My eyes are brown.,,,U07-05
+7,la nariz,nose,👃,Both kids,Word,Tócate la nariz.,Touch your nose.,,,U07-06
+7,la boca,mouth,👄,Both kids,Word,Abre la boca.,Open your mouth.,,,U07-07
+7,las orejas,ears,👂,Both kids,Word,El conejo tiene orejas grandes.,The rabbit has big ears.,,,U07-08
+7,los dientes,teeth,🦷,Both kids,Word,Tengo dientes blancos.,I have white teeth.,,,U07-09
+7,la mano,hand,✋,Both kids,Word,Levanta la mano.,Raise your hand.,A la-word even though it ends in -o,,U07-10
+7,el brazo,arm,💪,Both kids,Word,Mi brazo es fuerte.,My arm is strong.,,,U07-11
+7,la pierna,leg,🦵,Both kids,Word,Tengo dos piernas.,I have two legs.,,,U07-12
+7,el pie,foot,🦶,Both kids,Word,Tengo dos pies.,I have two feet.,,,U07-13
+7,tócate…,touch your…,👆,Both kids,Phrase,Tócate los ojos.,Touch your eyes.,,,U07-14
+7,la ropa,clothes,👕,Both kids,Word,Mi ropa es azul.,My clothes are blue.,,,U07-15
+7,la camisa,shirt,👔,Both kids,Word,La camisa es blanca.,The shirt is white.,,,U07-16
+7,la camiseta,T-shirt,👕,Both kids,Word,Me gusta mi camiseta roja.,I like my red T-shirt.,Mexico: la playera; Argentina: la remera,,U07-17
+7,los pantalones,trousers / pants,👖,Both kids,Word,Los pantalones son negros.,The trousers are black.,,,U07-18
+7,el vestido,dress,👗,Both kids,Word,El vestido es rosado.,The dress is pink.,,,U07-19
+7,los zapatos,shoes,👟,Both kids,Word,Mis zapatos son blancos.,My shoes are white.,,,U07-20
+7,los calcetines,socks,🧦,Both kids,Word,Los calcetines son verdes.,The socks are green.,Argentina: las medias,,U07-21
+7,la chaqueta,jacket,🧥,Both kids,Word,Hace frío. Ponte la chaqueta.,It's cold. Put on your jacket.,Mexico: la chamarra,,U07-22
+7,el suéter,sweater / jumper,🧶,Both kids,Word,Mi suéter es gris.,My sweater is grey.,,,U07-23
+7,la gorra,cap,🧢,Both kids,Word,La gorra es azul.,The cap is blue.,,,U07-24
+7,el sombrero,hat,👒,Both kids,Word,El sombrero es grande.,The hat is big.,,,U07-25
+7,llevo…,I'm wearing…,👕,9-year-old,Phrase,Hoy llevo una camiseta azul.,Today I'm wearing a blue T-shirt.,,,U07-26
+7,me pongo…,I put on…,🧥,9-year-old,Phrase,Me pongo los zapatos.,I put on my shoes.,,,U07-27
+7,feliz,happy,😀,Both kids,Word,Estoy feliz.,I'm happy.,,,U07-28
+7,triste,sad,😢,Both kids,Word,El niño está triste.,The boy is sad.,,,U07-29
+7,enojado,angry,😠,Both kids,Word,¡No estoy enojado!,I'm not angry!,Enojada for a girl. Spain: enfadado,,U07-30
+7,cansado,tired,😴,Both kids,Word,Estoy muy cansado.,I'm very tired.,Cansada for a girl,,U07-31
+7,asustado,scared,😨,Both kids,Word,El gato está asustado.,The cat is scared.,,,U07-32
+7,tengo frío,I'm cold,🥶,Both kids,Phrase,Tengo frío. ¿Dónde está mi suéter?,I'm cold. Where's my sweater?,Cold weather is hace frío (Unit 9),,U07-33
+7,tengo calor,I'm hot,🥵,Both kids,Phrase,Tengo calor.,I'm hot.,Hot weather is hace calor (Unit 9),,U07-34
+7,¿Cómo te sientes?,How do you feel?,❓,9-year-old,Question,¿Cómo te sientes? Me siento bien.,How do you feel? I feel fine.,,,U07-35
+7,me duele…,my … hurts,🤕,9-year-old,Phrase,Me duele la cabeza.,My head hurts.,,,U07-36
+7,alto,tall,📏,Both kids,Word,Mi papá es alto.,My dad is tall.,,,U07-37
+7,bajo,short (height),👇,Both kids,Word,Mi hermano es bajo.,My brother is short.,,,U07-38
+7,largo,long,➖,9-year-old,Word,Mi hermana tiene el pelo largo.,My sister has long hair.,,,U07-39
+7,corto,short (length),✂️,9-year-old,Word,Tengo el pelo corto.,I have short hair.,,,U07-40
+8,la casa,house / home,🏠,Both kids,Word,Mi casa es grande.,My house is big.,,,U08-01
+8,el apartamento,flat / apartment,🏢,Both kids,Word,Vivo en un apartamento.,I live in a flat.,Mexico and Argentina: el departamento,,U08-02
+8,el cuarto,bedroom / room,🛏️,Both kids,Word,Este es mi cuarto.,This is my room.,Also: la habitación; Mexico: la recámara,,U08-03
+8,la cocina,kitchen,🍳,Both kids,Word,Mamá está en la cocina.,Mom is in the kitchen.,,,U08-04
+8,la sala,living room,🛋️,Both kids,Word,La televisión está en la sala.,The TV is in the living room.,,,U08-05
+8,el comedor,dining room,🍽️,Both kids,Word,Comemos en el comedor.,We eat in the dining room.,,,U08-06
+8,el baño,bathroom,🛁,Both kids,Word,¿Dónde está el baño?,Where's the bathroom?,,,U08-07
+8,el jardín,garden,🌳,Both kids,Word,El perro está en el jardín.,The dog is in the garden.,,,U08-08
+8,la puerta,door,🚪,Both kids,Word,"Cierra la puerta, por favor.","Close the door, please.",,,U08-09
+8,la ventana,window,🪟,Both kids,Word,Abre la ventana.,Open the window.,,,U08-10
+8,la cama,bed,🛏️,Both kids,Word,El gato está en la cama.,The cat is on the bed.,,,U08-11
+8,el sofá,sofa,🛋️,Both kids,Word,El sofá es café.,The sofa is brown.,,,U08-12
+8,la lámpara,lamp,💡,Both kids,Word,La lámpara es amarilla.,The lamp is yellow.,,,U08-13
+8,la televisión,TV,📺,Both kids,Word,Me gusta ver la televisión.,I like watching TV.,Also: la tele,,U08-14
+8,el refrigerador,fridge,🧊,Both kids,Word,La leche está en el refrigerador.,The milk is in the fridge.,Also: el refri; Argentina: la heladera; Spain: la nevera,,U08-15
+8,el espejo,mirror,🪞,Both kids,Word,El espejo está en el baño.,The mirror is in the bathroom.,,,U08-16
+8,las escaleras,stairs,🪜,Both kids,Word,El gato está en las escaleras.,The cat is on the stairs.,,,U08-17
+8,la llave,key,🔑,Both kids,Word,¿Dónde está la llave?,Where is the key?,,,U08-18
+8,el reloj,clock / watch,⏰,Both kids,Word,El reloj está en la pared.,The clock is on the wall.,,,U08-19
+8,el piso,floor,⬇️,9-year-old,Word,El libro está en el piso.,The book is on the floor.,Spain: el suelo,,U08-20
+8,la pared,wall,🧱,9-year-old,Word,La pared es blanca.,The wall is white.,,,U08-21
+8,el techo,ceiling / roof,🏠,9-year-old,Word,El techo es blanco.,The ceiling is white.,,,U08-22
+8,¿Dónde está…?,Where is…?,❓,Both kids,Question,¿Dónde está el gato?,Where's the cat?,,,U08-23
+8,está en…,it's in / on…,📍,Both kids,Phrase,Está en la cocina.,It's in the kitchen.,,,U08-24
+8,en,in / on,📦,Both kids,Word,El libro está en la mesa.,The book is on the table.,,,U08-25
+8,sobre,on top of,⬆️,9-year-old,Word,La lámpara está sobre la mesa.,The lamp is on top of the table.,,,U08-26
+8,debajo de,under,⬇️,9-year-old,Phrase,El gato está debajo de la cama.,The cat is under the bed.,,,U08-27
+8,al lado de,next to,↔️,9-year-old,Phrase,La silla está al lado de la mesa.,The chair is next to the table.,,,U08-28
+8,detrás de,behind,🔙,9-year-old,Phrase,El perro está detrás de la puerta.,The dog is behind the door.,,,U08-29
+8,delante de,in front of,🔜,9-year-old,Phrase,El carro está delante de la casa.,The car is in front of the house.,Also: enfrente de,,U08-30
+8,aquí,here,👇,Both kids,Word,¡Estoy aquí!,I'm here!,,,U08-31
+8,allá,over there,👉,Both kids,Word,El perro está allá.,The dog is over there.,Also: allí,,U08-32
+8,arriba,upstairs / up,⬆️,9-year-old,Word,Mi cuarto está arriba.,My room is upstairs.,,,U08-33
+8,abajo,downstairs / down,⬇️,9-year-old,Word,La cocina está abajo.,The kitchen is downstairs.,,,U08-34
+8,vivo en…,I live in…,🏡,Both kids,Phrase,Vivo en una casa.,I live in a house.,,,U08-35
+8,mi casa es tu casa,make yourself at home,🤗,Both kids,Phrase,¡Bienvenido! Mi casa es tu casa.,Welcome! Make yourself at home.,"Word for word: ""my house is your house""",,U08-36
+9,el día,day,☀️,Both kids,Word,¡Buen día!,Good day!,,,U09-01
+9,la semana,week,📅,Both kids,Word,La semana tiene siete días.,A week has seven days.,,,U09-02
+9,lunes,Monday,1️⃣,Both kids,Word,Hoy es lunes.,Today is Monday.,Days have no capital letter,,U09-03
+9,martes,Tuesday,2️⃣,Both kids,Word,Mañana es martes.,Tomorrow is Tuesday.,,,U09-04
+9,miércoles,Wednesday,3️⃣,Both kids,Word,El miércoles tengo clase de español.,On Wednesday I have Spanish class.,,,U09-05
+9,jueves,Thursday,4️⃣,Both kids,Word,Hoy es jueves.,Today is Thursday.,,,U09-06
+9,viernes,Friday,5️⃣,Both kids,Word,El viernes vamos a la mezquita.,On Friday we go to the mosque.,,,U09-07
+9,sábado,Saturday,6️⃣,Both kids,Word,El sábado juego con mi primo.,On Saturday I play with my cousin.,,,U09-08
+9,domingo,Sunday,7️⃣,Both kids,Word,El domingo estoy con papá.,On Sunday I'm with Dad.,,,U09-09
+9,hoy,today,📍,Both kids,Word,Hoy es domingo.,Today is Sunday.,,,U09-10
+9,mañana,tomorrow,➡️,Both kids,Word,Hasta mañana.,See you tomorrow.,"La mañana means ""the morning""",,U09-11
+9,ayer,yesterday,⬅️,9-year-old,Word,Ayer fue sábado.,Yesterday was Saturday.,,,U09-12
+9,el fin de semana,weekend,🎉,Both kids,Phrase,¡Me gusta el fin de semana!,I like the weekend!,,,U09-13
+9,¿Qué día es hoy?,What day is it today?,❓,Both kids,Question,¿Qué día es hoy? Hoy es lunes.,What day is it today? Today is Monday.,,,U09-14
+9,la mañana,morning,🌅,Both kids,Word,Por la mañana voy a la escuela.,In the morning I go to school.,,,U09-15
+9,la tarde,afternoon,🌇,Both kids,Word,Por la tarde juego.,In the afternoon I play.,,,U09-16
+9,la noche,night,🌙,Both kids,Word,Por la noche duermo.,At night I sleep.,,,U09-17
+9,¿Qué tiempo hace?,What's the weather like?,❓,Both kids,Question,¿Qué tiempo hace hoy?,What's the weather like today?,,,U09-18
+9,hace sol,it's sunny,☀️,Both kids,Phrase,Hoy hace sol.,It's sunny today.,,,U09-19
+9,hace calor,it's hot,🥵,Both kids,Phrase,En verano hace calor.,In summer it's hot.,,,U09-20
+9,hace frío,it's cold,🥶,Both kids,Phrase,En invierno hace frío.,In winter it's cold.,,,U09-21
+9,hace viento,it's windy,💨,Both kids,Phrase,Hace mucho viento.,It's very windy.,,,U09-22
+9,está nublado,it's cloudy,☁️,Both kids,Phrase,Hoy está nublado.,It's cloudy today.,,,U09-23
+9,llueve,it's raining,🌧️,Both kids,Word,¡Llueve! Vamos a casa.,It's raining! Let's go home.,Also: está lloviendo,,U09-24
+9,nieva,it's snowing,❄️,Both kids,Word,En las montañas nieva.,It snows in the mountains.,,,U09-25
+9,el sol,sun,☀️,Both kids,Word,El sol es amarillo.,The sun is yellow.,,,U09-26
+9,la lluvia,rain,🌧️,Both kids,Word,Me gusta la lluvia.,I like the rain.,,,U09-27
+9,la nube,cloud,☁️,Both kids,Word,La nube es gris.,The cloud is grey.,,,U09-28
+9,la nieve,snow,❄️,Both kids,Word,La nieve es blanca.,Snow is white.,,,U09-29
+9,el arcoíris,rainbow,🌈,Both kids,Word,¡Mira el arcoíris!,Look at the rainbow!,,,U09-30
+9,el verano,summer,🏖️,Both kids,Word,Me gusta el verano.,I like summer.,,,U09-31
+9,el invierno,winter,⛄,Both kids,Word,En invierno llevo suéter.,In winter I wear a sweater.,,,U09-32
+9,la primavera,spring,🌸,Both kids,Word,En primavera hay flores.,In spring there are flowers.,,,U09-33
+9,el otoño,autumn,🍂,Both kids,Word,En otoño hace viento.,In autumn it's windy.,,,U09-34
+9,el mes,month,🗓️,9-year-old,Word,Un año tiene doce meses.,A year has twelve months.,,,U09-35
+9,enero,January,❄️,9-year-old,Word,Mi cumpleaños es en enero.,My birthday is in January.,Months have no capital letter,,U09-36
+9,febrero,February,🗓️,9-year-old,Word,Febrero es corto.,February is short.,,,U09-37
+9,marzo,March,🌸,9-year-old,Word,En marzo hay flores.,In March there are flowers.,,,U09-38
+9,abril,April,🌤️,9-year-old,Word,Abril es en primavera.,April is in spring.,,,U09-39
+9,mayo,May,☀️,9-year-old,Word,En mayo hace calor.,In May it's hot.,,,U09-40
+9,junio,June,🥵,9-year-old,Word,En junio hace mucho calor.,In June it's very hot.,,,U09-41
+9,julio,July,🌧️,9-year-old,Word,En julio llueve mucho.,In July it rains a lot.,,,U09-42
+9,agosto,August,🏖️,9-year-old,Word,En agosto llueve.,It rains in August.,,,U09-43
+9,septiembre,September,🗓️,9-year-old,Word,Después de agosto viene septiembre.,After August comes September.,,,U09-44
+9,octubre,October,🍂,9-year-old,Word,Octubre es en otoño.,October is in autumn.,,,U09-45
+9,noviembre,November,🍂,9-year-old,Word,En noviembre hace viento.,In November it's windy.,,,U09-46
+9,diciembre,December,⛄,9-year-old,Word,En diciembre hace frío.,In December it's cold.,,,U09-47
+10,me despierto,I wake up,⏰,Both kids,Phrase,Me despierto a las siete.,I wake up at seven.,,,U10-01
+10,me levanto,I get up,🛏️,Both kids,Phrase,Me levanto temprano.,I get up early.,,,U10-02
+10,me lavo la cara,I wash my face,🧼,Both kids,Phrase,Primero me lavo la cara.,First I wash my face.,,,U10-03
+10,me cepillo los dientes,I brush my teeth,🪥,Both kids,Phrase,Me cepillo los dientes después del desayuno.,I brush my teeth after breakfast.,Also: me lavo los dientes,,U10-04
+10,me baño,I have a bath / shower,🚿,Both kids,Phrase,Me baño por la mañana.,I shower in the morning.,,,U10-05
+10,me visto,I get dressed,👕,Both kids,Phrase,Me visto rápido.,I get dressed quickly.,,,U10-06
+10,desayuno,I have breakfast,🍳,Both kids,Word,Desayuno pan y leche.,I have bread and milk for breakfast.,,,U10-07
+10,voy a la escuela,I go to school,🏫,Both kids,Phrase,Voy a la escuela en autobús.,I go to school by bus.,,,U10-08
+10,estudio,I study,📚,Both kids,Word,Estudio español.,I study Spanish.,,,U10-09
+10,almuerzo,I have lunch,🥪,Both kids,Word,Almuerzo a la una.,I have lunch at one.,,,U10-10
+10,hago la tarea,I do my homework,📝,Both kids,Phrase,Por la tarde hago la tarea.,In the afternoon I do my homework.,Spain: los deberes,,U10-11
+10,leo,I read,📖,Both kids,Word,Leo un libro.,I'm reading a book.,,,U10-12
+10,veo la televisión,I watch TV,📺,Both kids,Phrase,Veo la televisión con mi hermano.,I watch TV with my brother.,,,U10-13
+10,ceno,I have dinner,🍽️,Both kids,Word,Ceno con mi familia.,I have dinner with my family.,,,U10-14
+10,rezo,I pray,🤲,Both kids,Word,Rezo con mi familia.,I pray with my family.,,,U10-15
+10,me acuesto,I go to bed,🛌,Both kids,Phrase,Me acuesto a las nueve.,I go to bed at nine.,,,U10-16
+10,duermo,I sleep,😴,Both kids,Word,Duermo en mi cuarto.,I sleep in my room.,,,U10-17
+10,hablo,I speak,🗣️,Both kids,Word,Hablo español.,I speak Spanish.,,,U10-18
+10,hablar,to speak,🗣️,9-year-old,Word,Me gusta hablar español.,I like speaking Spanish.,"An -ar verb: hablo, hablas, habla",,U10-19
+10,escuchar,to listen,🎧,9-year-old,Word,Me gusta escuchar música.,I like listening to music.,,,U10-20
+10,mirar,to look at / watch,👀,9-year-old,Word,Me gusta mirar las nubes.,I like looking at the clouds.,,,U10-21
+10,caminar,to walk,🚶,9-year-old,Word,Camino a la escuela.,I walk to school.,,,U10-22
+10,ayudar,to help,🤝,9-year-old,Word,Ayudo a mamá en la cocina.,I help Mom in the kitchen.,,,U10-23
+10,lavar,to wash,🧽,9-year-old,Word,Lavo los platos.,I wash the dishes.,,,U10-24
+10,¿Qué hora es?,What time is it?,🕐,9-year-old,Question,¿Qué hora es? Son las tres.,What time is it? It's three o'clock.,,,U10-25
+10,es la una,it's one o'clock,🕐,9-year-old,Phrase,Es la una. ¡Vamos a comer!,It's one o'clock. Let's eat!,,,U10-26
+10,son las…,it's … o'clock,🕑,9-year-old,Phrase,Son las ocho.,It's eight o'clock.,Es la una for one; son las for every other hour,,U10-27
+10,a las…,at … o'clock,⏰,9-year-old,Phrase,Me despierto a las seis.,I wake up at six.,,,U10-28
+10,y media,half past,🕧,9-year-old,Phrase,Son las siete y media.,It's half past seven.,,,U10-29
+10,temprano,early,🌅,9-year-old,Word,Hoy me levanto muy temprano.,Today I'm getting up very early.,,,U10-30
+10,tarde,late,🌙,9-year-old,Word,¡Es tarde! Vamos.,It's late! Let's go.,"La tarde means ""the afternoon""",,U10-31
+10,primero,first,1️⃣,Both kids,Word,Primero desayuno.,First I have breakfast.,,,U10-32
+10,luego,then,➡️,Both kids,Word,Luego voy a la escuela.,Then I go to school.,,,U10-33
+10,después,afterwards,⏭️,Both kids,Word,Después hago la tarea.,Afterwards I do my homework.,,,U10-34
+10,antes,before,⏮️,9-year-old,Word,"Antes de dormir, leo.","Before I sleep, I read.",,,U10-35
+10,todos los días,every day,🔁,Both kids,Phrase,Estudio español todos los días.,I study Spanish every day.,,,U10-36
+10,siempre,always,♾️,9-year-old,Word,Siempre desayuno.,I always have breakfast.,,,U10-37
+10,a veces,sometimes,🔀,9-year-old,Phrase,A veces veo la televisión.,Sometimes I watch TV.,,,U10-38
+10,nunca,never,🚫,9-year-old,Word,Nunca me acuesto tarde.,I never go to bed late.,,,U10-39
+11,la ciudad,city,🏙️,Both kids,Word,Mi ciudad es grande.,My city is big.,,,U11-01
+11,la calle,street,🛣️,Both kids,Word,La calle es larga.,The street is long.,,,U11-02
+11,el parque,park,🌳,Both kids,Word,Vamos al parque.,Let's go to the park.,,,U11-03
+11,la tienda,shop,🏪,Both kids,Word,Voy a la tienda.,I'm going to the shop.,,,U11-04
+11,el mercado,market,🧺,Both kids,Word,Hay fruta en el mercado.,There's fruit at the market.,,,U11-05
+11,el supermercado,supermarket,🛒,Both kids,Word,Vamos al supermercado.,Let's go to the supermarket.,,,U11-06
+11,la mezquita,mosque,🕌,Both kids,Word,La mezquita es grande y blanca.,The mosque is big and white.,,,U11-07
+11,el hospital,hospital,🏥,Both kids,Word,El hospital está cerca.,The hospital is nearby.,,,U11-08
+11,la farmacia,pharmacy / chemist,💊,Both kids,Word,La farmacia está al lado del banco.,The pharmacy is next to the bank.,,,U11-09
+11,el banco,bank,🏦,Both kids,Word,Papá va al banco.,Dad goes to the bank.,,,U11-10
+11,el restaurante,restaurant,🍽️,Both kids,Word,Comemos en un restaurante.,We're eating at a restaurant.,,,U11-11
+11,la biblioteca,library,📚,Both kids,Word,Leo en la biblioteca.,I read at the library.,,,U11-12
+11,el cine,cinema,🎬,Both kids,Word,¿Vamos al cine?,Shall we go to the cinema?,,,U11-13
+11,la playa,beach,🏖️,Both kids,Word,En verano vamos a la playa.,In summer we go to the beach.,,,U11-14
+11,el aeropuerto,airport,🛫,Both kids,Word,Vamos al aeropuerto en carro.,We're going to the airport by car.,,,U11-15
+11,el carro,car,🚗,Both kids,Word,El carro es rojo.,The car is red.,Spain: el coche; Argentina: el auto,,U11-16
+11,el autobús,bus,🚌,Both kids,Word,Voy en autobús.,I go by bus.,Mexico: el camión,,U11-17
+11,el tren,train,🚆,Both kids,Word,El tren es rápido.,The train is fast.,,,U11-18
+11,el avión,plane,✈️,Both kids,Word,El avión vuela.,The plane flies.,,,U11-19
+11,la bicicleta,bicycle,🚲,Both kids,Word,Tengo una bicicleta azul.,I have a blue bike.,,,U11-20
+11,la moto,motorbike,🏍️,Both kids,Word,La moto es rápida.,The motorbike is fast.,,,U11-21
+11,el taxi,taxi,🚕,Both kids,Word,Vamos en taxi.,Let's go by taxi.,,,U11-22
+11,el barco,boat / ship,🚢,Both kids,Word,El barco es grande.,The ship is big.,,,U11-23
+11,a pie,on foot,🚶,Both kids,Phrase,Voy a la escuela a pie.,I walk to school.,,,U11-24
+11,voy a…,I'm going to…,🚶,Both kids,Phrase,Voy a la biblioteca.,I'm going to the library.,,,U11-25
+11,voy al…,I'm going to the… (el-words),🚶,9-year-old,Phrase,Voy al parque.,I'm going to the park.,a + el = al,,U11-26
+11,vas,you go,👉,9-year-old,Word,¿Vas a la escuela hoy?,Are you going to school today?,,,U11-27
+11,va,he / she goes,👉,9-year-old,Word,Mi papá va al trabajo.,My dad goes to work.,,,U11-28
+11,¿Adónde vas?,Where are you going?,❓,Both kids,Question,¿Adónde vas? Voy al parque.,Where are you going? I'm going to the park.,,,U11-29
+11,vamos a…,let's go to…,🏃,Both kids,Phrase,¡Vamos a la playa!,Let's go to the beach!,,,U11-30
+11,en carro,by car,🚗,Both kids,Phrase,Vamos en carro.,We're going by car.,,,U11-31
+11,a la derecha,on the right,➡️,9-year-old,Phrase,El parque está a la derecha.,The park is on the right.,,,U11-32
+11,a la izquierda,on the left,⬅️,9-year-old,Phrase,La tienda está a la izquierda.,The shop is on the left.,,,U11-33
+11,derecho,straight ahead,⬆️,9-year-old,Word,Sigue derecho.,Go straight ahead.,Spain: recto,,U11-34
+11,cerca,near,📍,9-year-old,Word,La escuela está cerca.,The school is near.,,,U11-35
+11,lejos,far,🗺️,9-year-old,Word,El aeropuerto está lejos.,The airport is far away.,,,U11-36
+12,jugar,to play,🎲,Both kids,Word,¿Quieres jugar?,Do you want to play?,,,U12-01
+12,juego…,I play…,⚽,Both kids,Phrase,Juego con mi hermano.,I play with my brother.,,,U12-02
+12,el juego,game,🎲,Both kids,Word,Este juego es divertido.,This game is fun.,,,U12-03
+12,el fútbol,football,⚽,Both kids,Word,Me gusta jugar al fútbol.,I like playing football.,,,U12-04
+12,el críquet,cricket,🏏,Both kids,Word,Juego al críquet con mis primos.,I play cricket with my cousins.,,,U12-05
+12,el básquetbol,basketball,🏀,Both kids,Word,El básquetbol es divertido.,Basketball is fun.,Also: el baloncesto,,U12-06
+12,la pelota,ball,⚽,Both kids,Word,¡Pásame la pelota!,Pass me the ball!,,,U12-07
+12,el juguete,toy,🧸,Both kids,Word,Este es mi juguete favorito.,This is my favourite toy.,,,U12-08
+12,la muñeca,doll,🪆,Both kids,Word,La muñeca es bonita.,The doll is pretty.,,,U12-09
+12,el rompecabezas,jigsaw puzzle,🧩,Both kids,Word,Hago un rompecabezas.,I'm doing a puzzle.,,,U12-10
+12,los bloques,building blocks,🧱,Both kids,Word,Juego con los bloques.,I play with the blocks.,,,U12-11
+12,los videojuegos,video games,🎮,Both kids,Word,A veces juego videojuegos.,Sometimes I play video games.,,,U12-12
+12,el papalote,kite,🪁,Both kids,Word,¡Mira mi papalote!,Look at my kite!,Also: la cometa (used in many countries),,U12-13
+12,nadar,to swim,🏊,Both kids,Word,Me gusta nadar.,I like swimming.,,,U12-14
+12,correr,to run,🏃,Both kids,Word,¡Vamos a correr!,Let's run!,,,U12-15
+12,bailar,to dance,💃,Both kids,Word,Mi hermana baila muy bien.,My sister dances very well.,,,U12-16
+12,cantar,to sing,🎤,Both kids,Word,Me gusta cantar.,I like singing.,,,U12-17
+12,dibujar,to draw,🖍️,Both kids,Word,Me gusta dibujar animales.,I like drawing animals.,,,U12-18
+12,pintar,to paint,🎨,Both kids,Word,Pinto un arcoíris.,I'm painting a rainbow.,,,U12-19
+12,leer,to read,📖,Both kids,Word,Me gusta leer cuentos.,I like reading stories.,,,U12-20
+12,montar en bicicleta,to ride a bike,🚲,Both kids,Phrase,Me gusta montar en bicicleta.,I like riding my bike.,Also: andar en bicicleta,,U12-21
+12,la música,music,🎵,Both kids,Word,Me gusta la música.,I like music.,,,U12-22
+12,el cuento,story,📖,Both kids,Word,Mamá lee un cuento.,Mom reads a story.,,,U12-23
+12,quiero…,I want…,🙋,Both kids,Phrase,Quiero jugar.,I want to play.,,,U12-24
+12,¿Quieres…?,Do you want…?,❓,Both kids,Question,¿Quieres jugar conmigo?,Do you want to play with me?,,,U12-25
+12,puedo…,I can…,💪,Both kids,Phrase,Puedo nadar.,I can swim.,,,U12-26
+12,no puedo…,I can't…,🚫,9-year-old,Phrase,No puedo dibujar un caballo.,I can't draw a horse.,,,U12-27
+12,¿Puedes…?,Can you…?,❓,9-year-old,Question,¿Puedes saltar?,Can you jump?,,,U12-28
+12,conmigo,with me,🙋,9-year-old,Word,¿Juegas conmigo?,Will you play with me?,,,U12-29
+12,contigo,with you,👉,9-year-old,Word,Juego contigo.,I'll play with you.,,,U12-30
+12,¡Mi turno!,My turn!,☝️,Both kids,Phrase,¡Ahora es mi turno!,Now it's my turn!,,,U12-31
+12,¡Tu turno!,Your turn!,👉,Both kids,Phrase,Ya está. ¡Tu turno!,Done. Your turn!,,,U12-32
+12,el equipo,team,👥,9-year-old,Word,Mi equipo es el azul.,My team is the blue one.,,,U12-33
+12,ganar,to win,🏆,9-year-old,Word,¡Quiero ganar!,I want to win!,,,U12-34
+12,perder,to lose,😕,9-year-old,Word,No me gusta perder.,I don't like losing.,,,U12-35
+12,¡Gané!,I won!,🏆,9-year-old,Word,¡Gané! ¡Qué bien!,I won! Great!,,,U12-36
+12,¡Bien hecho!,Well done!,👏,Both kids,Phrase,"¡Bien hecho, Sara!","Well done, Sara!",,,U12-37
+12,divertido,fun,🎉,Both kids,Word,Jugar al fútbol es divertido.,Playing football is fun.,,,U12-38
+12,¡Qué divertido!,What fun!,🤩,Both kids,Phrase,¡Vamos al parque! ¡Qué divertido!,We're going to the park! What fun!,,,U12-39
+12,aburrido,boring,😑,9-year-old,Word,Este juego es aburrido.,This game is boring.,,,U12-40
