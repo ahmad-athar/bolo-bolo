@@ -36,6 +36,13 @@ test('young pool has only words for both kids, each with a picture', () => {
   assert.ok(pool.every(w => w.forYoung && w.pic));
 });
 
+test('every word in the younger course has its own picture', () => {
+  const pics = poolFor(content, 'young').map(w => w.pic);
+  const seen = new Set();
+  const repeats = pics.filter(p => seen.has(p) || !seen.add(p));
+  assert.deepEqual(repeats, []);
+});
+
 test('a word is mastered only after right answers spread over 11+ days', () => {
   const start = new Date(2027, 0, 4, 10).getTime();
   const c = introduce(newCard(), start);

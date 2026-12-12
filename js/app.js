@@ -33,8 +33,12 @@ function view(name, html) {
   window.scrollTo(0, 0);
 }
 
+// Pictures made of two emoji (👋🚪) are drawn a little smaller so they fit.
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const multi = pic => (segmenter ? [...segmenter.segment(pic || '')].length > 1 : false);
+
 function picHTML(w, cls = 'pic') {
-  return w.pic ? `<div class="${cls}" aria-hidden="true">${esc(w.pic)}</div>` : '';
+  return w.pic ? `<div class="${cls}${multi(w.pic) ? ' multi' : ''}" aria-hidden="true">${esc(w.pic)}</div>` : '';
 }
 
 function backButton(action, label = 'Back') {
@@ -190,7 +194,7 @@ function showStep() {
     body = `
       <p class="prompt">Listen and tap the picture</p>
       <button class="say-btn big" data-action="hear" aria-label="Hear it again">🔊</button>
-      <div class="grid pics">${s.options.map(id => `<button class="opt pic-opt" data-action="answer" data-id="${esc(id)}">${esc(word(id).pic)}</button>`).join('')}</div>`;
+      <div class="grid pics">${s.options.map(id => `<button class="opt pic-opt${multi(word(id).pic) ? ' multi' : ''}" data-action="answer" data-id="${esc(id)}">${esc(word(id).pic)}</button>`).join('')}</div>`;
   } else if (s.kind === 'listenMeaning') {
     body = `
       <p class="prompt">Listen. What does it mean?</p>
