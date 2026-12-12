@@ -66,6 +66,7 @@ h1, h2, h3, p { margin: 0; }
 .top.row { display: flex; align-items: center; gap: 12px; text-align: left; padding-top: 8px; }
 .logo { font-size: 54px; font-weight: 900; color: var(--sun); letter-spacing: -1px; text-shadow: 0 3px 0 #fff; }
 .logo.small { font-size: 38px; }
+.logo.app-name { font-size: clamp(34px, 10.5vw, 52px); white-space: nowrap; }
 .sub { color: var(--soft); font-size: 19px; margin-top: 6px; }
 .hello { font-size: 27px; font-weight: 800; }
 .back, .close {

@@ -1,4 +1,4 @@
-# ¡Hola! Spanish
+# My Dad's App
 
 A Spanish course for children, built as a web app that installs on an Android phone like a normal app.
 No ads, no accounts, no paid tier. It costs nothing to run.
