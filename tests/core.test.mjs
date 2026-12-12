@@ -10,7 +10,8 @@ import { checkTyped, checkSpoken, speakable, canType, norm } from '../js/text.js
 
 const words = readFileSync(new URL('../content/words.csv', import.meta.url), 'utf8');
 const units = readFileSync(new URL('../content/units.csv', import.meta.url), 'utf8');
-const content = buildContent(words, units);
+const stories = readFileSync(new URL('../content/stories.csv', import.meta.url), 'utf8');
+const content = buildContent(words, units, stories);
 
 // A repeatable random number generator, so tests give the same result every run.
 function seeded(seed = 42) {
@@ -125,4 +126,23 @@ test('words are prepared for the voice and for typing', () => {
   assert.equal(canType('el perro'), true);
   assert.equal(canType('un / una'), false);
   assert.equal(norm('¡Hola, mamá!'), 'hola mama');
+});
+
+test('the Unit 1 story has 10 pages and 5 questions with the answer among the options', () => {
+  const st = content.stories.get(1);
+  assert.equal(st.title, '¡Hola, Lola!');
+  assert.equal(st.pages.length, 10);
+  assert.deepEqual(st.pages.map(p => p.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(st.questions.length, 5);
+  for (const q of st.questions) assert.ok(q.options.includes(q.answer));
+});
+
+test('the Unit 1 story only uses words the children met in Unit 1', () => {
+  const tokens = s => norm(s).split(' ').filter(Boolean);
+  const known = new Set(['lola', 'tito', 'mexico', 'pakistan', 'ninos', 'bienvenida']);
+  for (const w of content.words.filter(w => w.unit === 1)) {
+    for (const s of [w.es, ...w.examples.map(e => e.es)]) tokens(s).forEach(x => known.add(x));
+  }
+  const used = content.stories.get(1).pages.flatMap(p => p.lines.flatMap(l => tokens(l.es)));
+  assert.deepEqual([...new Set(used.filter(x => !known.has(x)))], []);
 });

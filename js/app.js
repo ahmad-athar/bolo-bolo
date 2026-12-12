@@ -3,7 +3,8 @@ import { loadContent } from './content.js';
 import * as store from './store.js';
 import { buildSession, poolFor } from './lesson.js';
 import { grade, introduce, isMastered, isLearned } from './srs.js';
-import { speak, initVoices, voiceInfo, canListen, listen } from './speech.js';
+import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen } from './speech.js';
+import { characterHTML, castInfo, castKey } from './characters.js';
 import { esc, checkTyped, checkSpoken } from './text.js';
 
 const app = document.getElementById('app');
@@ -19,6 +20,7 @@ let content = null;
 let screen = 'loading';
 let current = null; // id of the child whose page is open
 let lesson = null;
+let story = null; // the story being read, if any
 let userActed = false;
 ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { userActed = true; }, { capture: true, passive: true }));
 
@@ -148,11 +150,17 @@ function showChild(id) {
       </div>
       <button class="primary huge" data-action="start">Start today's lesson</button>
       ${unitNow ? `<p class="now">Now on <b>Unit ${unitNow.n}: ${esc(unitNow.theme)}</b></p>` : ''}
+      ${(() => {
+        const ready = s.byUnit.find(u => content.stories.has(u.n) && u.learned >= u.total && !p.stories?.[u.n]);
+        return ready ? `<button class="story-banner" data-action="story" data-unit="${ready.n}">
+          ${characterHTML('Lola', 'char tiny')}<span><b>New story!</b> <span lang="es">${esc(content.stories.get(ready.n).title)}</span></span></button>` : '';
+      })()}
       <h2 class="h2">Units</h2>
       <ol class="units">${s.byUnit.map(u => `
         <li class="unit">
           <div class="unit-top"><span>${u.n}. ${esc(u.theme)}</span><span class="unit-num">⭐ ${u.mastered}/${u.total}</span></div>
           <div class="bar"><i class="learned" style="width:${pct(u.learned, u.total)}%"></i><i class="mastered" style="width:${pct(u.mastered, u.total)}%"></i></div>
+          ${content.stories.has(u.n) ? storyButton(p, u) : ''}
         </li>`).join('')}
       </ol>
       <p class="legend"><i class="dot learned"></i> learned <i class="dot mastered"></i> mastered</p>
@@ -284,14 +292,14 @@ function record(s, ok) {
   if (!ok && !s.retry) L.steps.push({ ...s, retry: true, options: s.options ? shuffled(s.options) : undefined });
 }
 
-function feedback(kind, lines = []) {
+function feedback(kind, lines = [], action = 'next') {
   const fb = document.getElementById('fb');
   const title = kind === 'good' ? choose(PRAISE) : kind === 'bad' ? '¡Casi! Almost!' : 'Good try!';
   fb.className = `feedback ${kind}`;
   fb.hidden = false;
   fb.innerHTML = `
     <div class="fb-text"><b>${title}</b>${lines.filter(Boolean).map(l => `<span>${esc(l)}</span>`).join('')}</div>
-    <button class="primary" data-action="next">Continue</button>`;
+    <button class="primary" data-action="${action}">Continue</button>`;
   fb.querySelector('button').focus({ preventScroll: true });
 }
 
@@ -405,6 +413,186 @@ function finishLesson() {
   speak('¡Muy bien!');
 }
 
+
+// ---------- Stories ----------
+
+function storyButton(p, u) {
+  const st = content.stories.get(u.n);
+  const read = p.stories?.[u.n];
+  const isNew = !read && u.learned >= u.total;
+  const label = read ? 'Read again' : isNew ? 'New story!' : 'Story';
+  return `<button class="story-btn${isNew ? ' is-new' : ''}" data-action="story" data-unit="${u.n}">
+    <span aria-hidden="true">📖</span> ${label}: <span lang="es">${esc(st.title)}</span>${read ? ' <span aria-label="finished">✓</span>' : ''}</button>`;
+}
+
+let readToken = 0;
+
+function startStory(unit) {
+  const p = store.getProfile(current);
+  const st = content.stories.get(Number(unit));
+  if (!p || !st || !st.pages.length) return;
+  lesson = null;
+  story = { p, st, page: 0, showEn: false, q: 0, right: 0, locked: false, opts: [] };
+  showStoryPage();
+}
+
+function showStoryPage(autoRead = true) {
+  const S = story;
+  const page = S.st.pages[S.page];
+  const total = S.st.pages.length;
+  const cast = [...new Set(page.lines.map(l => castKey(l.who) || l.who))];
+  const castWho = cast.map(k => page.lines.find(l => (castKey(l.who) || l.who) === k).who);
+  const last = S.page + 1 >= total;
+  view('story', `
+    <header class="lesson-top">
+      <button class="close" data-action="quit" aria-label="Close the story" title="Close the story"><span aria-hidden="true">✕</span></button>
+      <div class="progress" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(S.page + 1, total)}"><i style="width:${pct(S.page + 1, total)}%"></i></div>
+    </header>
+    <main class="story">
+      <h1 class="story-title"><span lang="es">${esc(S.st.title)}</span> <span class="page-num">Page ${S.page + 1} of ${total}</span></h1>
+      <div class="scene">
+        <span class="scene-bg" aria-hidden="true">${esc(page.scene)}</span>
+        <div class="cast">${castWho.map(who => characterHTML(who, 'char')).join('')}</div>
+      </div>
+      <ol class="lines">
+        ${page.lines.map((l, i) => {
+          const c = castInfo(l.who);
+          return `
+          <li class="line tone-${c.tone}" data-line="${i}">
+            <button class="mini" data-action="story-line" data-i="${i}" aria-label="Hear ${esc(c.name)}"><span aria-hidden="true">🔊</span></button>
+            <div class="line-text"><span class="who">${esc(c.name)}</span><p class="line-es" lang="es">${esc(l.es)}</p>${S.showEn ? `<p class="line-en">${esc(l.en)}</p>` : ''}</div>
+          </li>`;
+        }).join('')}
+      </ol>
+      <div class="story-controls">
+        <button class="secondary" data-action="story-en" aria-pressed="${S.showEn}">${S.showEn ? 'Hide English' : 'Show English'}</button>
+        <button class="secondary" data-action="story-read"><span aria-hidden="true">🔊</span> Read again</button>
+      </div>
+      <div class="story-nav">
+        <button class="secondary" data-action="story-back" ${S.page === 0 ? 'disabled' : ''}><span aria-hidden="true">◀</span> Back</button>
+        <button class="primary" data-action="story-next">${last ? (S.st.questions.length ? 'Questions' : 'Finish') : 'Next'} <span aria-hidden="true">▶</span></button>
+      </div>
+    </main>`);
+  if (autoRead) readPage();
+}
+
+function highlightLine(i, who) {
+  app.querySelectorAll('.line').forEach(el => el.classList.toggle('speaking', Number(el.dataset.line) === i));
+  const key = i >= 0 ? castKey(who) : null;
+  app.querySelectorAll('.cast .char').forEach(el => el.classList.toggle('talking', !!key && el.classList.contains('char-' + key)));
+}
+
+// Reads the page's lines one after another, each in its character's voice.
+async function readPage(from = 0, onlyOne = false) {
+  const S = story;
+  if (!S) return;
+  const token = ++readToken;
+  const page = S.st.pages[S.page];
+  for (let i = from; i < page.lines.length; i++) {
+    if (token !== readToken || story !== S) return;
+    highlightLine(i, page.lines[i].who);
+    await speak(page.lines[i].es, { pitch: castInfo(page.lines[i].who).pitch, rate: 0.8 });
+    if (onlyOne) break;
+  }
+  if (token === readToken) highlightLine(-1);
+}
+
+function stopReading() {
+  readToken++;
+  stopSpeaking();
+}
+
+function storyMove(step) {
+  const S = story;
+  if (!S) return;
+  stopReading();
+  const next = S.page + step;
+  if (next < 0) return;
+  if (next >= S.st.pages.length) {
+    if (S.st.questions.length) { S.q = 0; S.right = 0; return showStoryQuestion(); }
+    return finishStory();
+  }
+  S.page = next;
+  showStoryPage();
+}
+
+const stripPic = t => String(t).replace(/^[^\p{L}¡¿]+/u, '').trim();
+
+function storyOption(o, i) {
+  const key = castKey(o);
+  if (key && castInfo(o).name.toLowerCase() === o.trim().toLowerCase()) {
+    return `<button class="opt story-opt char-opt" data-action="story-answer" data-i="${i}" aria-label="${esc(o)}">${characterHTML(o, 'char')}</button>`;
+  }
+  const pic = o.slice(0, o.length - stripPic(o).length).trim();
+  return `<button class="opt story-opt" data-action="story-answer" data-i="${i}">
+    ${pic ? `<span class="opt-pic" aria-hidden="true">${esc(pic)}</span>` : ''}<span class="opt-text" lang="es">${esc(stripPic(o))}</span></button>`;
+}
+
+function showStoryQuestion() {
+  const S = story;
+  const q = S.st.questions[S.q];
+  const n = S.st.questions.length;
+  S.locked = false;
+  S.opts = shuffled(q.options);
+  view('story-q', `
+    <header class="lesson-top">
+      <button class="close" data-action="quit" aria-label="Close the story" title="Close the story"><span aria-hidden="true">✕</span></button>
+      <div class="progress" role="progressbar" aria-label="Questions progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(S.q, n)}"><i style="width:${pct(S.q, n)}%"></i></div>
+    </header>
+    <main class="lesson">
+      <p class="prompt">Question ${S.q + 1} of ${n}</p>
+      <h1 class="es q-es"><span lang="es">${esc(q.es)}</span> <button class="say-btn" data-action="story-hear-q" aria-label="Hear the question"><span aria-hidden="true">🔊</span></button></h1>
+      <p class="en">${esc(q.en)}</p>
+      <div class="story-opts">${S.opts.map(storyOption).join('')}</div>
+    </main>
+    <div class="feedback" id="fb" role="status" hidden></div>`);
+  speak(q.es);
+}
+
+function onStoryAnswer(btn) {
+  const S = story;
+  if (!S || S.locked) return;
+  S.locked = true;
+  const q = S.st.questions[S.q];
+  const ok = S.opts[Number(btn.dataset.i)] === q.answer;
+  app.querySelectorAll('[data-action="story-answer"]').forEach(el => {
+    el.disabled = true;
+    if (S.opts[Number(el.dataset.i)] === q.answer) el.classList.add('right');
+  });
+  if (!ok) btn.classList.add('wrong');
+  if (ok) S.right++;
+  feedback(ok ? 'good' : 'bad', ok ? [] : [`The answer is: ${stripPic(q.answer)}`], 'story-q-next');
+  speak(stripPic(q.answer), { pitch: castInfo(q.answer).pitch || 1 });
+}
+
+function nextStoryQuestion() {
+  const S = story;
+  if (!S) return;
+  S.q++;
+  if (S.q >= S.st.questions.length) return finishStory();
+  showStoryQuestion();
+}
+
+function finishStory() {
+  const S = story;
+  stopReading();
+  store.markStoryRead(S.p.id, S.st.unit, S.right, S.st.questions.length);
+  view('story-done', `
+    <main class="done">
+      <div class="done-cast">${characterHTML('Tito', 'char big')}${characterHTML('Lola', 'char big')}</div>
+      <h1 class="logo small">¡Muy bien!</h1>
+      <p class="sub">You finished the story <b lang="es">${esc(S.st.title)}</b>.</p>
+      ${S.st.questions.length ? `<div class="stats one"><div class="stat"><b>✅ ${S.right}/${S.st.questions.length}</b><span>questions right</span></div></div>` : ''}
+      <div class="card tip">
+        <h2 class="h2">Act it out!</h2>
+        <p>One of you is Tito and the other is Lola. Read the story out loud together, in Spanish. A grown-up can be the teacher.</p>
+      </div>
+      <button class="secondary" data-action="story-again"><span aria-hidden="true">📖</span> Read it again</button>
+      <button class="primary huge" data-action="open" data-id="${esc(S.p.id)}">Back to my page</button>
+    </main>`);
+  speak('¡Muy bien!');
+}
+
 // ---------- For grown-ups ----------
 
 function showParents(message = '') {
@@ -481,12 +669,27 @@ app.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const id = b.dataset.id;
   switch (b.dataset.action) {
-    case 'open': return showChild(id);
+    case 'open': story = null; stopReading(); return showChild(id);
     case 'add': return showAddChild();
     case 'pick': return showPick();
     case 'parents': return showParents();
     case 'start': return startLesson();
-    case 'quit': return showChild(current);
+    case 'quit': stopReading(); story = null; return showChild(current);
+    case 'story': return startStory(b.dataset.unit);
+    case 'story-next': return storyMove(1);
+    case 'story-back': return storyMove(-1);
+    case 'story-read': return readPage();
+    case 'story-line': return readPage(Number(b.dataset.i) || 0, true);
+    case 'story-en': {
+      story.showEn = !story.showEn;
+      stopReading();
+      showStoryPage(false);
+      return app.querySelector('[data-action="story-en"]')?.focus();
+    }
+    case 'story-hear-q': return story && speak(story.st.questions[story.q].es);
+    case 'story-answer': return onStoryAnswer(b);
+    case 'story-q-next': return nextStoryQuestion();
+    case 'story-again': return story && startStory(story.st.unit);
     case 'next': return next();
     case 'hear': return lesson && speak(voiceText(word(lesson.steps[lesson.i].id)));
     case 'hear-ex': return lesson && speak(word(lesson.steps[lesson.i].id).examples[Number(b.dataset.i) || 0]?.es || '');
@@ -524,7 +727,7 @@ app.addEventListener('submit', e => {
 
 // Android's back button steps back inside the app instead of closing it.
 function goBack() {
-  if (screen === 'lesson' || screen === 'done' || screen === 'empty') return showChild(current);
+  if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done'].includes(screen)) { stopReading(); story = null; return showChild(current); }
   if (screen !== 'pick') return showPick();
 }
 

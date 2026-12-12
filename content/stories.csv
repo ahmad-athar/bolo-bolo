@@ -1,0 +1,27 @@
+Unit,Story,Page,Kind,Who,Spanish,English,Scene,Answer,Wrong answer 1,Wrong answer 2
+1,"¡Hola, Lola!",1,Line,La maestra,"¡Buenos días, niños!","Good morning, children!",🏫,,,
+1,"¡Hola, Lola!",1,Line,Los niños,"¡Buenos días, maestra!","Good morning, teacher!",🏫,,,
+1,"¡Hola, Lola!",2,Line,La maestra,"¡Bienvenida, Lola!","Welcome, Lola!",🏫,,,
+1,"¡Hola, Lola!",2,Line,Lola,Hola… buenos días.,Hi… good morning.,🏫,,,
+1,"¡Hola, Lola!",3,Line,Tito,¡Hola! Me llamo Tito. ¿Cómo te llamas?,Hi! My name is Tito. What's your name?,🏫,,,
+1,"¡Hola, Lola!",3,Line,Lola,Me llamo Lola.,My name is Lola.,🏫,,,
+1,"¡Hola, Lola!",4,Line,Tito,"¡Mucho gusto, Lola!","Nice to meet you, Lola!",🏫,,,
+1,"¡Hola, Lola!",4,Line,Lola,"Mucho gusto, Tito.","Nice to meet you, Tito.",🏫,,,
+1,"¡Hola, Lola!",5,Line,Tito,¿Cómo estás?,How are you?,🏫,,,
+1,"¡Hola, Lola!",5,Line,Lola,Más o menos.,So-so.,🏫,,,
+1,"¡Hola, Lola!",6,Line,Tito,¿De dónde eres?,Where are you from?,🏫,,,
+1,"¡Hola, Lola!",6,Line,Lola,Soy de México. ¿Y tú?,I'm from Mexico. And you?,🏫,,,
+1,"¡Hola, Lola!",6,Line,Tito,Yo soy de Pakistán.,I'm from Pakistan.,🏫,,,
+1,"¡Hola, Lola!",7,Line,Tito,"Lola, ¿eres mi amiga?","Lola, are you my friend?",☀️,,,
+1,"¡Hola, Lola!",7,Line,Lola,¡Sí! Tú eres mi amigo.,Yes! You're my friend.,☀️,,,
+1,"¡Hola, Lola!",8,Line,Tito,¡Qué bien! ¡Vamos!,Great! Let's go!,☀️,,,
+1,"¡Hola, Lola!",9,Line,La maestra,"Lola, ¿cómo estás?","Lola, how are you?",🏫,,,
+1,"¡Hola, Lola!",9,Line,Lola,"¡Muy bien, gracias!","Very well, thank you!",🏫,,,
+1,"¡Hola, Lola!",9,Line,La maestra,¡Qué bien!,That's great!,🏫,,,
+1,"¡Hola, Lola!",10,Line,Lola,"¡Adiós, Tito! ¡Hasta mañana!","Bye, Tito! See you tomorrow!",🌇,,,
+1,"¡Hola, Lola!",10,Line,Tito,"¡Hasta mañana, Lola!","See you tomorrow, Lola!",🌇,,,
+1,"¡Hola, Lola!",Q1,Question,,¿Quién es Lola?,Who is Lola?,,Lola,Tito,La maestra
+1,"¡Hola, Lola!",Q2,Question,,¿De dónde es Lola?,Where is Lola from?,,🇲🇽 México,🇵🇰 Pakistán,🇪🇸 España
+1,"¡Hola, Lola!",Q3,Question,,"Primero, ¿cómo está Lola?","At first, how is Lola?",,🤷 Más o menos,😄 Muy bien,👎 Mal
+1,"¡Hola, Lola!",Q4,Question,,"Y después, ¿cómo está Lola?","And later, how is Lola?",,😄 Muy bien,🤷 Más o menos,👎 Mal
+1,"¡Hola, Lola!",Q5,Question,,¿Qué dice Lola al final?,What does Lola say at the end?,,👋📆 ¡Hasta mañana!,🌅 ¡Buenos días!,🙏 Gracias

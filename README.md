@@ -42,6 +42,7 @@ The app reads two files in the `content` folder:
 |---|---|---|
 | `words.csv` | the *Word list* tab of the Sheet | one row per word or phrase |
 | `units.csv` | the *Units* tab of the Sheet | unit names (and goals) |
+| `stories.csv` | the *Stories* tab of the Sheet | the end-of-unit stories and their questions |
 
 To update them:
 
@@ -63,7 +64,7 @@ Rules for the word list:
 
 Claude Code is included in your Claude Pro plan. Connect it to the `hola-spanish` repository and ask for the next feature in plain words. Good next steps:
 
-1. **End-of-unit stories**: a short illustrated story per unit, using only words the child knows (ideas are in the *Units* tab).
+1. **More end-of-unit stories**: Unit 1's story, *¡Hola, Lola!*, is done. Add one row per line to the *Stories* tab for the next units (ideas are in the *Units* tab).
 2. **Record and compare**: the child hears their own recording next to the native voice.
 3. **XP, badges and a family goal**: both children add mastered words to one weekly target.
 4. **A PIN for each child**, so they can't play on each other's profile.
@@ -88,6 +89,7 @@ Plain HTML, CSS and JavaScript modules. No build step and no libraries.
 | `js/srs.js` | spaced repetition: boxes 1 to 5, when each word comes back, when it's mastered |
 | `js/store.js` | saves profiles and progress on the phone, streaks, backup and restore |
 | `js/speech.js` | the phone's Spanish voice, and Chrome's speech recogniser |
+| `js/characters.js` | Tito and Lola, the cartoon friends, and the other people in stories |
 | `js/text.js` | checking typed and spoken answers |
 | `js/content.js`, `js/csv.js` | reading the CSV files |
 | `sw.js` | the offline copy (it always tries the newest files first) |

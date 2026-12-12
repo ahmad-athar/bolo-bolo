@@ -47,6 +47,15 @@ export function updateProfile(id, changes) {
   save();
 }
 
+// Remembers that a child has finished a unit's story, and their score on its questions.
+export function markStoryRead(profileId, unit, right, total) {
+  const p = getProfile(profileId);
+  if (!p) return;
+  p.stories ||= {};
+  p.stories[unit] = { readAt: Date.now(), right, total };
+  save();
+}
+
 export function deleteProfile(id) {
   const d = load();
   d.profiles = d.profiles.filter(p => p.id !== id);

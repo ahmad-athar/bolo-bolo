@@ -11,15 +11,16 @@ async function getText(url, required) {
 }
 
 export async function loadContent(base = './content/') {
-  const [wordsText, unitsText] = await Promise.all([
+  const [wordsText, unitsText, storiesText] = await Promise.all([
     getText(base + 'words.csv', true),
     getText(base + 'units.csv', false),
+    getText(base + 'stories.csv', false).catch(() => ''),
   ]);
-  return buildContent(wordsText, unitsText);
+  return buildContent(wordsText, unitsText, storiesText);
 }
 
 // Column names match the spreadsheet's header row.
-export function buildContent(wordsText, unitsText = '') {
+export function buildContent(wordsText, unitsText = '', storiesText = '') {
   const words = csvToObjects(wordsText)
     .map(w => ({
       id: w['ID'],
@@ -50,5 +51,29 @@ export function buildContent(wordsText, unitsText = '') {
 
   // Keep the spreadsheet's order within each unit, and units in number order.
   words.sort((a, b) => a.unit - b.unit);
-  return { words, units, byId: new Map(words.map(w => [w.id, w])) };
+  return { words, units, byId: new Map(words.map(w => [w.id, w])), stories: buildStories(storiesText) };
+}
+
+// Stories come from the Stories tab: one row per line of the story, then its questions.
+// Returns a Map of unit number -> { title, pages: [{ n, scene, lines: [{ who, es, en }] }], questions: [...] }
+export function buildStories(text) {
+  const stories = new Map();
+  for (const r of csvToObjects(text || '')) {
+    const unit = Number(r['Unit']);
+    if (!Number.isFinite(unit) || unit <= 0 || !r['Spanish']) continue;
+    if (!stories.has(unit)) stories.set(unit, { unit, title: r['Story'] || `Unit ${unit} story`, pages: [], questions: [] });
+    const st = stories.get(unit);
+    const kind = (r['Kind'] || '').toLowerCase();
+    if (kind.startsWith('q')) {
+      const options = [r['Answer'], r['Wrong answer 1'], r['Wrong answer 2']].filter(Boolean);
+      if (r['Answer'] && options.length >= 2) st.questions.push({ es: r['Spanish'], en: r['English'] || '', answer: r['Answer'], options });
+    } else {
+      const n = Number(r['Page']) || (st.pages.length ? st.pages[st.pages.length - 1].n : 1);
+      let page = st.pages.find(p => p.n === n);
+      if (!page) { page = { n, scene: r['Scene'] || '', lines: [] }; st.pages.push(page); }
+      page.lines.push({ who: r['Who'] || '', es: r['Spanish'], en: r['English'] || '' });
+    }
+  }
+  for (const st of stories.values()) st.pages.sort((a, b) => a.n - b.n);
+  return stories;
 }

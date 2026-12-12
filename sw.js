@@ -7,6 +7,7 @@ const FILES = [
   './manifest.webmanifest',
   './css/style.css',
   './js/app.js',
+  './js/characters.js',
   './js/content.js',
   './js/csv.js',
   './js/lesson.js',
@@ -16,6 +17,7 @@ const FILES = [
   './js/text.js',
   './content/words.csv',
   './content/units.csv',
+  './content/stories.csv',
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];

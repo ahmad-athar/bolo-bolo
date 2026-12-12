@@ -29,7 +29,7 @@ export function voiceInfo() {
   return { ok: true, label: `${voice.name} (${voice.lang})` };
 }
 
-export function speak(text, { rate = 0.85 } = {}) {
+export function speak(text, { rate = 0.85, pitch = 1 } = {}) {
   return new Promise(resolve => {
     if (!('speechSynthesis' in window)) return resolve(false);
     const synth = window.speechSynthesis;
@@ -38,6 +38,7 @@ export function speak(text, { rate = 0.85 } = {}) {
     u.lang = voice?.lang || 'es-MX';
     if (voice) u.voice = voice;
     u.rate = rate;
+    u.pitch = pitch;
     let done = false;
     const finish = ok => { if (!done) { done = true; resolve(ok); } };
     u.onend = () => finish(true);
@@ -46,6 +47,10 @@ export function speak(text, { rate = 0.85 } = {}) {
     synth.speak(u);
     setTimeout(() => finish(true), 6000);
   });
+}
+
+export function stopSpeaking() {
+  try { window.speechSynthesis?.cancel(); } catch { /* not supported */ }
 }
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
