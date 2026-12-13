@@ -253,7 +253,8 @@ h1, h2, h3, p { margin: 0; }
 .feedback.good .fb-text b { color: var(--leaf-dark); }
 .feedback.bad .fb-text b { color: var(--berry); }
 .feedback.okay .fb-text b { color: #7c3a06; }
-.fb-text span { display: block; font-size: 19px; margin-top: 4px; }
+.fb-text > span { display: block; font-size: 19px; margin-top: 4px; }
+.fb-text .tl { display: inline; margin: 0; font-size: 1.15em; }
 .feedback .primary { margin-top: 12px; }
 .feedback.good .primary { background: var(--leaf); box-shadow: 0 5px 0 var(--leaf-dark); }
 .feedback.bad .primary { background: var(--berry); box-shadow: 0 5px 0 var(--berry-dark); }
@@ -463,5 +464,30 @@ h1, h2, h3, p { margin: 0; }
 .rec-list li { display: flex; align-items: center; gap: 10px; }
 .rec-list li .small-btn { margin: 6px 0; min-width: 48px; justify-content: center; }
 .rec-list small { color: var(--soft); }
+
+/* ---------- Arabic and more than one course ---------- */
+.subjects.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.subjects.n3 .subject { font-size: 16px; padding: 6px 4px; line-height: 1.15; }
+.subject-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sun-pale); color: var(--sun);
+  font-weight: 900; font-size: 18px; vertical-align: middle; font-family: inherit; }
+.subject.on .subject-icon { background: rgba(255, 255, 255, 0.25); color: #fff; }
+[lang="ar"] { font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Geeza Pro', 'Traditional Arabic', 'Segoe UI', 'Tahoma', sans-serif; }
+.tl[lang="ar"] { font-size: 1.25em; line-height: 1.8; }
+.tl-pair { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+.tl-pair .tr { font-size: 0.55em; font-weight: 700; color: var(--soft); line-height: 1.2; direction: ltr; letter-spacing: 0.01em; }
+.ex-es .tl-pair, .line-es .tl-pair, .wr-es .tl-pair { align-items: flex-start; }
+.ex-es .tl-pair .tr, .line-es .tl-pair .tr { font-size: 0.8em; font-weight: 600; }
+.wr-es .tl-pair .tr { font-size: 0.75em; }
+.opt-tl .tl-pair .tr { font-size: 0.6em; }
+.sub-en { font-size: 0.55em; color: var(--ink); display: block; }
+.type-form input[dir="rtl"] { font-size: 30px; text-align: right; }
+.keypad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.keypad .key { min-width: 0; min-height: 50px; padding: 0; font-size: 24px; }
+.keypad .key.wide { grid-column: span 3; font-size: 18px; font-family: inherit; }
+details.unit-table { margin: 4px 0 10px; }
+details.unit-table summary { cursor: pointer; font-weight: 800; color: var(--sky); min-height: 44px; display: flex; align-items: center; }
+.field-row.check { align-items: flex-start; font-weight: 700; margin-bottom: 14px; }
+.field-row.check input { width: 24px; height: 24px; margin: 2px 6px 0 0; flex: none; }
+.field-row.check span { min-width: 0; flex: 1; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

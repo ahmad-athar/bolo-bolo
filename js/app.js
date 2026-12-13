@@ -1,5 +1,8 @@
-// My Dad's App — Spanish lessons and English speaking practice for children. Screens, lessons and the grown-ups page.
+// My Dad's App — Spanish and Arabic lessons and English speaking practice for children.
+// Screens, lessons and the grown-ups page.
 import { loadContent } from './content.js';
+import { COURSES } from './courses.js';
+import { talkStreak } from './talk.js';
 import * as store from './store.js';
 import { buildSession, poolFor } from './lesson.js';
 import { grade, introduce, isMastered, isLearned, isDue } from './srs.js';
@@ -11,14 +14,14 @@ import { deleteRecordings } from './recorder.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
-const PRAISE = ['¡Muy bien!', '¡Excelente!', '¡Bravo!', '¡Genial!', '¡Perfecto!'];
-const ACCENT_KEYS = ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'];
 
 // Inside another page (such as a preview), the microphone, downloads and offline mode are blocked.
 const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const micOK = () => !framed && canListen();
 
-let content = null;
+let all = null; // every course, plus the English talk content
+let C = COURSES.es; // the course on screen
+let content = null; // that course's words, units and stories
 let screen = 'loading';
 let current = null; // id of the child whose page is open
 let lesson = null;
@@ -26,9 +29,26 @@ let story = null; // the story being read, if any
 let userActed = false;
 ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { userActed = true; }, { capture: true, passive: true }));
 
+function useCourse(id) {
+  C = COURSES[id] && all.courses[id] ? COURSES[id] : COURSES.es;
+  content = all.courses[C.id];
+}
+
 const word = id => content.byId.get(id);
 // "tengo … años" can't be read out as it stands, so the voice reads the example instead.
-const voiceText = w => (/\s…\s/.test(w.es) && w.exEs ? w.exEs : w.es);
+const voiceText = w => (/\s…\s/.test(w.target) && w.exTarget ? w.exTarget : w.target);
+// Speaks in the language of the course on screen.
+const sayT = (text, opts = {}) => speak(text, { lang: C.lang, ...opts });
+const letters = () => !!C.letters && store.settings().arLetters !== false;
+
+// A word or sentence in the course's language, with English letters underneath for Arabic.
+function tl(text, tr = '', cls = '') {
+  const t = `<span class="tl${cls ? ' ' + cls : ''}" lang="${C.lang}" dir="${C.dir}">${esc(text)}</span>`;
+  return letters() && tr ? `<span class="tl-pair">${t}<span class="tr" lang="en">${esc(tr)}</span></span>` : t;
+}
+// Inline, for feedback lines: the word only.
+const tlInline = text => `<span class="tl" lang="${C.lang}" dir="${C.dir}">${esc(text)}</span>`;
+const bestStreak = p => Math.max(store.currentStreak(p), store.currentStreak(p, Date.now(), 'ar'), talkStreak(p.talk));
 const choose = arr => arr[Math.floor(Math.random() * arr.length)];
 const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
 const daysWord = n => (n === 1 ? 'day' : 'days');
@@ -69,10 +89,10 @@ function showPick() {
     <header class="top"><h1 class="logo app-name">My Dad's App</h1><p class="sub">Who's learning today?</p></header>
     <main class="stack">
       ${ps.map(p => `
-        <button class="kid" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${store.currentStreak(p)} ${daysWord(store.currentStreak(p))} in a row">
+        <button class="kid" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${bestStreak(p)} ${daysWord(bestStreak(p))} in a row">
           <span class="avatar" aria-hidden="true">${esc(p.avatar)}</span>
           <span class="kid-name">${esc(p.name)}</span>
-          <span class="kid-meta" aria-hidden="true">🔥 ${store.currentStreak(p)}</span>
+          <span class="kid-meta" aria-hidden="true">🔥 ${bestStreak(p)}</span>
         </button>`).join('')}
       <button class="ghost" data-action="add">+ Add a child</button>
     </main>
@@ -115,10 +135,10 @@ function showAddChild(first = false) {
 
 // ---------- A child's page ----------
 
-function stats(p) {
-  const pool = poolFor(content, p.mode);
+function stats(p, K = content) {
+  const pool = poolFor(K, p.mode);
   const prog = store.getProgress(p.id);
-  const byUnit = content.units
+  const byUnit = K.units
     .map(u => {
       const ws = pool.filter(w => w.unit === u.n);
       return {
@@ -134,12 +154,13 @@ function stats(p) {
   return { byUnit, learned, mastered, total: pool.length };
 }
 
-// The switch at the top of a child's page: Spanish lessons or English talk.
+// The switch at the top of a child's page: Spanish, Arabic or English talk.
 function subjectSwitch(subject) {
   const btn = (key, icon, label) => `
     <button class="subject${subject === key ? ' on' : ''}" data-action="subject" data-subject="${key}" aria-pressed="${subject === key}">
-      <span aria-hidden="true">${icon}</span> ${label}</button>`;
-  return `<div class="subjects" role="group" aria-label="What to practise">${btn('es', '📚', 'Spanish')}${btn('talk', '🗣️', 'English talk')}</div>`;
+      <span class="subject-icon" aria-hidden="true">${icon}</span> ${label}</button>`;
+  const courses = Object.values(COURSES).filter(c => all.courses[c.id]).map(c => btn(c.id, c.icon, c.name)).join('');
+  return `<div class="subjects n${Object.keys(all.courses).length + 1}" role="group" aria-label="What to practise">${courses}${btn('talk', '🗣️', 'English talk')}</div>`;
 }
 
 function showChild(id) {
@@ -155,24 +176,26 @@ function showChild(id) {
       <main>${talkHomeHTML(p)}</main>`);
     return;
   }
+  useCourse(p.subject);
   const s = stats(p);
+  const streak = store.currentStreak(p, Date.now(), C.id);
   const unitNow = s.byUnit.find(u => u.learned < u.total) || s.byUnit[s.byUnit.length - 1];
   view('child', `
     <header class="top row">${backButton('pick')}
-      <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello">¡Hola, ${esc(p.name)}!</h1></header>
-    ${subjectSwitch('es')}
+      <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello"><span lang="${C.lang}" dir="${C.dir}">${esc(C.hello)}</span>, ${esc(p.name)}!</h1></header>
+    ${subjectSwitch(C.id)}
     <main>
       <div class="stats">
-        <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
+        <div class="stat"><b>🔥 ${streak}</b><span>${daysWord(streak)} in a row</span></div>
         <div class="stat"><b>⭐ ${s.mastered}</b><span>words mastered</span></div>
         <div class="stat"><b>📚 ${s.learned}</b><span>words learned</span></div>
       </div>
       <button class="primary huge" data-action="start">Start today's lesson</button>
       ${unitNow ? `<p class="now">Now on <b>Unit ${unitNow.n}: ${esc(unitNow.theme)}</b></p>` : ''}
       ${(() => {
-        const ready = s.byUnit.find(u => content.stories.has(u.n) && u.learned >= u.total && !p.stories?.[u.n]);
+        const ready = s.byUnit.find(u => content.stories.has(u.n) && u.learned >= u.total && !store.storyRead(p, u.n, C.id));
         return ready ? `<button class="story-banner" data-action="story" data-unit="${ready.n}">
-          ${characterHTML('Lola', 'char tiny')}<span><b>New story!</b> <span lang="es">${esc(content.stories.get(ready.n).title)}</span></span></button>` : '';
+          ${characterHTML('Lola', 'char tiny')}<span><b>New story!</b> ${tlInline(content.stories.get(ready.n).title)}</span></button>` : '';
       })()}
       <h2 class="h2">Units</h2>
       <p class="hint units-hint">Tap any unit to practise it, in any order.</p>
@@ -203,13 +226,16 @@ function startLesson(unit = null) {
       <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back</button></main>`);
     return;
   }
-  lesson = { p, unit, steps, i: 0, locked: false, tries: 0, right: 0, graded: 0, newWords: steps.filter(s => s.kind === 'intro').length };
+  lesson = { p, course: C.id, unit, steps, i: 0, locked: false, tries: 0, right: 0, graded: 0, newWords: steps.filter(s => s.kind === 'intro').length };
   showStep();
 }
 
 function optionButtons(s, field) {
-  const lang = field === 'es' ? ' lang="es"' : '';
-  return s.options.map(id => `<button class="opt" data-action="answer" data-id="${esc(id)}"${lang}>${esc(word(id)[field])}</button>`).join('');
+  return s.options.map(id => {
+    const w = word(id);
+    const label = field === 'target' ? tl(w.target, w.tr) : esc(w[field]);
+    return `<button class="opt${field === 'target' ? ' opt-tl' : ''}" data-action="answer" data-id="${esc(id)}">${label}</button>`;
+  }).join('');
 }
 
 function showStep() {
@@ -226,7 +252,7 @@ function showStep() {
     body = `
       <p class="prompt">New word</p>
       ${picHTML(w)}
-      <h2 class="es"><span lang="es">${esc(w.es)}</span> <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
+      <h2 class="es">${tl(w.target, w.tr)} <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
       <p class="en">${esc(w.en)}</p>
       ${!young && w.examples.length ? `
         <div class="example">
@@ -234,7 +260,7 @@ function showStep() {
           ${w.examples.map((ex, i) => `
             <div class="ex-row">
               <button class="mini" data-action="hear-ex" data-i="${i}" aria-label="Hear example ${i + 1}"><span aria-hidden="true">🔊</span></button>
-              <div><p class="ex-es" lang="es">${esc(ex.es)}</p><p class="ex-en">${esc(ex.en)}</p></div>
+              <div><p class="ex-es">${tl(ex.target, ex.tr)}</p><p class="ex-en">${esc(ex.en)}</p></div>
             </div>`).join('')}
         </div>` : ''}
       ${!young && w.note ? `<p class="note">💡 ${esc(w.note)}</p>` : ''}
@@ -249,20 +275,26 @@ function showStep() {
       <p class="prompt">Listen. What does it mean?</p>
       <button class="say-btn big" data-action="hear"><span class="say-icon" aria-hidden="true">🔊</span><span class="btn-label">Listen</span></button>
       <div class="list">${optionButtons(s, 'en')}</div>`;
-  } else if (s.kind === 'chooseSpanish') {
+  } else if (s.kind === 'chooseWord') {
     body = `
-      <p class="prompt">How do you say this in Spanish?</p>
+      <p class="prompt">How do you say this in ${C.name}?</p>
       ${picHTML(w, 'pic small')}
       <h2 class="en-big">${esc(w.en)}</h2>
-      <div class="list">${optionButtons(s, 'es')}</div>`;
+      <div class="list">${optionButtons(s, 'target')}</div>`;
   } else if (s.kind === 'type') {
     body = `
-      <p class="prompt">Write it in Spanish</p>
+      <p class="prompt">Write it in ${C.name}</p>
       ${picHTML(w, 'pic small')}
       <h2 class="en-big">${esc(w.en)}</h2>
       <form id="typeForm" class="type-form">
-        <input id="answer" aria-label="Your answer in Spanish" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="Escribe aquí">
-        <div class="accents">${ACCENT_KEYS.map(c => `<button type="button" class="key" data-action="key" data-key="${c}" aria-label="Type ${c}">${c}</button>`).join('')}</div>
+        <input id="answer" aria-label="Your answer in ${C.name}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          lang="${C.lang}" dir="${C.dir}" placeholder="${esc(C.placeholder)}"${C.keypadOnly ? ' inputmode="none"' : ''}>
+        ${C.keypadOnly ? `
+        <div class="keypad" dir="rtl">${C.keys.map(c => `<button type="button" class="key" data-action="key" data-key="${c}" aria-label="Type ${c}" lang="${C.lang}">${c}</button>`).join('')}
+          <button type="button" class="key wide" data-action="key" data-key=" " aria-label="Space">space</button>
+          <button type="button" class="key wide" data-action="key" data-key="⌫" aria-label="Delete a letter">⌫</button>
+        </div>` : `
+        <div class="accents">${C.keys.map(c => `<button type="button" class="key" data-action="key" data-key="${c}" aria-label="Type ${c}">${c}</button>`).join('')}</div>`}
         <button class="primary" type="submit">Check</button>
         <button type="button" class="secondary" data-action="dontknow">I don't know</button>
       </form>`;
@@ -271,7 +303,7 @@ function showStep() {
     body = `
       <p class="prompt">${young ? 'Listen, then say it!' : 'Say it out loud'}</p>
       ${picHTML(w)}
-      <h2 class="es"><span lang="es">${esc(w.es)}</span> <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
+      <h2 class="es">${tl(w.target, w.tr)} <button class="say-btn" data-action="hear" aria-label="Hear the word again"><span aria-hidden="true">🔊</span></button></h2>
       ${mic ? `<button class="mic" data-action="mic"><span class="mic-icon">🎤</span><span class="mic-label">Tap and speak</span></button>
                <p class="hint" id="micHint"></p>`
             : `<p class="hint">Say it out loud, then tap Next.</p>`}
@@ -290,8 +322,8 @@ function showStep() {
     introduce(store.cardFor(L.p.id, w.id), Date.now());
     store.save();
   }
-  if (['intro', 'listenPick', 'listenMeaning', 'say'].includes(s.kind)) speak(voiceText(w));
-  if (s.kind === 'type') document.getElementById('answer')?.focus();
+  if (['intro', 'listenPick', 'listenMeaning', 'say'].includes(s.kind)) sayT(voiceText(w));
+  if (s.kind === 'type' && !C.keypadOnly) document.getElementById('answer')?.focus();
 }
 
 function shuffled(arr) {
@@ -317,13 +349,15 @@ function record(s, ok) {
   if (!ok && !s.retry) L.steps.push({ ...s, retry: true, options: s.options ? shuffled(s.options) : undefined });
 }
 
+// Lines are HTML, already escaped by the caller.
 function feedback(kind, lines = [], action = 'next') {
   const fb = document.getElementById('fb');
-  const title = kind === 'good' ? choose(PRAISE) : kind === 'bad' ? '¡Casi! Almost!' : 'Good try!';
+  const pair = kind === 'good' ? choose(C.praise) : kind === 'bad' ? C.almost : null;
+  const title = pair ? `${tlInline(pair[0])}${pair[1] ? ` ${esc(pair[1])}` : ''}` : 'Good try!';
   fb.className = `feedback ${kind}`;
   fb.hidden = false;
   fb.innerHTML = `
-    <div class="fb-text"><b>${title}</b>${lines.filter(Boolean).map(l => `<span>${esc(l)}</span>`).join('')}</div>
+    <div class="fb-text"><b>${title}</b>${lines.filter(Boolean).map(l => `<span>${l}</span>`).join('')}</div>
     <button class="primary" data-action="${action}">Continue</button>`;
   fb.querySelector('button').focus({ preventScroll: true });
 }
@@ -341,9 +375,9 @@ function onAnswer(btn) {
   });
   if (!ok) btn.classList.add('wrong');
   record(s, ok);
-  const reveal = s.kind === 'listenPick' ? `${w.es} = ${w.en}` : s.kind === 'listenMeaning' ? `${w.es} = ${w.en}` : `${w.en} = ${w.es}`;
+  const reveal = s.kind === 'chooseWord' ? `${esc(w.en)} = ${tlInline(w.target)}` : `${tlInline(w.target)} = ${esc(w.en)}`;
   feedback(ok ? 'good' : 'bad', [ok && s.kind === 'listenPick' ? '' : reveal]);
-  speak(voiceText(w));
+  sayT(voiceText(w));
 }
 
 function onTyped(value) {
@@ -353,13 +387,13 @@ function onTyped(value) {
   const w = word(s.id);
   if (value !== null && !value.trim()) return;
   L.locked = true;
-  const r = value === null ? { ok: false, note: '' } : checkTyped(value, w.es);
+  const r = value === null ? { ok: false, note: '' } : checkTyped(value, w.target, C.lang);
   const input = document.getElementById('answer');
   input.disabled = true;
   input.classList.add(r.ok ? 'right' : 'wrong');
   record(s, r.ok);
-  feedback(r.ok ? 'good' : 'bad', r.ok ? [r.note] : [`The answer is: ${w.es}`]);
-  speak(voiceText(w));
+  feedback(r.ok ? 'good' : 'bad', r.ok ? [esc(r.note)] : [`The answer is: ${tlInline(w.target)}`]);
+  sayT(voiceText(w));
 }
 
 function insertKey(ch) {
@@ -367,8 +401,14 @@ function insertKey(ch) {
   if (!input || input.disabled) return;
   const start = input.selectionStart ?? input.value.length;
   const end = input.selectionEnd ?? input.value.length;
+  if (ch === '⌫') {
+    const from = start === end ? Math.max(0, start - 1) : start;
+    input.value = input.value.slice(0, from) + input.value.slice(end);
+    input.setSelectionRange(from, from);
+    return;
+  }
   input.value = input.value.slice(0, start) + ch + input.value.slice(end);
-  input.focus();
+  if (!C.keypadOnly) input.focus();
   input.setSelectionRange(start + ch.length, start + ch.length);
 }
 
@@ -382,11 +422,11 @@ async function onMic(btn) {
   btn.disabled = true;
   btn.classList.add('listening');
   label.textContent = 'Listening…';
-  const r = await listen();
+  const r = await listen({ lang: C.listen });
   if (lesson !== L || L.steps[L.i] !== s) return; // moved on meanwhile
   btn.disabled = false;
   btn.classList.remove('listening');
-  if (r.ok && checkSpoken(r.heard, w.es)) {
+  if (r.ok && checkSpoken(r.heard, w.target, C.lang)) {
     L.locked = true;
     feedback('good', ['You said it!']);
     return;
@@ -404,12 +444,12 @@ async function onMic(btn) {
   L.tries++;
   if (L.tries >= 3) {
     L.locked = true;
-    feedback('okay', [`Keep practising: ${w.es}`]);
+    feedback('okay', [`Keep practising: ${tlInline(w.target)}`]);
     return;
   }
   label.textContent = 'Try again';
   hint.textContent = r.heard?.[0] ? `I heard "${r.heard[0]}". Listen and try once more.` : "I didn't hear you. Speak a little louder.";
-  speak(voiceText(w));
+  sayT(voiceText(w));
 }
 
 function next() {
@@ -420,23 +460,24 @@ function next() {
 
 function finishLesson() {
   const L = lesson;
-  store.finishDay(L.p.id);
+  store.finishDay(L.p.id, Date.now(), L.course);
   const p = store.getProfile(L.p.id);
+  const streak = store.currentStreak(p, Date.now(), L.course);
   lesson = null;
   view('done', `
     <main class="done">
       <div class="confetti" aria-hidden="true">🎉</div>
-      <h1 class="logo small">¡Terminaste!</h1>
+      <h1 class="logo small">${tlInline(C.finished[0])}${C.finished[1] ? ` <span class="sub-en">${esc(C.finished[1])}</span>` : ''}</h1>
       <p class="sub">${L.unit ? `You finished practising Unit ${L.unit}: ${esc(content.units.find(u => u.n === L.unit)?.theme || '')}.` : "You finished today's lesson."}</p>
       <div class="stats">
         <div class="stat"><b>🆕 ${L.newWords}</b><span>new words</span></div>
         <div class="stat"><b>✅ ${L.right}/${L.graded}</b><span>right first time</span></div>
-        <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
+        <div class="stat"><b>🔥 ${streak}</b><span>${daysWord(streak)} in a row</span></div>
       </div>
       ${L.unit ? `<button class="secondary" data-action="unit-start" data-unit="${L.unit}"><span aria-hidden="true">🔁</span> Do Unit ${L.unit} again</button>` : ''}
       <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back to my page</button>
     </main>`);
-  speak('¡Muy bien!');
+  sayT(C.wellDone);
 }
 
 // ---------- A unit's page: practise it, read its story, hear its words ----------
@@ -474,9 +515,9 @@ function showUnit(n) {
       <ul class="word-list">${words.map(w => {
         const st = status(w);
         return `
-        <li><button class="word-row" data-action="hear-word" data-id="${esc(w.id)}" aria-label="${esc(w.es)}, ${esc(w.en)}, ${st.text}. Tap to hear.">
+        <li><button class="word-row" data-action="hear-word" data-id="${esc(w.id)}" aria-label="${esc(w.target)}, ${esc(w.en)}, ${st.text}. Tap to hear.">
           <span class="wr-pic${multi(w.pic) ? ' multi' : ''}" aria-hidden="true">${esc(w.pic || '🔤')}</span>
-          <span class="wr-text"><span class="wr-es" lang="es">${esc(w.es)}</span><span class="wr-en">${esc(w.en)}</span></span>
+          <span class="wr-text"><span class="wr-es">${tl(w.target, w.tr)}</span><span class="wr-en">${esc(w.en)}</span></span>
           <span class="wr-status st-${st.text}" aria-hidden="true" title="${st.text}">${st.icon}</span>
         </button></li>`;
       }).join('')}</ul>
@@ -489,11 +530,11 @@ function showUnit(n) {
 
 function storyButton(p, u) {
   const st = content.stories.get(u.n);
-  const read = p.stories?.[u.n];
+  const read = store.storyRead(p, u.n, C.id);
   const isNew = !read && u.learned >= u.total;
   const label = read ? 'Read again' : isNew ? 'New story!' : 'Story';
   return `<button class="story-btn${isNew ? ' is-new' : ''}" data-action="story" data-unit="${u.n}">
-    <span aria-hidden="true">📖</span> ${label}: <span lang="es">${esc(st.title)}</span>${read ? ' <span aria-label="finished">✓</span>' : ''}</button>`;
+    <span aria-hidden="true">📖</span> ${label}: ${tlInline(st.title)}${read ? ' <span aria-label="finished">✓</span>' : ''}</button>`;
 }
 
 let readToken = 0;
@@ -520,7 +561,7 @@ function showStoryPage(autoRead = true) {
       <div class="progress" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(S.page + 1, total)}"><i style="width:${pct(S.page + 1, total)}%"></i></div>
     </header>
     <main class="story">
-      <h1 class="story-title"><span lang="es">${esc(S.st.title)}</span> <span class="page-num">Page ${S.page + 1} of ${total}</span></h1>
+      <h1 class="story-title">${tlInline(S.st.title)} <span class="page-num">Page ${S.page + 1} of ${total}</span></h1>
       <div class="scene">
         <span class="scene-bg" aria-hidden="true">${esc(page.scene)}</span>
         <div class="cast">${castWho.map(who => characterHTML(who, 'char')).join('')}</div>
@@ -531,7 +572,7 @@ function showStoryPage(autoRead = true) {
           return `
           <li class="line tone-${c.tone}" data-line="${i}">
             <button class="mini" data-action="story-line" data-i="${i}" aria-label="Hear ${esc(c.name)}"><span aria-hidden="true">🔊</span></button>
-            <div class="line-text"><span class="who">${esc(c.name)}</span><p class="line-es" lang="es">${esc(l.es)}</p>${S.showEn ? `<p class="line-en">${esc(l.en)}</p>` : ''}</div>
+            <div class="line-text"><span class="who">${esc(c.name)}</span><p class="line-es">${tl(l.target, l.tr)}</p>${S.showEn ? `<p class="line-en">${esc(l.en)}</p>` : ''}</div>
           </li>`;
         }).join('')}
       </ol>
@@ -562,7 +603,7 @@ async function readPage(from = 0, onlyOne = false) {
   for (let i = from; i < page.lines.length; i++) {
     if (token !== readToken || story !== S) return;
     highlightLine(i, page.lines[i].who);
-    await speak(page.lines[i].es, { pitch: castInfo(page.lines[i].who).pitch, rate: 0.8 });
+    await sayT(page.lines[i].target, { pitch: castInfo(page.lines[i].who).pitch, rate: 0.8 });
     if (onlyOne) break;
   }
   if (token === readToken) highlightLine(-1);
@@ -588,6 +629,7 @@ function storyMove(step) {
 }
 
 const stripPic = t => String(t).replace(/^[^\p{L}¡¿]+/u, '').trim();
+const isArabic = t => /[\u0600-\u06FF]/.test(t);
 
 function storyOption(o, i) {
   const key = castKey(o);
@@ -596,7 +638,7 @@ function storyOption(o, i) {
   }
   const pic = o.slice(0, o.length - stripPic(o).length).trim();
   return `<button class="opt story-opt" data-action="story-answer" data-i="${i}">
-    ${pic ? `<span class="opt-pic" aria-hidden="true">${esc(pic)}</span>` : ''}<span class="opt-text" lang="es">${esc(stripPic(o))}</span></button>`;
+    ${pic ? `<span class="opt-pic" aria-hidden="true">${esc(pic)}</span>` : ''}<span class="opt-text">${tlInline(stripPic(o))}</span></button>`;
 }
 
 function showStoryQuestion() {
@@ -612,12 +654,12 @@ function showStoryQuestion() {
     </header>
     <main class="lesson">
       <p class="prompt">Question ${S.q + 1} of ${n}</p>
-      <h1 class="es q-es"><span lang="es">${esc(q.es)}</span> <button class="say-btn" data-action="story-hear-q" aria-label="Hear the question"><span aria-hidden="true">🔊</span></button></h1>
+      <h1 class="es q-es">${tl(q.target, q.tr)} <button class="say-btn" data-action="story-hear-q" aria-label="Hear the question"><span aria-hidden="true">🔊</span></button></h1>
       <p class="en">${esc(q.en)}</p>
       <div class="story-opts">${S.opts.map(storyOption).join('')}</div>
     </main>
     <div class="feedback" id="fb" role="status" hidden></div>`);
-  speak(q.es);
+  sayT(q.target);
 }
 
 function onStoryAnswer(btn) {
@@ -632,8 +674,10 @@ function onStoryAnswer(btn) {
   });
   if (!ok) btn.classList.add('wrong');
   if (ok) S.right++;
-  feedback(ok ? 'good' : 'bad', ok ? [] : [`The answer is: ${stripPic(q.answer)}`], 'story-q-next');
-  speak(stripPic(q.answer), { pitch: castInfo(q.answer).pitch || 1 });
+  feedback(ok ? 'good' : 'bad', ok ? [] : [`The answer is: ${tlInline(stripPic(q.answer))}`], 'story-q-next');
+  // Names (Lola, Tito) are written in English letters, so the Arabic voice says them from the Arabic spelling.
+  const answer = stripPic(q.answer);
+  sayT(C.id === 'ar' && !isArabic(answer) ? ({ lola: 'لُولَا', tito: 'تِيتُو' }[castKey(answer)] || answer) : answer, { pitch: castInfo(answer).pitch || 1 });
 }
 
 function nextStoryQuestion() {
@@ -647,21 +691,21 @@ function nextStoryQuestion() {
 function finishStory() {
   const S = story;
   stopReading();
-  store.markStoryRead(S.p.id, S.st.unit, S.right, S.st.questions.length);
+  store.markStoryRead(S.p.id, S.st.unit, S.right, S.st.questions.length, C.id);
   view('story-done', `
     <main class="done">
       <div class="done-cast">${characterHTML('Tito', 'char big')}${characterHTML('Lola', 'char big')}</div>
-      <h1 class="logo small">¡Muy bien!</h1>
-      <p class="sub">You finished the story <b lang="es">${esc(S.st.title)}</b>.</p>
+      <h1 class="logo small">${tlInline(C.wellDone)}</h1>
+      <p class="sub">You finished the story <b>${tlInline(S.st.title)}</b>${/[.!?]$/.test(S.st.title) ? '' : '.'}</p>
       ${S.st.questions.length ? `<div class="stats one"><div class="stat"><b>✅ ${S.right}/${S.st.questions.length}</b><span>questions right</span></div></div>` : ''}
       <div class="card tip">
         <h2 class="h2">Act it out!</h2>
-        <p>One of you is Tito and the other is Lola. Read the story out loud together, in Spanish. A grown-up can be the teacher.</p>
+        <p>One of you is Tito and the other is Lola. Read the story out loud together, in ${C.name}. A grown-up can be the teacher.</p>
       </div>
       <button class="secondary" data-action="story-again"><span aria-hidden="true">📖</span> Read it again</button>
       <button class="primary huge" data-action="open" data-id="${esc(S.p.id)}">Back to my page</button>
     </main>`);
-  speak('¡Muy bien!');
+  sayT(C.wellDone);
 }
 
 // ---------- For grown-ups ----------
@@ -669,7 +713,6 @@ function finishStory() {
 function showParents(message = '') {
   current = null;
   lesson = null;
-  const v = voiceInfo();
   const ve = voiceInfo('en');
   const set = store.settings();
   const option = (value, label, now) => `<option value="${value}"${value === now ? ' selected' : ''}>${label}</option>`;
@@ -680,20 +723,24 @@ function showParents(message = '') {
       ${message ? `<p class="msg">${esc(message)}</p>` : ''}
       <section class="card">
         <h2 class="h2">Progress</h2>
-        ${ps.length ? ps.map(p => {
-          const s = stats(p);
-          return `
+        ${ps.length ? ps.map(p => `
           <div class="pp">
             <h3>${esc(p.avatar)} ${esc(p.name)} <small>${p.mode === 'young' ? 'Pictures and sounds' : 'Reading and typing'}</small></h3>
-            <p>🔥 ${store.currentStreak(p)} ${daysWord(store.currentStreak(p))} in a row · 📚 ${s.learned} learned · ⭐ ${s.mastered} mastered, of ${s.total}</p>
-            <table class="tbl"><thead><tr><th>Unit</th><th>Learned</th><th>Mastered</th></tr></thead>
-              <tbody>${s.byUnit.map(u => `<tr><td>${u.n}. ${esc(u.theme)}</td><td>${u.learned}/${u.total}</td><td>${u.mastered}</td></tr>`).join('')}</tbody></table>
+            ${Object.values(COURSES).filter(c => all.courses[c.id]).map(c => {
+              const s = stats(p, all.courses[c.id]);
+              const streak = store.currentStreak(p, Date.now(), c.id);
+              return `
+              <p><b>${c.name}:</b> 🔥 ${streak} ${daysWord(streak)} in a row · 📚 ${s.learned} learned · ⭐ ${s.mastered} mastered, of ${s.total}</p>
+              <details class="unit-table"><summary>${c.name}, unit by unit</summary>
+                <table class="tbl"><thead><tr><th>Unit</th><th>Learned</th><th>Mastered</th></tr></thead>
+                  <tbody>${s.byUnit.map(u => `<tr><td>${u.n}. ${esc(u.theme)}</td><td>${u.learned}/${u.total}</td><td>${u.mastered}</td></tr>`).join('')}</tbody></table>
+              </details>`;
+            }).join('')}
             <div class="row-btns">
               <button class="small-btn" data-action="mode" data-id="${esc(p.id)}">Switch to ${p.mode === 'young' ? 'reading and typing' : 'pictures and sounds'}</button>
               <button class="small-btn danger" data-action="delete" data-id="${esc(p.id)}">Remove</button>
             </div>
-          </div>`;
-        }).join('') : '<p>No children added yet.</p>'}
+          </div>`).join('') : '<p>No children added yet.</p>'}
         <p class="hint">A word counts as mastered once your child gets it right on two days at least a week apart.</p>
       </section>
       ${ps.length ? `<section class="card">
@@ -703,9 +750,15 @@ function showParents(message = '') {
       </section>` : ''}
       <section class="card">
         <h2 class="h2">Sound check</h2>
-        <p>${v.ok ? '✅' : '⚠️'} Spanish voice: ${esc(v.label)}</p>
-        <button class="small-btn" data-action="test-voice">🔊 Test the voice</button>
-        ${v.ok ? '' : '<p class="hint">On Android: open Settings, search for "Text-to-speech", choose Google, then Install voice data, and download Spanish (United States or Mexico).</p>'}
+        ${Object.values(COURSES).filter(c => all.courses[c.id]).map(c => {
+          const v = voiceInfo(c.lang);
+          return `
+          <p>${v.ok ? '✅' : '⚠️'} ${c.name} voice: ${esc(v.label)}</p>
+          <button class="small-btn" data-action="test-voice" data-course="${c.id}">🔊 Test the ${c.name} voice</button>
+          ${v.ok ? '' : `<p class="hint">On Android: open Settings, search for "Text-to-speech", choose Google, then Install voice data, and ${c.voiceHelp}.</p>`}`;
+        }).join('')}
+        ${all.courses.ar ? `<label class="field-row check"><input type="checkbox" data-setting-bool="arLetters"${set.arLetters !== false ? ' checked' : ''}>
+          <span>Show English letters under Arabic words (kitaab for كِتَاب)</span></label>` : ''}
         <p>${ve.ok ? '✅' : '⚠️'} English voice: ${esc(ve.label)}</p>
         <label class="field-row"><span>English accent</span>
           <select data-setting="enVoice">${option('en-GB', 'British', set.enVoice)}${option('en-US', 'American', set.enVoice)}</select></label>
@@ -725,9 +778,11 @@ function showParents(message = '') {
           <label class="small-btn">Restore a backup<input type="file" accept="application/json,.json" id="importFile" hidden></label>
         </div>
       </section>
-      <p class="foot-note">Spanish: ${content.words.length} words and phrases in ${content.units.length} units. English talk: ${content.talk.chats.length} chats, ${content.talk.topics.length} topics, ${content.talk.sets.reduce((n, s) => n + s.sentences.length, 0)} sentences to copy.</p>
+      <p class="foot-note">${Object.values(COURSES).filter(c => all.courses[c.id]).map(c => `${c.name}: ${all.courses[c.id].words.length} words and phrases in ${all.courses[c.id].units.length} units.`).join(' ')}
+        English talk: ${all.talk.chats.length} chats, ${all.talk.topics.length} topics, ${all.talk.sets.reduce((n, s) => n + s.sentences.length, 0)} sentences to copy.</p>
     </main>`);
   fillRecordings();
+  app.querySelector('[data-setting-bool]')?.addEventListener('change', e => store.updateSettings({ [e.target.dataset.settingBool]: e.target.checked }));
   app.querySelectorAll('select[data-setting]').forEach(sel => sel.addEventListener('change', () => {
     store.updateSettings({ [sel.dataset.setting]: sel.value });
     const now = store.settings();
@@ -785,7 +840,7 @@ app.addEventListener('click', e => {
     case 'unit': return showUnit(b.dataset.unit);
     case 'unit-start': return startLesson(b.dataset.unit);
     case 'open-current': return showChild(current);
-    case 'hear-word': { const w = word(b.dataset.id); return w && speak(voiceText(w)); }
+    case 'hear-word': { const w = word(b.dataset.id); return w && sayT(voiceText(w)); }
     case 'story': return startStory(b.dataset.unit);
     case 'story-next': return storyMove(1);
     case 'story-back': return storyMove(-1);
@@ -797,18 +852,18 @@ app.addEventListener('click', e => {
       showStoryPage(false);
       return app.querySelector('[data-action="story-en"]')?.focus();
     }
-    case 'story-hear-q': return story && speak(story.st.questions[story.q].es);
+    case 'story-hear-q': return story && sayT(story.st.questions[story.q].target);
     case 'story-answer': return onStoryAnswer(b);
     case 'story-q-next': return nextStoryQuestion();
     case 'story-again': return story && startStory(story.st.unit);
     case 'next': return next();
-    case 'hear': return lesson && speak(voiceText(word(lesson.steps[lesson.i].id)));
-    case 'hear-ex': return lesson && speak(word(lesson.steps[lesson.i].id).examples[Number(b.dataset.i) || 0]?.es || '');
+    case 'hear': return lesson && sayT(voiceText(word(lesson.steps[lesson.i].id)));
+    case 'hear-ex': return lesson && sayT(word(lesson.steps[lesson.i].id).examples[Number(b.dataset.i) || 0]?.target || '');
     case 'answer': return onAnswer(b);
     case 'key': return insertKey(b.dataset.key);
     case 'dontknow': return onTyped(null);
     case 'mic': return onMic(b);
-    case 'test-voice': return speak('¡Hola! ¿Cómo estás? Me llamo Lola.');
+    case 'test-voice': { const c = COURSES[b.dataset.course] || COURSES.es; return speak(c.testLine, { lang: c.lang }); }
     case 'export': return exportBackup();
     case 'mode': {
       const p = store.getProfile(id);
@@ -850,9 +905,10 @@ async function init() {
   const set = store.settings();
   setEnglish({ voice: set.enVoice, listen: set.enListen });
   initVoices();
-  initTalk({ view, backButton, framed, getContent: () => content, getCurrent: () => current, showChild });
+  initTalk({ view, backButton, framed, getContent: () => all, getCurrent: () => current, showChild });
   try {
-    content = await loadContent();
+    all = await loadContent();
+    useCourse('es');
   } catch (err) {
     view('error', `<main class="center"><h1 class="logo small">Oops</h1><p class="sub">The lessons could not load. Check the internet connection and try again.</p><p class="hint">${esc(err.message)}</p></main>`);
     return;

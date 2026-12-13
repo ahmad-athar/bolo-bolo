@@ -3,7 +3,6 @@
 // Without a unit it's the daily lesson across the course. With a unit it covers only that
 // unit, so any unit can be started, or redone, at any time and in any order.
 import { isDue, isLearned } from './srs.js';
-import { canType } from './text.js';
 
 export const SETTINGS = {
   young: { newPerDay: 3, maxReviews: 8, choices: 3 },
@@ -65,14 +64,14 @@ export function buildSession({ content, profile, progress, now = Date.now(), rng
     const n = extra.choices || cfg.choices;
     if (kind === 'listenPick') s.options = shuffle([w.id, ...distractors(w, pool, 'pic', n - 1, rng)], rng);
     if (kind === 'listenMeaning') s.options = shuffle([w.id, ...distractors(w, pool, 'en', n - 1, rng)], rng);
-    if (kind === 'chooseSpanish') s.options = shuffle([w.id, ...distractors(w, pool, 'es', n - 1, rng)], rng);
+    if (kind === 'chooseWord') s.options = shuffle([w.id, ...distractors(w, pool, 'target', n - 1, rng)], rng);
     return s;
   };
 
-  const recognise = w => (mode === 'young' ? make('listenPick', w) : make(rng() < 0.5 ? 'listenMeaning' : 'chooseSpanish', w));
+  const recognise = w => (mode === 'young' ? make('listenPick', w) : make(rng() < 0.5 ? 'listenMeaning' : 'chooseWord', w));
   const recall = w => {
     if (mode === 'young') return make('listenPick', w, { choices: 4 });
-    return canType(w.es) ? make('type', w) : make('chooseSpanish', w);
+    return w.typeable ? make('type', w) : make('chooseWord', w);
   };
 
   const steps = fresh.map(w => make('intro', w));

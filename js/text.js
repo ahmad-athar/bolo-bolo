@@ -1,4 +1,6 @@
 // Text helpers: escaping, comparing answers, and preparing words for the voice.
+// Spanish compares without accents; Arabic compares without vowel marks (see arabic.js).
+import { normAr } from './arabic.js';
 
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,8 +23,11 @@ function normKeepAccents(s) {
 
 const ARTICLE = /^(el|la|los|las) /;
 
+const AR_ARTICLE = /^ال/;
+
 // Checks a typed answer. Returns { ok, note }.
-export function checkTyped(typed, target) {
+export function checkTyped(typed, target, lang = 'es') {
+  if (lang === 'ar') return checkTypedArabic(typed, target);
   const t = norm(typed);
   const g = norm(target);
   if (!t) return { ok: false, note: '' };
@@ -33,6 +38,19 @@ export function checkTyped(typed, target) {
   if (ARTICLE.test(g) && t === g.replace(ARTICLE, '')) {
     return { ok: true, note: `Don't forget the little word: ${target}` };
   }
+  return { ok: false, note: '' };
+}
+
+// Arabic: vowel marks are never needed. Hamza and ة slips still count, with a note.
+function checkTypedArabic(typed, target) {
+  const t = normAr(typed);
+  const g = normAr(target);
+  if (!t) return { ok: false, note: '' };
+  if (t === g) {
+    if (normAr(typed, { strict: true }) === normAr(target, { strict: true })) return { ok: true, note: '' };
+    return { ok: true, note: `Watch the spelling: ${target}` };
+  }
+  if (AR_ARTICLE.test(g) && t === g.replace(AR_ARTICLE, '')) return { ok: true, note: `Don't forget ال: ${target}` };
   return { ok: false, note: '' };
 }
 
@@ -54,14 +72,16 @@ export function similarity(a, b) {
 
 // Checks what the speech recogniser heard against the target. Lenient, because
 // recognisers are trained mostly on adult voices.
-export function checkSpoken(alternatives, target) {
-  const parts = speakable(target).split(',').map(norm).filter(Boolean);
-  const targets = [norm(speakable(target)), ...parts];
+export function checkSpoken(alternatives, target, lang = 'es') {
+  const n = lang === 'ar' ? normAr : norm;
+  const article = lang === 'ar' ? /^ال/ : ARTICLE;
+  const parts = speakable(target).split(/[,،]/).map(n).filter(Boolean);
+  const targets = [n(speakable(target)), ...parts];
   for (const alt of alternatives) {
-    const a = norm(alt);
+    const a = n(alt);
     if (!a) continue;
     for (const g of targets) {
-      const gNoArt = g.replace(ARTICLE, '');
+      const gNoArt = g.replace(article, '');
       if (a === g || a.includes(gNoArt) || similarity(a, g) >= 0.6 || similarity(a, gNoArt) >= 0.6) return true;
     }
   }
@@ -74,6 +94,8 @@ export function speakable(es) {
 }
 
 // Words that can sensibly be typed as an answer.
-export function canType(es) {
-  return !es.includes('/') && !es.includes('…') && es.length <= 24;
+export function canType(word, lang = 'es') {
+  if (word.includes('/') || word.includes('…')) return false;
+  if (lang === 'ar') return normAr(word).length <= 14;
+  return word.length <= 24;
 }

@@ -1,16 +1,17 @@
 # My Dad's App
 
-Spanish lessons and English speaking practice for children, built as a web app that installs on an Android phone like a normal app.
+Spanish and Arabic lessons and English speaking practice for children, built as a web app that installs on an Android phone like a normal app.
 No ads, no accounts, no paid tier. It costs nothing to run.
 
 - **Two modes.** *Pictures and sounds* for younger children (no reading or typing) and *Reading and typing too* for older ones.
-- **Teaches before it tests.** Every new word is shown with a picture, the Spanish voice and its meaning before any question.
+- **Two languages to learn.** Latin American Spanish, and Arabic (Fusha, Modern Standard Arabic) with full vowel marks and English letters underneath (كِتَاب, *kitaab*). Each child's page has a switch for Spanish, Arabic and English talk, and each course keeps its own progress and streak.
+- **Teaches before it tests.** Every new word is shown with a picture, the voice and its meaning before any question.
 - **Spaced repetition.** Words come back after 1, 3, 7 and 21 days. A word counts as *mastered* only when it's answered right on two days at least a week apart.
 - **Speaking practice.** The child hears the word, taps the microphone and says it. Checking is lenient, because speech recognisers are trained mostly on adult voices.
 - **Any unit, any order.** Tap a unit on a child's page to start it, practise it or redo it, with its word list and story. Redoing words early doesn't upset the review schedule.
 - **English talk.** A second tab on each child's page for spoken English: chats with Tito and Lola where the child answers out loud, *Speak for 30 seconds* on a topic (the app counts the words, and the time grows to 60 and 90 seconds as they get better), and *Say it like me*, where the child copies a sentence and hears their own recording. *Start today's talk* strings one of each together, about 5 minutes. Grown-ups see minutes spoken, words per 30 seconds over time, and recordings.
 - **Works offline** once opened, except speaking practice, which needs internet.
-- **Lessons come from your spreadsheet.** The words live in `content/words.csv`, exported from the *Spanish A1 word list* Sheet.
+- **Lessons come from your spreadsheets.** The Spanish words live in `content/words.csv`, exported from the *Spanish A1 word list* Sheet, and the Arabic words in `content/ar-words.csv`, from the *Arabic word list* Sheet.
 
 ---
 
@@ -31,20 +32,22 @@ The repository is public, so anyone with the address can open the app. It holds 
 1. Open the address in **Chrome** on the phone.
 2. Tap the **⋮** menu → **Add to Home screen** (or **Install app**). It now opens like any other app.
 3. **Install a Spanish voice**, so words are read out properly and offline: open the phone's **Settings**, search for **Text-to-speech**, choose **Google** (Speech Services by Google), then **Install voice data**, and download **Spanish (United States)** or **Spanish (Mexico)**. Menu names differ a little between phones.
-4. In the app, open **For grown-ups** → **Sound check** → **Test the voice** and **Test the English voice**. Most phones already have an English voice; if not, download **English (United Kingdom)** or **English (United States)** the same way. You can choose a British or American accent there.
-5. The first time a child taps the microphone, Chrome asks for permission. Tap **Allow**.
+4. **Install an Arabic voice** the same way: download **Arabic**.
+5. In the app, open **For grown-ups** → **Sound check** and test each voice. Most phones already have an English voice; if not, download **English (United Kingdom)** or **English (United States)** the same way. You can choose a British or American accent there.
+6. The first time a child taps the microphone, Chrome asks for permission. Tap **Allow**.
 
 Each phone keeps its own progress. Use **For grown-ups** → **Save a backup** now and then.
 
 ## 3. Change or add words
 
-The app reads two files in the `content` folder:
+The app reads these files in the `content` folder:
 
 | File | Comes from | What it holds |
 |---|---|---|
 | `words.csv` | the *Word list* tab of the Sheet | one row per word or phrase |
 | `units.csv` | the *Units* tab of the Sheet | unit names (and goals) |
 | `stories.csv` | the *Stories* tab of the Sheet | the end-of-unit stories and their questions |
+| `ar-words.csv`, `ar-units.csv`, `ar-stories.csv` | the *Word list*, *Units* and *Stories* tabs of the Arabic Sheet | the same, for Arabic |
 | `talk-chats.csv` | edit on GitHub | English chats: one row per line Tito or Lola says |
 | `talk-topics.csv` | edit on GitHub | *Speak for 30 seconds* topics, helper questions and an example talk |
 | `talk-sentences.csv` | edit on GitHub | *Say it like me* sentences, in sets of five |
@@ -52,7 +55,7 @@ The app reads two files in the `content` folder:
 To update them:
 
 1. Edit the Sheet.
-2. Download the tab as a **CSV** file from the Sheet's download menu, and rename it `words.csv` (or `units.csv`).
+2. Download the tab as a **CSV** file from the Sheet's download menu, and rename it to match the table above (for example `words.csv`, or `ar-words.csv` for Arabic).
 3. On GitHub, open the `content` folder → **Add file** → **Upload files**, drop the new file in, and click **Commit changes**.
 
 Phones get the new words the next time they open the app with internet.
@@ -63,7 +66,14 @@ Rules for the word list:
 - **ID** must be unique, and must not change once children have started, because progress is saved by ID.
 - **Unit** is a number. Words are taught in the order of the rows.
 - **For** is `Both kids` or `9-year-old`. Only `Both kids` rows that have a **Picture** appear in *Pictures and sounds* mode.
-- Each word can have up to three example sentences (**Example**, **Example 2**, **Example 3**, each in Spanish and English). They appear under the new word in *Reading and typing* mode.
+- Each word can have up to three example sentences (**Example**, **Example 2**, **Example 3**, each in the language and in English). They appear under the new word in *Reading and typing* mode.
+
+Rules for the Arabic word list:
+
+- Write every Arabic word and sentence **with all its vowel marks**. The app works out the English letters from them, so a missing mark gives wrong English letters.
+- Leave the last word of a sentence without its ending vowel, the way it is said at a pause (كِتَاب, not كِتَابٌ).
+- The **English letters** column shows what the app will display. To change one by hand, edit that cell; to let the app work it out again, clear it.
+- IDs start with `AR-`, so they never clash with the Spanish ones.
 
 Rules for the English talk files:
 
@@ -95,19 +105,21 @@ Plain HTML, CSS and JavaScript modules. No build step and no libraries.
 | `index.html` | the page |
 | `css/style.css` | the look |
 | `js/app.js` | screens, lessons, the grown-ups page |
+| `js/courses.js` | the language courses (Spanish, Arabic): files, voice, praise words, keyboard |
+| `js/arabic.js` | English letters from vowelled Arabic, and comparing Arabic answers |
 | `js/talk.js` | English talk: reading the content, checking spoken answers, word goals and progress |
 | `js/talk-ui.js` | English talk screens: chats, speak for 30 seconds, say it like me, today's talk |
 | `js/recorder.js` | recording the child's voice and keeping the latest recordings on the phone |
 | `js/lesson.js` | builds each day's session: new words, due reviews, then recall |
 | `js/srs.js` | spaced repetition: boxes 1 to 5, when each word comes back, when it's mastered |
 | `js/store.js` | saves profiles and progress on the phone, streaks, backup and restore |
-| `js/speech.js` | the phone's Spanish and English voices, and Chrome's speech recogniser |
+| `js/speech.js` | the phone's Spanish, Arabic and English voices, and Chrome's speech recogniser |
 | `js/characters.js` | Tito and Lola, the cartoon friends, and the other people in stories |
 | `js/text.js` | checking typed and spoken answers |
 | `js/content.js`, `js/csv.js` | reading the CSV files |
 | `sw.js` | the offline copy (it always tries the newest files first) |
 | `manifest.webmanifest`, `icons/` | what makes it installable |
-| `tests/` | tests for the scheduling, answer checking, lesson building and English talk |
+| `tests/` | tests for the scheduling, answer checking, lesson building, Arabic and English talk |
 
 ## Privacy
 

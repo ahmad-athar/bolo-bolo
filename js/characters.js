@@ -53,16 +53,22 @@ const CAST = {
   ninos: { name: 'Los niños', emoji: '👧👦', tone: 'green', pitch: 1.3 },
 };
 
+// Works out who is speaking from the Who column, in English, Spanish or Arabic.
 export function castKey(who) {
-  const w = String(who || '').toLowerCase();
-  if (w.includes('tito')) return 'tito';
-  if (w.includes('lola')) return 'lola';
-  if (w.includes('maestr')) return 'maestra';
-  if (w.includes('niñ') || w.includes('nin')) return 'ninos';
+  const w = String(who || '').toLowerCase().replace(/[\u064B-\u0652\u0670]/g, '');
+  if (w.includes('tito') || w.includes('تيتو')) return 'tito';
+  if (w.includes('lola') || w.includes('لولا')) return 'lola';
+  if (w.includes('maestr') || w.includes('teacher') || w.includes('معلم')) return 'maestra';
+  if (w.includes('niñ') || w.includes('nin') || w.includes('children') || w.includes('أطفال')) return 'ninos';
   return null;
 }
 
-export const castInfo = who => CAST[castKey(who)] || { name: who || '', emoji: '🗣️', tone: 'gold', pitch: 1.0 };
+// Tito and Lola always have their own names; the teacher and the children are called what the story calls them.
+export const castInfo = who => {
+  const c = CAST[castKey(who)];
+  if (!c) return { name: who || '', emoji: '🗣️', tone: 'gold', pitch: 1.0 };
+  return c.svg || !who ? c : { ...c, name: who };
+};
 
 // A picture of a character. Decorative unless a label is given.
 export function characterHTML(who, cls = 'char', label = '') {

@@ -1,22 +1,23 @@
-// The phone's own voices (Spanish and English; they work offline once installed),
+// The phone's own voices (Spanish, Arabic and English; they work offline once installed),
 // and Chrome's speech recogniser for speaking practice (needs internet).
 import { speakable } from './text.js';
 import { Transcript } from './talk.js';
 
 const ORDER = {
   es: ['es-MX', 'es-US', 'es-419', 'es-CO', 'es-AR', 'es-CL', 'es-PE'],
+  ar: ['ar-SA', 'ar-XA', 'ar', 'ar-AE', 'ar-JO', 'ar-KW', 'ar-QA', 'ar-EG'],
   'en-GB': ['en-GB', 'en-IE', 'en-AU', 'en-NZ', 'en-US', 'en-CA', 'en-IN'],
   'en-US': ['en-US', 'en-CA', 'en-GB', 'en-AU', 'en-IE', 'en-NZ', 'en-IN'],
 };
 let english = 'en-GB'; // which English accent the app speaks with
 let listenEnglish = 'en-IN'; // which English the recogniser expects
-const voices = { es: null, en: null };
+const voices = { es: null, ar: null, en: null };
 
 function pickVoice(kind) {
   if (!('speechSynthesis' in window)) return null;
   const all = window.speechSynthesis.getVoices();
   const norm = l => (l || '').replace('_', '-');
-  const order = kind === 'es' ? ORDER.es : ORDER[english];
+  const order = kind === 'en' ? ORDER[english] : ORDER[kind];
   for (const lang of order) {
     const v = all.find(v => norm(v.lang) === lang);
     if (v) return v;
@@ -24,7 +25,7 @@ function pickVoice(kind) {
   return all.find(v => norm(v.lang).startsWith(kind)) || null;
 }
 
-const refresh = () => { voices.es = pickVoice('es'); voices.en = pickVoice('en'); };
+const refresh = () => { for (const k of Object.keys(voices)) voices[k] = pickVoice(k); };
 
 export function initVoices() {
   if (!('speechSynthesis' in window)) return;
@@ -40,7 +41,7 @@ export function setEnglish({ voice, listen } = {}) {
 export const englishListenLang = () => listenEnglish;
 
 export function voiceInfo(kind = 'es') {
-  const name = kind === 'es' ? 'Spanish' : 'English';
+  const name = { es: 'Spanish', ar: 'Arabic', en: 'English' }[kind];
   if (!('speechSynthesis' in window)) return { ok: false, label: 'This browser cannot read words aloud.' };
   voices[kind] ||= pickVoice(kind);
   const v = voices[kind];
@@ -48,17 +49,17 @@ export function voiceInfo(kind = 'es') {
   return { ok: true, label: `${v.name} (${v.lang})` };
 }
 
-// Speaks a line. lang 'es' (default) or 'en'. Resolves when it has finished.
+// Speaks a line. lang 'es' (default), 'ar' or 'en'. Resolves when it has finished.
 export function speak(text, { rate = 0.85, pitch = 1, lang = 'es' } = {}) {
   return new Promise(resolve => {
     if (!('speechSynthesis' in window)) return resolve(false);
-    const kind = lang === 'en' ? 'en' : 'es';
+    const kind = voices[lang] !== undefined ? lang : 'es';
     const synth = window.speechSynthesis;
     voices[kind] ||= pickVoice(kind);
     const voice = voices[kind];
     const line = speakable(text);
     const u = new SpeechSynthesisUtterance(line);
-    u.lang = voice?.lang || (kind === 'en' ? english : 'es-MX');
+    u.lang = voice?.lang || ({ en: english, ar: 'ar-SA', es: 'es-MX' }[kind]);
     if (voice) u.voice = voice;
     u.rate = rate;
     u.pitch = pitch;

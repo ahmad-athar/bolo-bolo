@@ -1,0 +1,25 @@
+Unit,Story,Page,Kind,Who,Arabic,English,Scene,Answer,Wrong answer 1,Wrong answer 2
+1,أَهْلًا يَا لُولَا!,1,Line,Teacher,صَبَاحَ الْخَيْر يَا أَطْفَال!,"Good morning, children!",🏫,,,
+1,أَهْلًا يَا لُولَا!,1,Line,Children,صَبَاحَ النُّور يَا مُعَلِّمَتِي!,"Good morning, teacher!",🏫,,,
+1,أَهْلًا يَا لُولَا!,2,Line,Teacher,أَهْلًا وَسَهْلًا يَا لُولَا!,"Welcome, Lola!",🏫,,,
+1,أَهْلًا يَا لُولَا!,2,Line,Lola,شُكْرًا… صَبَاحَ الْخَيْر.,Thank you… good morning.,🏫,,,
+1,أَهْلًا يَا لُولَا!,3,Line,Tito,مَرْحَبًا! أَنَا تِيتُو. مَا اسْمُك؟,Hi! I'm Tito. What's your name?,🏫,,,
+1,أَهْلًا يَا لُولَا!,3,Line,Lola,اِسْمِي لُولَا.,My name is Lola.,🏫,,,
+1,أَهْلًا يَا لُولَا!,4,Line,Tito,أَهْلًا وَسَهْلًا يَا لُولَا! كَيْفَ حَالُك؟,"Welcome, Lola! How are you?",🏫,,,
+1,أَهْلًا يَا لُولَا!,4,Line,Lola,أَنَا بِخَيْر، الْحَمْدُ لِلّٰه. شُكْرًا.,"I'm fine, thank God. Thanks.",🏫,,,
+1,أَهْلًا يَا لُولَا!,4,Line,Tito,عَفْوًا!,You're welcome!,🏫,,,
+1,أَهْلًا يَا لُولَا!,5,Line,Children,مَرْحَبًا يَا لُولَا!,"Hello, Lola!",🖍️,,,
+1,أَهْلًا يَا لُولَا!,5,Line,Lola,مَرْحَبًا يَا أَصْدِقَائِي!,"Hello, my friends!",🖍️,,,
+1,أَهْلًا يَا لُولَا!,6,Line,Tito,أُوه! آسِف يَا لُولَا!,"Oops! Sorry, Lola!",🎒,,,
+1,أَهْلًا يَا لُولَا!,6,Line,Lola,عَفْوًا يَا تِيتُو. أَنَا بِخَيْر.,"That's OK, Tito. I'm fine.",🎒,,,
+1,أَهْلًا يَا لُولَا!,7,Line,Tito,أَنْتِ صَدِيقَتِي يَا لُولَا!,"You're my friend, Lola!",🖍️,,,
+1,أَهْلًا يَا لُولَا!,7,Line,Lola,نَعَم! وَأَنْتَ صَدِيقِي يَا تِيتُو!,"Yes! And you're my friend, Tito!",🖍️,,,
+1,أَهْلًا يَا لُولَا!,8,Line,Teacher,مَعَ السَّلَامَة يَا أَطْفَال!,"Goodbye, children!",🔔,,,
+1,أَهْلًا يَا لُولَا!,8,Line,Children,مَعَ السَّلَامَة يَا مُعَلِّمَتِي!,"Goodbye, teacher!",🔔,,,
+1,أَهْلًا يَا لُولَا!,9,Line,Tito,إِلَى اللِّقَاء يَا لُولَا!,"See you, Lola!",🌇,,,
+1,أَهْلًا يَا لُولَا!,9,Line,Lola,إِلَى اللِّقَاء يَا تِيتُو! مَعَ السَّلَامَة!,"See you, Tito! Goodbye!",🌇,,,
+1,أَهْلًا يَا لُولَا!,,Question,,مَا اسْمُ الْبِنْتِ الْجَدِيدَة؟,What is the new girl's name?,,Lola,Tito,
+1,أَهْلًا يَا لُولَا!,,Question,,كَيْفَ حَالُ لُولَا؟,How is Lola?,,👍 بِخَيْر,😔 آسِفَة,❌ لَا
+1,أَهْلًا يَا لُولَا!,,Question,,مَاذَا تَقُولُ الْمُعَلِّمَةُ فِي الصَّبَاح؟,What does the teacher say in the morning?,,🌅 صَبَاحَ الْخَيْر,🌙 لَيْلَة سَعِيدَة,👋🚪 مَعَ السَّلَامَة
+1,أَهْلًا يَا لُولَا!,,Question,,مَنْ صَدِيقُ لُولَا؟,Who is Lola's friend?,,Tito,Lola,
+1,أَهْلًا يَا لُولَا!,,Question,,مَاذَا يَقُولُ تِيتُو فِي النِّهَايَة؟,What does Tito say at the end?,,🔜 إِلَى اللِّقَاء,🙏 شُكْرًا,🌅 صَبَاحَ الْخَيْر

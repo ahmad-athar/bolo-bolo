@@ -33,8 +33,8 @@ test('course loads all 489 words in 12 units', () => {
 
 test('every word has three example sentences with English', () => {
   for (const w of content.words) {
-    assert.equal(w.examples.length, 3, w.es);
-    assert.ok(w.examples.every(e => e.es && e.en), w.es);
+    assert.equal(w.examples.length, 3, w.target);
+    assert.ok(w.examples.every(e => e.target && e.en), w.target);
   }
 });
 
@@ -84,7 +84,7 @@ test('first session teaches before testing, with sensible options', () => {
     for (const s of steps.filter(s => s.options)) {
       assert.ok(s.options.includes(s.id), 'right answer is among the options');
       assert.equal(new Set(s.options).size, s.options.length);
-      const field = s.kind === 'listenPick' ? 'pic' : s.kind === 'listenMeaning' ? 'en' : 'es';
+      const field = s.kind === 'listenPick' ? 'pic' : s.kind === 'listenMeaning' ? 'en' : 'target';
       const shown = s.options.map(id => content.byId.get(id)[field]);
       assert.equal(new Set(shown).size, shown.length, `options look different (${shown.join(' | ')})`);
     }
@@ -141,9 +141,9 @@ test('the Unit 1 story only uses words the children met in Unit 1', () => {
   const tokens = s => norm(s).split(' ').filter(Boolean);
   const known = new Set(['lola', 'tito', 'mexico', 'pakistan', 'ninos', 'bienvenida']);
   for (const w of content.words.filter(w => w.unit === 1)) {
-    for (const s of [w.es, ...w.examples.map(e => e.es)]) tokens(s).forEach(x => known.add(x));
+    for (const s of [w.target, ...w.examples.map(e => e.target)]) tokens(s).forEach(x => known.add(x));
   }
-  const used = content.stories.get(1).pages.flatMap(p => p.lines.flatMap(l => tokens(l.es)));
+  const used = content.stories.get(1).pages.flatMap(p => p.lines.flatMap(l => tokens(l.target)));
   assert.deepEqual([...new Set(used.filter(x => !known.has(x)))], []);
 });
 

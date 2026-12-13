@@ -47,19 +47,33 @@ export function updateProfile(id, changes) {
   save();
 }
 
+// A child's streak and stories for one course. Spanish keeps its first home on the profile itself
+// (streak, lastDay, stories), so progress saved before Arabic was added still counts.
+export function courseLog(p, course = 'es') {
+  if (course === 'es') {
+    p.stories ||= {};
+    return p;
+  }
+  p.courses ||= {};
+  p.courses[course] ||= { streak: 0, lastDay: null, stories: {} };
+  return p.courses[course];
+}
+
 // Remembers that a child has finished a unit's story, and their score on its questions.
-export function markStoryRead(profileId, unit, right, total) {
+export function markStoryRead(profileId, unit, right, total, course = 'es') {
   const p = getProfile(profileId);
   if (!p) return;
-  p.stories ||= {};
-  p.stories[unit] = { readAt: Date.now(), right, total };
+  courseLog(p, course).stories[unit] = { readAt: Date.now(), right, total };
   save();
 }
 
-// App-wide settings: which English voice speaks and which English the recogniser listens for.
+export const storyRead = (p, unit, course = 'es') => courseLog(p, course).stories?.[unit] || null;
+
+// App-wide settings: which English voice speaks, which English the recogniser listens for,
+// and whether Arabic words show English letters underneath.
 export function settings() {
   const d = load();
-  d.settings = { enVoice: 'en-GB', enListen: 'en-IN', ...(d.settings || {}) };
+  d.settings = { enVoice: 'en-GB', enListen: 'en-IN', arLetters: true, ...(d.settings || {}) };
   return d.settings;
 }
 
@@ -87,20 +101,22 @@ export function cardFor(profileId, wordId) {
   return prog[wordId];
 }
 
-// Streak: days in a row with a finished lesson.
-export function finishDay(profileId, now = Date.now()) {
+// Streak: days in a row with a finished lesson, for each course.
+export function finishDay(profileId, now = Date.now(), course = 'es') {
   const p = getProfile(profileId);
   if (!p) return;
+  const log = courseLog(p, course);
   const today = dayKey(now);
-  if (p.lastDay === today) return;
-  p.streak = p.lastDay === dayKey(now - DAY) ? (p.streak || 0) + 1 : 1;
-  p.lastDay = today;
+  if (log.lastDay === today) return;
+  log.streak = log.lastDay === dayKey(now - DAY) ? (log.streak || 0) + 1 : 1;
+  log.lastDay = today;
   save();
 }
 
-export function currentStreak(p, now = Date.now()) {
-  if (!p.lastDay) return 0;
-  return p.lastDay === dayKey(now) || p.lastDay === dayKey(now - DAY) ? p.streak || 0 : 0;
+export function currentStreak(p, now = Date.now(), course = 'es') {
+  const log = course === 'es' ? p : p.courses?.[course];
+  if (!log?.lastDay) return 0;
+  return log.lastDay === dayKey(now) || log.lastDay === dayKey(now - DAY) ? log.streak || 0 : 0;
 }
 
 // Backup and restore, so progress isn't lost if the phone's browser data is cleared.
