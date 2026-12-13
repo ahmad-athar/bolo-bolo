@@ -56,6 +56,18 @@ export function markStoryRead(profileId, unit, right, total) {
   save();
 }
 
+// App-wide settings: which English voice speaks and which English the recogniser listens for.
+export function settings() {
+  const d = load();
+  d.settings = { enVoice: 'en-GB', enListen: 'en-IN', ...(d.settings || {}) };
+  return d.settings;
+}
+
+export function updateSettings(changes) {
+  load().settings = { ...settings(), ...changes };
+  save();
+}
+
 export function deleteProfile(id) {
   const d = load();
   d.profiles = d.profiles.filter(p => p.id !== id);
@@ -99,6 +111,6 @@ export function exportData() {
 export function importData(text) {
   const d = JSON.parse(text);
   if (!d || d.app !== KEY || !Array.isArray(d.profiles)) throw new Error('This is not a backup from this app.');
-  data = { profiles: d.profiles, progress: d.progress || {} };
+  data = { profiles: d.profiles, progress: d.progress || {}, ...(d.settings ? { settings: d.settings } : {}) };
   save();
 }

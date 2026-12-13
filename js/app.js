@@ -1,11 +1,13 @@
-// My Dad's App — a Spanish course for children. Screens, lessons and the grown-ups page.
+// My Dad's App — Spanish lessons and English speaking practice for children. Screens, lessons and the grown-ups page.
 import { loadContent } from './content.js';
 import * as store from './store.js';
 import { buildSession, poolFor } from './lesson.js';
 import { grade, introduce, isMastered, isLearned, isDue } from './srs.js';
-import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen } from './speech.js';
+import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen, setEnglish } from './speech.js';
 import { characterHTML, castInfo, castKey } from './characters.js';
 import { esc, checkTyped, checkSpoken } from './text.js';
+import { initTalk, talkHomeHTML, talkAction, stopTalk, endPlan, talkParentsHTML, fillRecordings } from './talk-ui.js';
+import { deleteRecordings } from './recorder.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
@@ -132,16 +134,33 @@ function stats(p) {
   return { byUnit, learned, mastered, total: pool.length };
 }
 
+// The switch at the top of a child's page: Spanish lessons or English talk.
+function subjectSwitch(subject) {
+  const btn = (key, icon, label) => `
+    <button class="subject${subject === key ? ' on' : ''}" data-action="subject" data-subject="${key}" aria-pressed="${subject === key}">
+      <span aria-hidden="true">${icon}</span> ${label}</button>`;
+  return `<div class="subjects" role="group" aria-label="What to practise">${btn('es', '📚', 'Spanish')}${btn('talk', '🗣️', 'English talk')}</div>`;
+}
+
 function showChild(id) {
   const p = store.getProfile(id);
   if (!p) return showPick();
   current = id;
   lesson = null;
+  if (p.subject === 'talk') {
+    view('child', `
+      <header class="top row">${backButton('pick')}
+        <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello">Hi, ${esc(p.name)}!</h1></header>
+      ${subjectSwitch('talk')}
+      <main>${talkHomeHTML(p)}</main>`);
+    return;
+  }
   const s = stats(p);
   const unitNow = s.byUnit.find(u => u.learned < u.total) || s.byUnit[s.byUnit.length - 1];
   view('child', `
     <header class="top row">${backButton('pick')}
       <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello">¡Hola, ${esc(p.name)}!</h1></header>
+    ${subjectSwitch('es')}
     <main>
       <div class="stats">
         <div class="stat"><b>🔥 ${store.currentStreak(p)}</b><span>${daysWord(store.currentStreak(p))} in a row</span></div>
@@ -651,6 +670,9 @@ function showParents(message = '') {
   current = null;
   lesson = null;
   const v = voiceInfo();
+  const ve = voiceInfo('en');
+  const set = store.settings();
+  const option = (value, label, now) => `<option value="${value}"${value === now ? ' selected' : ''}>${label}</option>`;
   const ps = store.profiles();
   view('parents', `
     <header class="top row">${backButton('pick')}<h1 class="hello">For grown-ups</h1></header>
@@ -674,11 +696,24 @@ function showParents(message = '') {
         }).join('') : '<p>No children added yet.</p>'}
         <p class="hint">A word counts as mastered once your child gets it right on two days at least a week apart.</p>
       </section>
+      ${ps.length ? `<section class="card">
+        <h2 class="h2">English talk</h2>
+        ${ps.map(talkParentsHTML).join('')}
+        <p class="hint">Recordings stay on this phone and are not part of the backup. The app keeps each child's latest 40.</p>
+      </section>` : ''}
       <section class="card">
         <h2 class="h2">Sound check</h2>
         <p>${v.ok ? '✅' : '⚠️'} Spanish voice: ${esc(v.label)}</p>
         <button class="small-btn" data-action="test-voice">🔊 Test the voice</button>
         ${v.ok ? '' : '<p class="hint">On Android: open Settings, search for "Text-to-speech", choose Google, then Install voice data, and download Spanish (United States or Mexico).</p>'}
+        <p>${ve.ok ? '✅' : '⚠️'} English voice: ${esc(ve.label)}</p>
+        <label class="field-row"><span>English accent</span>
+          <select data-setting="enVoice">${option('en-GB', 'British', set.enVoice)}${option('en-US', 'American', set.enVoice)}</select></label>
+        <label class="field-row"><span>Listen for</span>
+          <select data-setting="enListen">${option('en-IN', 'South Asian English', set.enListen)}${option('en-GB', 'British English', set.enListen)}${option('en-US', 'American English', set.enListen)}</select></label>
+        <p class="hint">"Listen for" tells the speech recogniser what kind of English to expect. South Asian English is closest to how most Pakistani children speak, so it usually understands them best.</p>
+        <button class="small-btn" data-action="test-voice-en">🔊 Test the English voice</button>
+        ${ve.ok ? '' : '<p class="hint">On Android: open Settings, search for "Text-to-speech", choose Google, then Install voice data, and download English (United Kingdom) or English (United States).</p>'}
         <p>${micOK() ? '✅ Speaking practice works on this device (it needs internet).' : '⚠️ Speaking practice needs Chrome and an internet connection. Children can still say the words out loud.'}</p>
       </section>
       <section class="card">
@@ -690,8 +725,15 @@ function showParents(message = '') {
           <label class="small-btn">Restore a backup<input type="file" accept="application/json,.json" id="importFile" hidden></label>
         </div>
       </section>
-      <p class="foot-note">Course: ${content.words.length} words and phrases in ${content.units.length} units.</p>
+      <p class="foot-note">Spanish: ${content.words.length} words and phrases in ${content.units.length} units. English talk: ${content.talk.chats.length} chats, ${content.talk.topics.length} topics, ${content.talk.sets.reduce((n, s) => n + s.sentences.length, 0)} sentences to copy.</p>
     </main>`);
+  fillRecordings();
+  app.querySelectorAll('select[data-setting]').forEach(sel => sel.addEventListener('change', () => {
+    store.updateSettings({ [sel.dataset.setting]: sel.value });
+    const now = store.settings();
+    setEnglish({ voice: now.enVoice, listen: now.enListen });
+    if (sel.dataset.setting === 'enVoice') speak('Hello! My name is Tito.', { lang: 'en' });
+  }));
   document.getElementById('importFile').addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -720,11 +762,19 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
   if (!b || b.disabled) return;
   const id = b.dataset.id;
+  if (b.dataset.action.startsWith('talk-')) return talkAction(b.dataset.action, b);
   switch (b.dataset.action) {
-    case 'open': story = null; stopReading(); return showChild(id);
+    case 'open': story = null; stopReading(); stopTalk(); endPlan(); return showChild(id);
     case 'add': return showAddChild();
-    case 'pick': return showPick();
+    case 'pick': stopTalk(); endPlan(); return showPick();
     case 'parents': return showParents();
+    case 'subject': {
+      store.updateProfile(current, { subject: b.dataset.subject });
+      stopSpeaking();
+      showChild(current);
+      return app.querySelector(`[data-action="subject"][data-subject="${b.dataset.subject}"]`)?.focus();
+    }
+    case 'test-voice-en': return speak('Hello! My name is Tito. How are you today?', { lang: 'en' });
     case 'start': return startLesson();
     case 'quit': {
       stopReading();
@@ -774,6 +824,7 @@ app.addEventListener('click', e => {
         return;
       }
       store.deleteProfile(id);
+      deleteRecordings(id);
       return showParents(`${p.name} was removed.`);
     }
   }
@@ -788,6 +839,7 @@ app.addEventListener('submit', e => {
 
 // Android's back button steps back inside the app instead of closing it.
 function goBack() {
+  if (screen.startsWith('talk-')) { stopTalk(); endPlan(); return showChild(current); }
   if (screen === 'lesson' && lesson?.unit) return showUnit(lesson.unit);
   if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done', 'unit'].includes(screen)) { stopReading(); story = null; return showChild(current); }
   if (screen !== 'pick') return showPick();
@@ -795,7 +847,10 @@ function goBack() {
 
 async function init() {
   view('loading', '<main class="center"><h1 class="logo app-name">My Dad\'s App</h1><p class="sub">Loading…</p></main>');
+  const set = store.settings();
+  setEnglish({ voice: set.enVoice, listen: set.enListen });
   initVoices();
+  initTalk({ view, backButton, framed, getContent: () => content, getCurrent: () => current, showChild });
   try {
     content = await loadContent();
   } catch (err) {

@@ -1,5 +1,6 @@
 // Loads the course from the CSV files exported from the Spanish A1 word list spreadsheet.
 import { csvToObjects } from './csv.js';
+import { buildTalk } from './talk.js';
 
 async function getText(url, required) {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -11,12 +12,19 @@ async function getText(url, required) {
 }
 
 export async function loadContent(base = './content/') {
-  const [wordsText, unitsText, storiesText] = await Promise.all([
+  const optional = name => getText(base + name, false).catch(() => '');
+  const [wordsText, unitsText, storiesText, chats, topics, sentences] = await Promise.all([
     getText(base + 'words.csv', true),
     getText(base + 'units.csv', false),
-    getText(base + 'stories.csv', false).catch(() => ''),
+    optional('stories.csv'),
+    optional('talk-chats.csv'),
+    optional('talk-topics.csv'),
+    optional('talk-sentences.csv'),
   ]);
-  return buildContent(wordsText, unitsText, storiesText);
+  const content = buildContent(wordsText, unitsText, storiesText);
+  // English speaking practice (the Talk section).
+  content.talk = buildTalk(chats, topics, sentences);
+  return content;
 }
 
 // Column names match the spreadsheet's header row.

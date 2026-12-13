@@ -1,6 +1,6 @@
 # My Dad's App
 
-A Spanish course for children, built as a web app that installs on an Android phone like a normal app.
+Spanish lessons and English speaking practice for children, built as a web app that installs on an Android phone like a normal app.
 No ads, no accounts, no paid tier. It costs nothing to run.
 
 - **Two modes.** *Pictures and sounds* for younger children (no reading or typing) and *Reading and typing too* for older ones.
@@ -8,6 +8,7 @@ No ads, no accounts, no paid tier. It costs nothing to run.
 - **Spaced repetition.** Words come back after 1, 3, 7 and 21 days. A word counts as *mastered* only when it's answered right on two days at least a week apart.
 - **Speaking practice.** The child hears the word, taps the microphone and says it. Checking is lenient, because speech recognisers are trained mostly on adult voices.
 - **Any unit, any order.** Tap a unit on a child's page to start it, practise it or redo it, with its word list and story. Redoing words early doesn't upset the review schedule.
+- **English talk.** A second tab on each child's page for spoken English: chats with Tito and Lola where the child answers out loud, *Speak for 30 seconds* on a topic (the app counts the words, and the time grows to 60 and 90 seconds as they get better), and *Say it like me*, where the child copies a sentence and hears their own recording. *Start today's talk* strings one of each together, about 5 minutes. Grown-ups see minutes spoken, words per 30 seconds over time, and recordings.
 - **Works offline** once opened, except speaking practice, which needs internet.
 - **Lessons come from your spreadsheet.** The words live in `content/words.csv`, exported from the *Spanish A1 word list* Sheet.
 
@@ -30,7 +31,7 @@ The repository is public, so anyone with the address can open the app. It holds 
 1. Open the address in **Chrome** on the phone.
 2. Tap the **⋮** menu → **Add to Home screen** (or **Install app**). It now opens like any other app.
 3. **Install a Spanish voice**, so words are read out properly and offline: open the phone's **Settings**, search for **Text-to-speech**, choose **Google** (Speech Services by Google), then **Install voice data**, and download **Spanish (United States)** or **Spanish (Mexico)**. Menu names differ a little between phones.
-4. In the app, open **For grown-ups** → **Sound check** → **Test the voice**.
+4. In the app, open **For grown-ups** → **Sound check** → **Test the voice** and **Test the English voice**. Most phones already have an English voice; if not, download **English (United Kingdom)** or **English (United States)** the same way. You can choose a British or American accent there.
 5. The first time a child taps the microphone, Chrome asks for permission. Tap **Allow**.
 
 Each phone keeps its own progress. Use **For grown-ups** → **Save a backup** now and then.
@@ -44,6 +45,9 @@ The app reads two files in the `content` folder:
 | `words.csv` | the *Word list* tab of the Sheet | one row per word or phrase |
 | `units.csv` | the *Units* tab of the Sheet | unit names (and goals) |
 | `stories.csv` | the *Stories* tab of the Sheet | the end-of-unit stories and their questions |
+| `talk-chats.csv` | edit on GitHub | English chats: one row per line Tito or Lola says |
+| `talk-topics.csv` | edit on GitHub | *Speak for 30 seconds* topics, helper questions and an example talk |
+| `talk-sentences.csv` | edit on GitHub | *Say it like me* sentences, in sets of five |
 
 To update them:
 
@@ -61,15 +65,20 @@ Rules for the word list:
 - **For** is `Both kids` or `9-year-old`. Only `Both kids` rows that have a **Picture** appear in *Pictures and sounds* mode.
 - Each word can have up to three example sentences (**Example**, **Example 2**, **Example 3**, each in Spanish and English). They appear under the new word in *Reading and typing* mode.
 
+Rules for the English talk files:
+
+- **Level** is `young` (the *Pictures and sounds* child) or `older`.
+- In `talk-chats.csv`, a row with an **Example** is the child's turn: the character says **Says**, the child answers out loud, then the character says **Reply**. **Starter** is the sentence start shown to help (`My favourite colour is ___.`). **Min words** is how many words count as a full answer; **Needs** lists words that must be in it, separated by `|` (for example `please`). `{name}` becomes the child's name, and `{answer}` in **Reply with answer** becomes what the child said in the blank.
+- Keep each chat, topic and set ID the same once children have started, because progress is saved by ID.
+
 ## 4. Build more with Claude Code
 
 Claude Code is included in your Claude Pro plan. Connect it to the `hola-spanish` repository and ask for the next feature in plain words. Good next steps:
 
 1. **More end-of-unit stories**: Unit 1's story, *¡Hola, Lola!*, is done. Add one row per line to the *Stories* tab for the next units (ideas are in the *Units* tab).
-2. **Record and compare**: the child hears their own recording next to the native voice.
-3. **XP, badges and a family goal**: both children add mastered words to one weekly target.
-4. **A PIN for each child**, so they can't play on each other's profile.
-5. **Sync and a parent dashboard** across phones, using Supabase's free plan.
+2. **XP, badges and a family goal**: both children add mastered words to one weekly target.
+3. **A PIN for each child**, so they can't play on each other's profile.
+4. **Sync and a parent dashboard** across phones, using Supabase's free plan.
 
 Run the tests after any change (needs Node.js 18 or newer):
 
@@ -86,18 +95,22 @@ Plain HTML, CSS and JavaScript modules. No build step and no libraries.
 | `index.html` | the page |
 | `css/style.css` | the look |
 | `js/app.js` | screens, lessons, the grown-ups page |
+| `js/talk.js` | English talk: reading the content, checking spoken answers, word goals and progress |
+| `js/talk-ui.js` | English talk screens: chats, speak for 30 seconds, say it like me, today's talk |
+| `js/recorder.js` | recording the child's voice and keeping the latest recordings on the phone |
 | `js/lesson.js` | builds each day's session: new words, due reviews, then recall |
 | `js/srs.js` | spaced repetition: boxes 1 to 5, when each word comes back, when it's mastered |
 | `js/store.js` | saves profiles and progress on the phone, streaks, backup and restore |
-| `js/speech.js` | the phone's Spanish voice, and Chrome's speech recogniser |
+| `js/speech.js` | the phone's Spanish and English voices, and Chrome's speech recogniser |
 | `js/characters.js` | Tito and Lola, the cartoon friends, and the other people in stories |
 | `js/text.js` | checking typed and spoken answers |
 | `js/content.js`, `js/csv.js` | reading the CSV files |
 | `sw.js` | the offline copy (it always tries the newest files first) |
 | `manifest.webmanifest`, `icons/` | what makes it installable |
-| `tests/` | tests for the scheduling, answer checking and lesson building |
+| `tests/` | tests for the scheduling, answer checking, lesson building and English talk |
 
 ## Privacy
 
 - Names and progress stay on the phone. There are no accounts and no tracking.
 - Speaking practice uses Chrome's speech recogniser, which sends the recording to Google to turn it into text, only while the microphone button is on.
+- *Say it like me* recordings are saved only on the phone (the latest 40 per child) and are never uploaded.

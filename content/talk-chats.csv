@@ -1,0 +1,88 @@
+Chat,Level,Title,Picture,Who,Says,Starter,Example,Min words,Needs,Coach,Reply,Reply with answer
+hello,young,"Hello, Tito!",👋,Tito,Hi! I'm Tito. What's your name?,My name is ___.,My name is {name}.,3,,,"Nice to meet you, {name}!",
+hello,young,,,Tito,How are you today?,"I'm ___, thank you.","I'm fine, thank you.",2,,,Thanks for telling me. I'm happy today!,
+hello,young,,,Tito,How old are you?,I am ___ years old.,I am six years old.,3,,,"Wow, that's a great age!",{answer}! That's a great age.
+hello,young,,,Tito,What's your favourite colour?,My favourite colour is ___.,My favourite colour is red.,3,,,"Nice! My favourite colour is blue, like me.","{answer}? Nice! My favourite colour is blue, like me."
+hello,young,,,Tito,This is my friend Lola. Can you say hello to her?,"Hello, Lola!","Hello, Lola! How are you?",2,hello|hi|hey|salaam|assalam,Say hello to Lola!,,
+hello,young,,,Lola,"Hello, {name}! I'm very well, thank you. Do you like playing games?","Yes, I like ___.","Yes, I like hide and seek.",2,,,Me too! Let's play tomorrow.,
+hello,young,,,Lola,Now it's time to go. Can you say goodbye?,"Goodbye, ___!","Goodbye, Lola! See you soon.",2,bye|goodbye|see you|khuda hafiz|allah hafiz,Say goodbye to Lola!,"See you soon, {name}!",
+snack,young,Snack time,🍎,Tito,"Welcome to my snack shop, {name}! What would you like?","Can I have ___, please?","Can I have an apple, please?",4,please,Don't forget the magic word. Say please!,Here you are!,{answer}? Here you are!
+snack,young,,,Tito,What do you say when someone gives you something?,Thank you!,"Thank you, Tito!",2,thank|thanks,Say thank you to Tito!,You're welcome!,
+snack,young,,,Tito,Would you like something to drink?,"Yes, please. Can I have ___?","Yes, please. Can I have some water?",3,,,Here's your drink.,"{answer}, coming right up!"
+snack,young,,,Tito,What is your favourite snack?,My favourite snack is ___.,My favourite snack is chips.,3,,,Yum! I like that too.,"{answer}! Yum, I like that too."
+snack,young,,,Tito,Is your snack sweet or salty?,It's ___.,It's salty and crunchy.,2,,,Mmm. I like sweet snacks best.,
+snack,young,,,Tito,"That's fifty rupees, please.",Here you are.,"Here you are, Tito.",2,,,"Thank you! Come back soon, {name}!",
+family,young,My family,👨‍👩‍👧‍👦,Lola,"Hi, {name}! Tell me about your family. Who lives in your house?",I live with ___.,"I live with my mum, my dad and my brother.",3,,,That sounds like a lovely family.,
+family,young,,,Lola,Do you have a brother or a sister?,I have ___.,I have one sister.,2,,,I have two little brothers. They are very noisy!,
+family,young,,,Lola,Who is the funniest person in your family?,The funniest person is ___.,The funniest person is my dad.,3,,,Ha ha! I want to meet them.,
+family,young,,,Lola,What do you like to do with your family?,We like to ___.,We like to go to the park.,3,,,That sounds fun!,
+family,young,,,Lola,Who cooks the best food in your house?,___ cooks the best food.,My grandma cooks the best food.,3,,,"Yum! Now I'm hungry. Thanks for telling me about your family, {name}!",
+park,young,At the park,🛝,Lola,"Hi, {name}! We're at the park. What do you want to play?",I want to play ___.,I want to play on the swings.,3,,,"Okay, let's go!","{answer}? Okay, let's go!"
+park,young,,,Tito,Can I play too?,"Yes, you can ___.","Yes, you can play with us.",2,,,Yay! Thank you!,
+park,young,,,Lola,Whose turn is it now?,It's ___ turn.,It's my turn!,2,,,"Okay, go on! You're good at this.",
+park,young,,,Tito,Oh no! I fell down. Ouch!,Are you okay?,"Are you okay, Tito?",2,okay|ok|alright|all right|hurt|fine,Ask Tito if he is okay.,"I'm okay, thank you. You're a good friend.",
+park,young,,,Lola,Let's have a race to the tree. Ready?,"Ready, steady, ___!","Ready, steady, go!",2,,,"Wow, you're so fast!",
+park,young,,,Lola,It's getting dark. What do we say now?,Let's go home.,"Let's go home. Bye, Lola! Bye, Tito!",2,,,Bye! See you tomorrow!,
+day,young,My day,☀️,Tito,"Good morning, {name}! What do you eat for breakfast?",I eat ___ for breakfast.,I eat eggs and toast for breakfast.,3,,,That's a good breakfast.,{answer}? That's a good breakfast.
+day,young,,,Tito,How do you go to school?,I go to school by ___.,I go to school by car.,3,,,Beep beep! I walk to school.,By {answer}? Beep beep! I walk to school.
+day,young,,,Tito,What do you like best at school?,I like ___.,I like art and playtime.,2,,,Cool! I like drawing best.,
+day,young,,,Tito,What do you do after school?,"After school, I ___.","After school, I play with my sister.",3,,,That sounds like fun.,
+day,young,,,Tito,What do you do before bed?,"Before bed, I ___.","Before bed, I brush my teeth.",3,,,Good job! Me too.,
+day,young,,,Tito,What time do you go to bed?,I go to bed at ___.,I go to bed at nine o'clock.,3,,,"Good night, {name}! Sleep well.","{answer}? Good night, {name}! Sleep well."
+zoo,young,At the zoo,🐘,Lola,"Hello, {name}! We're at the zoo. What animal do you want to see?",I want to see ___.,I want to see the elephants.,3,,,Let's go!,{answer}? Let's go!
+zoo,young,,,Lola,"Look, an elephant! What colour is it?",The elephant is ___.,The elephant is grey.,3,,,"Yes! And it's very, very big.",
+zoo,young,,,Lola,What is your favourite animal?,My favourite animal is ___.,My favourite animal is the tiger.,3,,,I like them too!,{answer}! I like them too.
+zoo,young,,,Lola,What sound does it make?,It says ___.,It says roar!,2,,,Ha ha! That's a good sound.,
+zoo,young,,,Lola,Would you like a pet? Which one?,I would like ___.,I would like a kitten.,3,,,So cute!,{answer}! So cute.
+zoo,young,,,Lola,I'm hungry. What should we eat?,Let's eat ___.,Let's eat ice cream!,2,,,"Good idea! Thanks for coming to the zoo with me, {name}.",
+new-friend,older,The new boy at school,🤝,Tito,Hi! I'm Tito. I'm new at this school. What's your name?,My name is ___.,My name is {name}. Welcome to our school!,4,,,"Thanks, {name}! It's nice to meet you.",
+new-friend,older,,,Tito,Which class are you in?,I'm in class ___.,I'm in class four.,3,,,Cool. I hope we can be friends.,
+new-friend,older,,,Tito,What do you like doing in your free time?,"In my free time, I like ___.","In my free time, I like playing cricket and drawing.",5,,,That sounds fun!,{answer}? That sounds fun!
+new-friend,older,,,Tito,What's our teacher like?,Our teacher is ___.,"Our teacher is kind, but she gives a lot of homework.",4,,,"Ha ha, thanks for the warning!",
+new-friend,older,,,Tito,You can ask me something too. Ask me where I'm from.,Where are you ___?,"Where are you from, Tito?",3,where,Start your question with where.,I'm from a town near the sea. I love swimming!,
+new-friend,older,,,Tito,Can you show me where the library is?,"Sure, ___.","Sure, it's next to the computer lab. Follow me!",4,,,"Thank you, {name}. You're really helpful!",
+weekend,older,My weekend,🗓️,Lola,"Hi, {name}! How was your weekend?",My weekend was ___.,"My weekend was great, thanks.",3,,,"Oh, tell me more!",
+weekend,older,,,Lola,What did you do on Saturday?,"On Saturday, I ___.","On Saturday, I went to my cousin's house.",4,,,That sounds nice.,
+weekend,older,,,Lola,What was the best part?,The best part was ___.,The best part was when we played hide and seek.,4,,,I wish I was there!,
+weekend,older,,,Lola,Did you eat anything nice?,"Yes, I ate ___.","Yes, I ate chicken karahi. It was delicious.",4,,,Yum! Now I'm hungry.,
+weekend,older,,,Lola,And what did you do on Sunday?,"On Sunday, I ___.","On Sunday, I stayed at home and watched cartoons.",4,,,Busy weekend!,
+weekend,older,,,Lola,Ask me what I did at the weekend.,What did you ___?,"What did you do at the weekend, Lola?",4,what,Start your question with what.,"I went to the beach with Tito! We built a huge sandcastle, and then a wave knocked it down.",
+weekend,older,,,Lola,What do you want to do next weekend?,"Next weekend, I want to ___.","Next weekend, I want to go to the zoo.",5,,,"Great plan! Have fun, {name}.",
+cafe,older,At Tito's café,🍽️,Tito,"Good evening, and welcome to Tito's Café! A table for how many people?","A table for ___, please.","A table for four, please.",3,,,"Follow me, please. Here's your table.",
+cafe,older,,,Tito,Here's the menu. What would you like to eat?,"I'd like ___, please.","I'd like a chicken burger and chips, please.",4,please,Waiters like polite customers. Add please!,Good choice!,{answer}. Good choice!
+cafe,older,,,Tito,And what would you like to drink?,"Can I have ___, please?","Can I have a mango juice, please?",4,please,Remember to say please.,Coming right up!,"{answer}, coming right up!"
+cafe,older,,,Tito,"I'm very sorry, we don't have any more chips today. Would you like rice instead?",That's okay. ___,"That's okay. Yes, rice is fine.",3,,,Thank you for understanding.,
+cafe,older,,,Tito,Is everything okay with your food?,"Yes, it's ___.","Yes, it's really tasty, thank you.",3,,,I'm glad you like it!,
+cafe,older,,,Tito,Would you like any dessert?,"Yes, please. Can I have ___?","Yes, please. Can I have some ice cream?",3,,,Okay!,
+cafe,older,,,Tito,Here's your bill.,Thank you. ___,Thank you. Here's the money.,3,,,"Thank you! Please come again, {name}.",
+plans,older,Making plans,📅,Lola,"Hey, {name}! Do you want to come to my house on Friday?","Yes, I'd love to! ___","Yes, I'd love to! What time should I come?",3,,,Great!,
+plans,older,,,Lola,Can you come at four o'clock?,Four o'clock is ___.,Four o'clock is fine. I'll ask my mum first.,4,,,"Okay, ask her and tell me.",
+plans,older,,,Lola,What should we do at my house?,We could ___.,We could play board games or bake a cake.,4,,,"Ooh, good idea!",
+plans,older,,,Lola,Tito wants to watch a scary film. Do you like scary films? Why?,"I ___ scary films, because ___.","I don't like scary films, because they give me bad dreams.",5,because,Tell Lola why. Use the word because.,Thanks for telling me! We can choose a film together.,
+plans,older,,,Lola,What snacks should I get?,Can you get ___?,Can you get popcorn and samosas?,4,,,"Okay, I'll ask my mum.","{answer}? Okay, I'll ask my mum."
+plans,older,,,Lola,Oh no! My mum says Friday isn't good. Can you come on Saturday instead?,Saturday is ___.,Saturday is fine. See you then!,3,,,"Perfect. See you soon, {name}!",
+phone,older,A phone call,📞,Tito,Ring ring! Hello? Is that {name}?,"Yes, this is ___.","Yes, this is {name}. Hi, Tito!",3,,,Hi! It's Tito.,
+phone,older,,,Tito,How are you doing?,"I'm ___, thanks. How about you?","I'm good, thanks. How about you?",3,,,"I'm okay, but I need your help.",
+phone,older,,,Tito,I wasn't at school today because I was ill. What homework did we get?,We got ___ homework.,We got maths homework. We have to do page twenty.,5,,,"Oh no, that's a lot!",
+phone,older,,,Tito,Did anything funny happen at school today?,Yes! ___,"Yes! A bird flew into our classroom, and everybody screamed.",5,,,Ha ha! I'm sad I missed that.,
+phone,older,,,Tito,When is the science test?,The test is on ___.,"The test is on Monday, so we have to study.",4,,,Thanks for telling me. I'll start studying tonight.,
+phone,older,,,Tito,I want to feel better by tomorrow. What should I do?,You should ___.,You should drink lots of water and go to bed early.,4,,,"Good idea. Thanks, {name}!",
+phone,older,,,Tito,"Okay, I have to go now. Bye!","Bye, Tito! ___","Bye, Tito! Feel better soon.",3,bye|goodbye|see you|take care|khuda hafiz|allah hafiz,Say goodbye to Tito.,Thanks! Bye!,
+bookshop,older,At the bookshop,📚,Lola,Hello! Welcome to the bookshop. Can I help you?,"Yes, please. I'm looking for ___.","Yes, please. I'm looking for a book about dinosaurs.",5,,,Let me think.,{answer}? Let me think.
+bookshop,older,,,Lola,Is it for you or for someone else?,It's for ___.,It's for my little brother. It's his birthday.,3,,,How kind of you!,
+bookshop,older,,,Lola,"We have two books. This one has lots of pictures, and that one has lots of facts. Which one do you want, and why?","I want the one with ___, because ___.","I want the one with pictures, because he's only five.",5,because,Tell Lola why. Use the word because.,Good thinking!,
+bookshop,older,,,Lola,That book costs eight hundred rupees. Is that okay?,That's ___.,That's a bit expensive. Do you have a cheaper one?,4,,,"Hmm. This one is five hundred rupees. It's smaller, but it's still very good.",
+bookshop,older,,,Lola,Would you like me to wrap it as a present?,"Yes, please! ___","Yes, please! Can you use the blue paper?",3,,,Of course!,
+bookshop,older,,,Lola,Here you are. Have a lovely day!,Thank you! ___,Thank you so much! You were very helpful.,3,thank|thanks,Say thank you to Lola.,"You're welcome. Come again soon, {name}!",
+opinions,older,What do you think?,🤔,Tito,Lola thinks cats are better than dogs. I think dogs are better. What do you think?,"I think ___ are better, because ___.","I think cats are better, because they are soft and quiet.",6,because,Tell us why. Use the word because.,"Hmm, that's a good reason!",
+opinions,older,,,Lola,Is it better to live in a big city or a small village?,"I think it's better to live in ___, because ___.","I think a big city is better, because there are more shops and parks.",6,because,Tell Lola why. Use the word because.,Interesting! I like how quiet villages are.,
+opinions,older,,,Tito,Should children get homework every day?,"I think children should ___, because ___.","I think children should get a little homework, because it helps us remember.",6,because,Tell Tito why. Use the word because.,Ha! I wish we had no homework at all.,
+opinions,older,,,Lola,"Which is better, summer or winter?","I prefer ___, because ___.","I prefer winter, because I love hot soup and warm blankets.",5,because,Tell Lola why. Use the word because.,"I like both! Summer has mangoes, and winter has hot chocolate.",
+opinions,older,,,Tito,"If you could change one rule at school, what would it be?",I would ___.,"I would make playtime longer, because twenty minutes is too short.",6,,,Great idea! Let's tell the head teacher.,
+opinions,older,,,Lola,"Thanks, {name}. You have great ideas!",,,,,,,
+story,older,Tell me a story,📖,Lola,"I'm bored, {name}. Tell me about a cartoon or a film you like. What is it called?",It's called ___.,It's called The Lost Puppy.,3,,,I've never seen it. Tell me more!,
+story,older,,,Lola,Who is the main character?,The main character is ___.,The main character is a puppy called Max.,4,,,"Ooh, I like them already!",
+story,older,,,Lola,How does the story start?,"At the start, ___.","At the start, Max gets lost in a big city.",5,,,Oh no! Then what happens?,
+story,older,,,Lola,What happens next?,Then ___.,"Then he meets a cat, and she helps him find the way.",5,,,That's exciting!,
+story,older,,,Lola,How does it end?,"In the end, ___.","In the end, Max finds his family, and everyone is happy.",5,,,"Aww, I love happy endings.",
+story,older,,,Lola,Would you tell your friends to watch it? Why?,"Yes, because ___.","Yes, because it's funny and exciting.",4,because,Tell Lola why. Use the word because.,"Okay, I'm going to watch it this weekend! Thanks, {name}.",
