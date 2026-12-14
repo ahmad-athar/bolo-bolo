@@ -36,6 +36,9 @@ const FILES = [
   './content/talk-sentences.csv',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './setup.html',
+  './js/setup.js',
+  './icons/setup-qr.png',
 ];
 
 self.addEventListener('install', event => {

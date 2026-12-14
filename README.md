@@ -29,6 +29,10 @@ The repository is public, so anyone with the address can open the app. It holds 
 
 ## 2. Put it on the kids' phones
 
+The easiest way: open **https://ahmad-athar.github.io/bolo-bolo/setup.html** in Chrome on the phone (or scan the QR code it shows on a computer). It checks the phone and walks through each step below, with buttons to install the app, test the voices and test the microphone. The app links to it from the first screen and from **For grown-ups** → **Phone setup**.
+
+By hand:
+
 1. Open the address in **Chrome** on the phone.
 2. Tap the **⋮** menu → **Add to Home screen** (or **Install app**). It now opens like any other app.
 3. **Install a Spanish voice**, so words are read out properly and offline: open the phone's **Settings**, search for **Text-to-speech**, choose **Google** (Speech Services by Google), then **Install voice data**, and download **Spanish (United States)** or **Spanish (Mexico)**. Menu names differ a little between phones.
@@ -124,6 +128,7 @@ Plain HTML, CSS and JavaScript modules, with no build step. The only library is 
 | `index.html` | the page |
 | `css/style.css` | the look |
 | `js/app.js` | screens, lessons, the grown-ups page |
+| `setup.html`, `js/setup.js` | the phone setup guide: checks Chrome, installing, voices, microphone, offline copy |
 | `js/courses.js` | the language courses (Spanish, Arabic): files, voice, praise words, keyboard |
 | `js/arabic.js` | English letters from vowelled Arabic, and comparing Arabic answers |
 | `js/talk.js` | English talk: reading the content, checking spoken answers, word goals and progress |

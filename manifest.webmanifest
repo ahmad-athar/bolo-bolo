@@ -1,7 +1,7 @@
 {
   "name": "Bolo Bolo",
   "short_name": "Bolo Bolo",
-  "description": "A Spanish course for children: real words, spaced practice, no ads.",
+  "description": "Spanish, Arabic and spoken English for children: real words, spaced practice, no ads.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

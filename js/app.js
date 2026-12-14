@@ -110,7 +110,9 @@ function showAddChild(first = false) {
       ${first ? '' : backButton('pick')}
       <h1 class="logo small">${first ? '¡Bienvenidos!' : 'Add a child'}</h1>
       ${first ? '<p class="sub">Make a profile for each child.</p>' : ''}
-      ${first && accountOK() ? '<p class="have-account"><button class="small-btn" data-action="signin">Already have a family account? Sign in</button></p>' : ''}
+      ${first ? `<p class="have-account">
+        <a class="small-btn" href="./setup.html">Set up this phone first</a>
+        ${accountOK() ? '<button class="small-btn" data-action="signin">Already have a family account? Sign in</button>' : ''}</p>` : ''}
     </header>
     <main>
       <form class="card form" id="addForm">
@@ -727,6 +729,11 @@ function showParents(message = '') {
     <main class="stack">
       ${message ? `<p class="msg">${esc(message)}</p>` : ''}
       ${accountHTML()}
+      <section class="card">
+        <h2 class="h2">Phone setup</h2>
+        <p>Install the voices, allow the microphone and check that this phone is ready, step by step.</p>
+        <a class="small-btn" href="./setup.html">Open the setup guide</a>
+      </section>
       <section class="card">
         <h2 class="h2">Progress</h2>
         ${ps.length ? ps.map(p => `

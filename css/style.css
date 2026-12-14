@@ -499,4 +499,39 @@ details.unit-table summary { cursor: pointer; font-weight: 800; color: var(--sky
 .form .lead { margin: 0 0 18px; font-size: 18px; }
 .form .msg { margin: 0 0 16px; }
 .have-account { text-align: center; margin-top: 6px; }
+.have-account { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .have-account .small-btn { margin: 4px 0 0; background: #fff; }
+
+/* ---------- Setup guide (setup.html) ---------- */
+#setup { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; min-height: 100vh; }
+#setup .top.has-back { padding-left: 60px; padding-right: 60px; }
+#setup .top .back { position: absolute; left: 0; top: 20px; }
+#setup p + p, #setup p + .row-btns, #setup .steps + p, #setup .vrow + p, #setup p + ol { margin-top: 10px; }
+.step { scroll-margin-top: 12px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-head .h2 { flex: 1; margin: 0; }
+.step-n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.chip { flex: none; font-size: 14px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.chip.chip-ok { background: var(--leaf-pale); color: var(--leaf-dark); }
+.chip.chip-todo { background: var(--sun-pale); color: var(--sun-dark); }
+.chip.chip-warn { background: var(--berry-pale); color: var(--berry); }
+.chip.chip-opt { background: #eef1f6; color: var(--soft); }
+.checks { list-style: none; padding: 0; margin: 0 0 4px; }
+.checks a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; color: var(--ink); text-decoration: none; font-weight: 700; border-bottom: 1px solid var(--line); }
+.steps { padding-left: 24px; margin: 8px 0 0; }
+.steps li { margin: 6px 0; }
+.vrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.vmark { font-size: 20px; }
+.vtext { flex: 1; min-width: 0; }
+.vtext small { display: block; color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+.vrow .small-btn { margin: 0; }
+.qr-card { text-align: center; }
+.qr-card img { display: block; margin: 8px auto 12px; border-radius: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a.primary, a.small-btn { text-decoration: none; }
+a.primary { display: flex; align-items: center; justify-content: center; }
+.mic-test { margin-top: 12px; }
+#setup .msg { margin-top: 12px; font-weight: 700; }
+#setup .msg p, #setup .msg ol { margin: 0 0 6px; }
+details.card > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; margin: 0; }
+details.card[open] > summary { margin-bottom: 8px; }
