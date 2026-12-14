@@ -86,3 +86,99 @@ story,older,,,Lola,How does the story start?,"At the start, ___.","At the start,
 story,older,,,Lola,What happens next?,Then ___.,"Then he meets a cat, and she helps him find the way.",5,,,That's exciting!,
 story,older,,,Lola,How does it end?,"In the end, ___.","In the end, Max finds his family, and everyone is happy.",5,,,"Aww, I love happy endings.",
 story,older,,,Lola,Would you tell your friends to watch it? Why?,"Yes, because ___.","Yes, because it's funny and exciting.",4,because,Tell Lola why. Use the word because.,"Okay, I'm going to watch it this weekend! Thanks, {name}.",
+rain,young,A rainy day,🌧️,Lola,"Hi, {name}! Look outside. What is the weather like?",It's ___.,It's rainy and cloudy.,2,,,"Yes! Pitter patter, pitter patter.","{answer}? Yes! Pitter patter, pitter patter."
+rain,young,,,Lola,What do you wear when it rains?,I wear ___.,I wear my raincoat and boots.,3,,,Good idea! Then you stay dry.,
+rain,young,,,Lola,We can't go outside. What can we play inside?,We can play ___.,We can play a board game.,3,,,Yay! Let's play.,{answer}? Yay! Let's play.
+rain,young,,,Lola,Do you like the rain?,"Yes, I ___ the rain.","Yes, I love the rain.",3,,,Me too! I like jumping in puddles.,
+rain,young,,,Lola,"Look! The rain stopped, and there's a rainbow! What colours can you see?",I can see ___.,"I can see red, yellow and blue.",3,,,It's so pretty!,{answer}! It's so pretty.
+rain,young,,,Lola,Now we can go outside. What should we do first?,Let's ___!,Let's jump in the puddles!,3,,,"Splash! Ha ha! Thanks for playing with me, {name}.",
+fruit-shop,young,At the fruit shop,🍌,Tito,"Hello, {name}! Welcome to my fruit shop. What would you like?","Can I have ___, please?","Can I have some bananas, please?",4,please,Don't forget the magic word. Say please!,Of course!,{answer}? Of course!
+fruit-shop,young,,,Tito,How many would you like?,"I want ___, please.","I want six, please.",3,,,"Okay, here they are.","{answer}? Okay, here they are."
+fruit-shop,young,,,Tito,What colour is a banana?,A banana is ___.,A banana is yellow.,3,,,That's right!,{answer}! That's right.
+fruit-shop,young,,,Tito,Mangoes are my favourite. What fruit do you like best?,I like ___ best.,I like mangoes best.,3,,,Yum! They are so sweet.,{answer}? Yum!
+fruit-shop,young,,,Tito,"That's one hundred rupees, please.",Here you are.,"Here you are, Tito.",2,,,Thank you!,
+fruit-shop,young,,,Tito,Here's your bag. What do you say?,Thank you!,"Thank you, Tito!",2,thank,Say thank you to Tito!,"You're welcome. Come back soon, {name}!",
+doctor,young,At the doctor's,🩺,Lola,"Hello, {name}. I'm Doctor Lola today. How are you feeling?",I feel ___.,I feel sick.,2,,,Oh dear. Let me help you.,
+doctor,young,,,Lola,Where does it hurt?,My ___ hurts.,My tummy hurts.,3,,,I see. Let me have a look.,Your {answer}? Let me have a look.
+doctor,young,,,Lola,Open your mouth and say aah.,Aah!,Aaaah!,1,,,Good! Your throat looks fine.,
+doctor,young,,,Lola,What did you eat yesterday?,I ate ___.,I ate rice and ice cream.,3,,,Okay. Thank you for telling me.,{answer}? Okay. Thank you for telling me.
+doctor,young,,,Lola,Here is your medicine. What do you say?,"Thank you, ___.","Thank you, Doctor Lola.",2,thank,Say thank you to the doctor.,You're welcome!,
+doctor,young,,,Lola,What should you do to get better?,I should ___.,I should rest and drink water.,3,,,"That's right. Get well soon, {name}!",
+party,young,A birthday party,🎂,Tito,"Hi, {name}! Guess what? It's my birthday today! What do you say?","Happy birthday, Tito!","Happy birthday, Tito!",2,happy birthday,Say happy birthday to Tito!,Thank you so much!,
+party,young,,,Tito,How old do you think I am?,You are ___ years old.,You are seven years old.,3,,,Ha ha! Good guess!,{answer}? Ha ha! Good guess!
+party,young,,,Tito,Look at my cake! What cake do you like?,I like ___ cake.,I like chocolate cake.,3,,,Me too! Let's have a big piece.,{answer} cake? Me too! Let's have a big piece.
+party,young,,,Tito,I got a present. What do you think it is?,I think it's ___.,I think it's a robot.,3,,,Let's open it... It's a kite! I love it!,{answer}? Let's open it... It's a kite! I love it!
+party,young,,,Tito,Let's sing together!,Happy birthday to you!,Happy birthday to you!,3,birthday,Sing happy birthday!,That was lovely!,
+party,young,,,Tito,When is your birthday?,My birthday is in ___.,My birthday is in May.,4,,,"I'll come to your party! Thanks for coming to mine, {name}.","{answer}! I'll come to your party. Thanks for coming to mine, {name}."
+pets,young,Pets,🐱,Lola,"Hi, {name}! This is my cat. Her name is Biscuit. Do you like cats?","Yes, I like ___.","Yes, I like cats.",3,,,Biscuit likes you too!,
+pets,young,,,Lola,"If you could have any pet, what would you choose?",I would choose ___.,I would choose a puppy.,3,,,So cute!,{answer}? So cute!
+pets,young,,,Lola,What would you call it?,I would call it ___.,I would call it Snowy.,4,,,That's a great name!,{answer}! That's a great name.
+pets,young,,,Lola,What do pets need every day?,Pets need ___.,Pets need food and water.,3,,,Yes! And lots of love.,
+pets,young,,,Lola,What sound does a cat make?,A cat says ___.,A cat says meow!,3,,,Meow! Biscuit says hello.,
+pets,young,,,Lola,Biscuit wants to play. What can we play with?,We can play with ___.,We can play with a ball.,4,,,"Good idea! She loves balls. Thanks, {name}!",
+cricket,young,Let's play cricket,🏏,Tito,"Hi, {name}! Do you want to play cricket with me?","Yes, let's ___!","Yes, let's play!",2,,,Yay! Let's go.,
+cricket,young,,,Tito,Do you want to bat or bowl first?,I want to ___ first.,I want to bat first.,3,,,Okay! Get ready.,{answer} first? Okay! Get ready.
+cricket,young,,,Tito,"Here comes the ball! Wow, what a shot! How many runs did you get?",I got ___ runs.,I got four runs!,3,,,Amazing!,{answer} runs? Amazing!
+cricket,young,,,Tito,"Now it's my turn. Oh no, I missed the ball! What can you say to me?","Don't worry, ___.","Don't worry, Tito. Try again!",3,,,Thanks! You're a good friend.,
+cricket,young,,,Tito,Who is your favourite cricket player?,My favourite player is ___.,My favourite player is my cousin Ali.,4,,,Good choice!,
+cricket,young,,,Tito,It's getting hot. What should we do now?,Let's ___.,Let's drink some water.,3,,,"Good idea. That was fun, {name}!",
+cooking,young,Cooking with Lola,🥪,Lola,"Hi, {name}! Let's make sandwiches. What do we do first?","First, we wash our ___.","First, we wash our hands.",4,,,Yes! Clean hands are important.,
+cooking,young,,,Lola,What do we need for a sandwich?,We need ___.,We need bread and cheese.,3,,,"Okay, I have them here.",
+cooking,young,,,Lola,Can you ask me for the butter?,"Can I have the butter, please?","Can I have the butter, please?",4,please,Ask nicely. Say please!,Here you are!,
+cooking,young,,,Lola,What do you want in your sandwich?,I want ___.,I want cheese and tomato.,2,,,Yum! Good choice.,{answer}? Yum! Good choice.
+cooking,young,,,Lola,Let's taste it. How is it?,It's ___.,It's delicious!,2,,,I think so too!,
+cooking,young,,,Lola,Now the kitchen is messy. What should we do?,Let's ___.,Let's clean up together.,3,,,"Good teamwork, {name}! Thank you.",
+school-bag,young,Ready for school,🎒,Tito,"Good morning, {name}! Wake up! How did you sleep?",I slept ___.,"I slept well, thank you.",3,,,Great! Let's get ready.,
+school-bag,young,,,Tito,What do you put in your school bag?,I put in ___.,I put in my books and my pencil box.,3,,,Don't forget your water bottle!,
+school-bag,young,,,Tito,What do you wear to school?,I wear my ___.,I wear my school uniform.,3,,,You look smart!,
+school-bag,young,,,Tito,What's in your lunch box today?,I have ___.,I have a paratha and an apple.,3,,,Yum! Lucky you.,{answer}? Yum! Lucky you.
+school-bag,young,,,Tito,Beep beep! The school van is here! What do you say to me?,"Bye, Tito! ___","Bye, Tito! See you later!",2,bye|goodbye|see you|khuda hafiz|allah hafiz,Say goodbye to Tito!,"Bye! Have a great day at school, {name}!",
+lost-bag,older,I lost my bag,🎒,Tito,"{name}, help! I can't find my school bag anywhere. Can you help me?",Of course! ___,"Of course! Don't worry, we'll find it.",5,,,Thank you so much.,
+lost-bag,older,,,Tito,Let's ask some questions. Ask me what colour it is.,What colour ___?,"What colour is your bag, Tito?",4,what colour|what color,Start your question with what colour.,"It's dark blue, with a red zip.",
+lost-bag,older,,,Tito,Now ask me where I last saw it.,Where did you ___?,Where did you last see it?,4,where,Start your question with where.,I had it at the park. I sat on the bench to tie my shoes.,
+lost-bag,older,,,Tito,What should we do now?,We should ___.,We should go back to the park and look near the bench.,5,,,Good thinking. Let's go!,
+lost-bag,older,,,Tito,"Look! There's a bag under the bench, but it's green. Is it mine?","No, it isn't, because ___.","No, it isn't, because your bag is dark blue.",5,because,Tell Tito why. Use the word because.,You're right. Someone else must have lost it.,
+lost-bag,older,,,Tito,What should we do with the green bag?,We should give it to ___.,We should give it to the park guard.,5,,,"Good idea. Oh, and look! My blue bag is behind the tree!",
+lost-bag,older,,,Tito,How do you think I feel now?,I think you feel ___.,I think you feel happy and relieved.,5,,,"Exactly! Thank you for helping me, {name}. You're a great detective.",
+mountains,older,A trip to the mountains,🏔️,Lola,"Guess what, {name}? My family is going to the mountains next month! Have you ever been to the mountains?","Yes, I ___.","Yes, I went to Murree last summer.",3,,,Lucky you! I've never been before.,
+mountains,older,,,Lola,It gets cold there. What should I pack?,You should pack ___.,You should pack a warm jacket and gloves.,5,,,Good idea. I don't want to freeze!,{answer}? Good idea. I don't want to freeze!
+mountains,older,,,Lola,Should we go by car or by train? Why?,"I think you should go by ___, because ___.","I think you should go by train, because you can see the views.",6,because,Tell Lola why. Use the word because.,That's true. Trains are fun!,
+mountains,older,,,Lola,What can we do in the mountains?,You can ___.,You can go hiking and have a picnic by a lake.,5,,,That sounds amazing.,
+mountains,older,,,Lola,Ask me how long the journey is.,How long ___?,"How long is the journey, Lola?",4,how long,Start your question with how long.,About six hours by car. It's a long way!,
+mountains,older,,,Lola,What would you like me to bring back for you?,Could you bring me ___?,"Could you bring me some dried apricots, please?",5,,,"Of course! See you when I'm back, {name}.",
+sports-day,older,Sports day,🏅,Tito,"Hi, {name}! It's sports day tomorrow. Which race are you in?",I'm in the ___ race.,I'm in the sack race.,4,,,"Ha ha, that one is so funny to watch!","The {answer} race? Ha ha, that one is so funny to watch!"
+sports-day,older,,,Tito,How do you feel before a big race?,I feel ___.,"I feel excited, but a bit nervous.",4,,,Me too. My tummy feels funny.,
+sports-day,older,,,Tito,Do you have any tips for running fast?,You should ___.,You should look straight ahead and swing your arms.,5,,,"Thanks, I'll try that!",
+sports-day,older,,,Tito,"Oh no, I came last in my race. I feel sad. What can you say to cheer me up?","Don't worry, ___.","Don't worry, Tito. You tried your best, and that's what matters.",5,,,"Thanks, {name}. You always make me feel better.",
+sports-day,older,,,Tito,What sport are you best at? Why?,"I'm best at ___, because ___.","I'm best at football, because I practise every day.",6,because,Tell Tito why. Use the word because.,Practice really helps!,
+sports-day,older,,,Tito,"Should everyone get a medal on sports day, or only the winners?","I think ___, because ___.","I think everyone should get a medal, because everyone tried hard.",6,because,Tell Tito why. Use the word because.,"Interesting! Lola thinks only the winners should. See you tomorrow, {name}!",
+wedding,older,A family wedding,💍,Lola,"{name}, my cousin is getting married next week! Have you ever been to a wedding?","Yes, I went to ___.","Yes, I went to my uncle's wedding last year.",5,,,Weddings are so much fun!,
+wedding,older,,,Lola,What do people wear at weddings?,People wear ___.,"People wear fancy clothes, like sherwanis and colourful dresses.",5,,,Yes! Everyone looks so smart.,
+wedding,older,,,Lola,What food do people usually eat at a wedding?,We usually eat ___.,"We usually eat biryani, kebabs and kheer.",5,,,My mouth is watering!,
+wedding,older,,,Lola,"Which part do you like best: the mehndi, the baraat or the walima? Why?","I like the ___ best, because ___.","I like the mehndi best, because there is singing and dancing.",6,because,Tell Lola why. Use the word because.,Me too! I love the music.,
+wedding,older,,,Lola,Ask me what I'm going to wear.,What are you ___?,"What are you going to wear, Lola?",5,what,Start your question with what.,A pink dress with gold flowers on it. I can't wait!,
+wedding,older,,,Lola,Weddings can be very long. What do you do when you get tired?,"When I get tired, I ___.","When I get tired, I sit with my cousins and we play games.",6,,,"Good idea. Thanks for chatting, {name}!",
+helping-home,older,Helping at home,🧹,Tito,"Hi, {name}. My mum asked me to help more at home, but I don't know what to do. What jobs do you do at home?",I usually ___.,I usually make my bed and set the table.,5,,,Those are good jobs.,
+helping-home,older,,,Tito,How do you make a bed? Tell me the steps.,"First, ___. Then, ___.","First, I put the pillow back. Then, I pull the sheet up neatly.",6,,,That sounds easy! I can do that.,
+helping-home,older,,,Tito,What is the most boring job? Why?,"The most boring job is ___, because ___.","The most boring job is folding clothes, because it takes forever.",6,because,Tell Tito why. Use the word because.,Ha ha! I agree.,
+helping-home,older,,,Tito,Should children get pocket money for helping at home? What do you think?,"I think ___, because ___.","I think children should get a little money, because it teaches them to save.",6,because,Tell Tito why. Use the word because.,"Hmm, good point. My dad says helping is just part of being a family.",
+helping-home,older,,,Tito,My little sister spilled juice on the floor. What should I do?,You should ___.,You should get a cloth and wipe it up quickly.,5,,,Okay. I'll do it before someone slips!,
+helping-home,older,,,Tito,"Thanks, {name}! Ask me which job I'm going to do first.",Which job ___?,"Which job are you going to do first, Tito?",5,which,Start your question with which.,I'm going to tidy my room. It's a big mess!,
+shoes,older,Buying new shoes,👟,Lola,Good afternoon! Welcome to Lola's Shoe Shop. How can I help you?,I'm looking for ___.,I'm looking for new school shoes.,5,,,Let me show you some.,
+shoes,older,,,Lola,What size are you?,I think I'm a size ___.,I think I'm a size two.,4,,,Let's measure your foot to check.,
+shoes,older,,,Lola,We have black and brown. Which colour would you like?,"I'd like the ___ ones, please.","I'd like the black ones, please.",5,,,Good choice!,The {answer} ones? Good choice!
+shoes,older,,,Lola,Try them on. How do they feel?,They're a bit ___.,They're a bit tight. Do you have a bigger size?,4,,,Of course. Try these instead. They should fit better.,
+shoes,older,,,Lola,These cost three thousand rupees. Is that okay?,That's ___.,That's a lot. Is there a discount?,4,,,You're lucky! There's ten percent off today.,
+shoes,older,,,Lola,Would you like a bag for your shoes?,"Yes, please. ___","Yes, please. Thank you for your help.",4,please,Be polite. Say please.,"You're welcome. Enjoy your new shoes, {name}!",
+reporter,older,School news reporter,🎤,Tito,"Hello, {name}! Today you're a news reporter for School TV. What is the big news at your school this week?",The big news is ___.,The big news is that we have a new science lab.,5,,,Wow! Tell our viewers more.,
+reporter,older,,,Tito,When did it happen?,It happened ___.,It happened on Monday morning.,4,,,Great.,
+reporter,older,,,Tito,Who was there?,___ was there.,Our head teacher and all the students were there.,5,,,How exciting!,
+reporter,older,,,Tito,How did people feel?,People felt ___.,"People felt excited, because the lab has real microscopes.",5,,,I'd be excited too!,
+reporter,older,,,Tito,Now ask the head teacher a question. Start with why.,Why ___?,Why did you build a new lab?,5,why,Start your question with why.,The head teacher says: because science helps us understand the world!,
+reporter,older,,,Tito,"Now end your report, like reporters on TV do.",That's all from ___.,That's all from {name} at School TV. Goodbye!,5,,,"Brilliant reporting, {name}! You're a natural.",
+robot,older,Building a robot,🤖,Lola,"{name}, Tito and I are building a robot! What should our robot do?",Your robot should ___.,Your robot should help with homework and clean my room.,5,,,Ha ha! Everyone wants a robot that cleans.,
+robot,older,,,Lola,What should we call it?,You should call it ___.,You should call it Bolt.,4,,,I love that name!,{answer}? I love that name!
+robot,older,,,Lola,What should it look like?,It should be ___.,"It should be tall and silver, with big blue eyes.",5,,,Tito is drawing it now. It looks so cool!,
+robot,older,,,Lola,Oh no! The robot isn't working. What could be wrong?,Maybe ___.,Maybe the battery is flat. We should charge it.,5,,,You were right! Now it's beeping.,
+robot,older,,,Lola,Would you like a robot at home? Why or why not?,"I would ___, because ___.","I would like one, because it could help my mum cook.",6,because,Tell Lola why. Use the word because.,That's a kind idea.,
+robot,older,,,Lola,Ask the robot a question. It can answer!,"Robot, ___?","Robot, can you dance?",4,,,"Beep boop! Yes, I can dance! Look at me go! Thanks for helping us, {name}.",
