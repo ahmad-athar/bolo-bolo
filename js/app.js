@@ -26,13 +26,7 @@ const micOK = () => !framed && canListen();
 const accountOK = () => !framed && sync.hostOK();
 // A child's own phone, linked with a code: only that child, and no family controls.
 const childMode = () => accountOK() && sync.childPhone();
-// Installed on an Android phone. Google's sign-in window can't hand its answer back to an installed
-// app there (it closes without signing in), so Google sign-in happens in Chrome instead. Chrome and
-// the installed app share the same storage, so the app is signed in too.
-const installedApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const googleInChrome = () => installedApp() && /Android/i.test(navigator.userAgent);
-const chromeLink = extra => `intent://${location.host}${location.pathname}${extra}#Intent;scheme=https;package=com.android.chrome;end`;
-let cameToSignIn = false; // this page was opened from the installed app to sign in with Google
+
 
 let all = null; // every course, plus the English talk content
 let C = COURSES.es; // the course on screen
@@ -1314,31 +1308,35 @@ function googleMessage(html, bad = true) {
 
 async function onGoogle(b) {
   b.disabled = true;
-  const label = b.innerHTML;
-  b.textContent = 'Opening Google…';
+  b.textContent = 'Going to Google…';
   googleMessage('');
   signinMessage('');
-  const reset = () => { b.disabled = false; b.innerHTML = label; };
   try {
-    const res = await sync.signInGoogle();
-    if (res?.closed) {
-      reset();
-      return googleMessage(installedApp()
-        ? `The Google window closed before signing in finished. Installed apps sometimes can't finish Google sign-in. Open Bolo Bolo in your browser, sign in there, then come back to this app.`
-        : 'The Google window closed before signing in finished. Tap Continue with Google to try again.');
-    }
-    let msg = signedInMessage(sync.account()?.email || 'your Google account', res);
-    if (cameToSignIn) msg += ' You can go back to the Bolo Bolo app now. It is signed in too.';
-    cameToSignIn = false;
-    showParents(msg);
+    await sync.googleSignIn(); // the page leaves for Google here
   } catch (err) {
     if (screen !== 'signin') return;
-    reset();
+    b.disabled = false;
+    b.innerHTML = `${GOOGLE_G} Continue with Google`;
     googleMessage(esc(err.message));
   }
 }
 
-// Another tab (such as Chrome, after Google sign-in for the installed app) signed this phone in
+// Back from Google's page: finish signing in.
+async function finishGoogleSignIn(url) {
+  view('signin-wait', '<main class="center"><h1 class="logo small">Signing in…</h1><p class="sub">Finishing with Google.</p></main>');
+  try {
+    const res = await sync.finishGoogle(url);
+    showParents(signedInMessage(sync.account()?.email || 'your Google account', res));
+  } catch (err) {
+    googleNote = err.message;
+    showSignIn();
+    googleNote = '';
+  }
+}
+
+let googleNote = ''; // a message for the Google button, after coming back from Google
+
+// Another tab signed this phone in
 // or out: start again with what it saved.
 let knownUid = null;
 function checkAccountElsewhere() {
@@ -1368,12 +1366,9 @@ function showSignIn() {
     <main>
       <section class="card google-card">
         <p class="lead">Sign in on a grown-up's phone. Each Google account is one family. Children's own phones use a code instead.</p>
-        ${cameToSignIn ? '<p class="msg">Tap <b>Continue with Google</b> and choose your account. Then go back to the Bolo Bolo app: it will be signed in too.</p>' : ''}
-        ${googleInChrome()
-          ? `<a class="google-btn" href="${esc(chromeLink('?signin=google'))}">${GOOGLE_G} Continue with Google</a>
-             <p class="hint">Google sign-in opens in Chrome. Choose your account there, then come back to this app.</p>`
-          : `<button class="google-btn" data-action="google">${GOOGLE_G} Continue with Google</button>`}
-        <p class="msg" id="googleMsg" role="status" hidden></p>
+        <button class="google-btn" data-action="google">${GOOGLE_G} Continue with Google</button>
+        <p class="hint">This page goes to Google to choose your account, then comes back here.</p>
+        <p class="msg${googleNote ? ' bad' : ''}" id="googleMsg" role="status" ${googleNote ? '' : 'hidden'}>${esc(googleNote)}</p>
       </section>
       <h2 class="h2 or-line">Or with an email and password</h2>
       <form class="card form" id="signinForm" novalidate>
@@ -1635,13 +1630,10 @@ async function init() {
     window.addEventListener('popstate', () => { history.pushState({ app: 'in' }, ''); goBack(); });
   }
   const only = store.profiles();
-  const params = new URLSearchParams(location.search);
-  if (params.get('signin') === 'google') {
-    history.replaceState(null, '', location.pathname);
-    cameToSignIn = accountOK() && sync.account()?.kind !== 'parent';
-  }
-  if (cameToSignIn) showSignIn();
-  else if (childMode() && only.length === 1) showChild(only[0].id);
+  const pageUrl = location.href;
+  const google = accountOK() && sync.backFromGoogle(pageUrl);
+  if (location.search) history.replaceState(null, '', location.pathname); // tidy the address
+  if (childMode() && only.length === 1 && !google) showChild(only[0].id);
   else showPick();
   if (accountOK()) {
     knownUid = sync.account()?.uid || null;
@@ -1654,6 +1646,7 @@ async function init() {
       renameRecordings,
       removeRecordings: deleteRecordings,
     });
+    if (google) finishGoogleSignIn(pageUrl);
   }
   if (!framed && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

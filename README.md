@@ -57,7 +57,8 @@ The Firebase project is `bolo-bolo-52450` (free Spark plan, database in Singapor
 
 1. Create a Firebase project and register a web app. Put its config in `js/firebase-config.js`.
 2. **Authentication** → **Sign-in method**: switch on **Google** (public name *Bolo Bolo*), **Anonymous** (the children's phones' nameless logins) and, if you want, **Email/Password**. Under **Settings** → **Authorized domains**, add `ahmad-athar.github.io`. Under **Settings** → **User actions**, keep **Enable create (sign-up)** ticked: a parent's first Google sign-in and a child's phone both create an account.
-3. **Firestore Database** → **Create database** (Standard edition). Then open **Rules**, replace everything with the contents of `firestore.rules`, and click **Publish**.
+3. **Google Cloud console** (console.cloud.google.com, same project) → **APIs & Services** → **Credentials** → **Web client (auto created by Google Service)** → **Authorized redirect URIs** → add `https://ahmad-athar.github.io/bolo-bolo/` → **Save**. Google sign-in doesn't use a pop-up window (those fail in installed apps on Android and in Firefox): the page goes to Google and Google sends it back to this address with a one-time code, which Firebase swaps for the sign-in.
+4. **Firestore Database** → **Create database** (Standard edition). Then open **Rules**, replace everything with the contents of `firestore.rules`, and click **Publish**.
 
 If a phone already has children when a grown-up signs in, a child with the same name as one in the account is joined up with them, and the rest are added. Recordings never leave the phone.
 

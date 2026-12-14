@@ -75,11 +75,10 @@ export function explain(e) {
   if (/invalid-email|missing-email/.test(code)) return { status: 'error', message: "That email address doesn't look right." };
   if (/too-many-requests/.test(code)) return { status: 'error', message: 'Too many tries. Wait a few minutes, or reset the password.' };
   if (/user-disabled/.test(code)) return { status: 'signin', message: 'This login has been switched off.' };
-  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) return { status: 'closed', message: '' };
-  if (/popup-blocked/.test(code)) return { status: 'error', message: 'The Google window was blocked. Allow pop-ups for this site in Chrome, then try again.' };
   if (/admin-restricted-operation/.test(code)) return { status: 'error', message: 'New accounts are switched off in Firebase. A grown-up needs to tick Enable create (sign-up) in Authentication, Settings, User actions.' };
   if (/account-exists-with-different-credential/.test(code)) return { status: 'error', message: 'This email already has a Bolo Bolo login with a password. Sign in with the email and password below instead.' };
   if (/operation-not-allowed/.test(code)) return { status: 'error', message: 'That way of signing in is not switched on in Firebase yet (Authentication, Sign-in method).' };
+  if (/google-invalid_idp_response|google-invalid_request|redirect_uri/.test(code)) return { status: 'error', message: "Google didn't accept the sign-in. Check that https://ahmad-athar.github.io/bolo-bolo/ is in the Google client's Authorized redirect URIs (Google Cloud console, Credentials)." };
   if (/unauthorized-domain|requests-from-referer|api-key/.test(code)) return { status: 'error', message: 'Firebase does not accept sign-ins from this address yet (Authentication, Settings, Authorized domains).' };
   if (/unauthenticated|user-token-expired|invalid-user-token/.test(code)) return { status: 'signin', message: 'This phone was signed out. Sign in again to keep syncing.' };
   if (/permission-denied/.test(code)) return { status: 'error', message: 'The family database turned the app away. Check that the Bolo Bolo rules are published in Firebase (Firestore Database, Rules).' };
@@ -225,17 +224,42 @@ async function cloudOrSay() {
 
 const say = e => new Error(explain(e).status === 'offline' ? 'No internet connection. Connect and try again.' : explain(e).message);
 
-// Signs a grown-up in with Google. Resolves to what the first sync changed, or null if the
-// Google window was closed without choosing an account.
-export async function signInGoogle() {
+// Google sign-in goes to Google's page and back. This remembers the session in between.
+const GOOGLE_KEY = 'bolo-bolo-google';
+
+// Sends the page to Google. Google sends it back to https://ahmad-athar.github.io/bolo-bolo/, which
+// has to be in the Google client's Authorized redirect URIs.
+export async function googleSignIn() {
+  const c = await cloudOrSay();
+  let go;
+  try {
+    go = await withTimeout(c.googleStart(new URL('./', location.href).href)); // always .../bolo-bolo/
+  } catch (e) { throw say(e); }
+  try { localStorage.setItem(GOOGLE_KEY, JSON.stringify({ sessionId: go.sessionId, at: Date.now() })); } catch { /* blocked */ }
+  location.assign(go.url);
+}
+
+// True when this page has just come back from Google.
+export function backFromGoogle(url = location.href) {
+  const q = new URL(url).searchParams;
+  return (q.has('code') || q.has('error')) && !!localStorage.getItem(GOOGLE_KEY);
+}
+
+// Finishes signing in after coming back from Google. Resolves to what the first sync changed.
+export async function finishGoogle(url) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(GOOGLE_KEY) || 'null'); } catch { /* none */ }
+  localStorage.removeItem(GOOGLE_KEY);
+  const q = new URL(url).searchParams;
+  if (q.get('error')) {
+    throw new Error(q.get('error') === 'access_denied' ? 'Google sign-in was cancelled.' : `Google said: ${q.get('error')}. Try again.`);
+  }
+  if (!saved || Date.now() - saved.at > 30 * 60000) throw new Error('That Google sign-in took too long. Try again.');
   const c = await cloudOrSay();
   let u;
   try {
-    u = await c.signInGoogle();
-  } catch (e) {
-    if (explain(e).status === 'closed') return { closed: true };
-    throw say(e);
-  }
+    u = await withTimeout(c.googleFinish(url, saved.sessionId));
+  } catch (e) { throw say(e); }
   return startFamily(u);
 }
 

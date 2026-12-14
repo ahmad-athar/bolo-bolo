@@ -26,7 +26,6 @@ let db = null;
 function start() {
   if (auth) return;
   const app = fb.initializeApp(firebaseConfig);
-  // The Google window's helper is only loaded when someone taps Continue with Google.
   auth = fb.initializeAuth(app, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] });
   db = fb.getFirestore(app);
 }
@@ -46,12 +45,50 @@ export async function signIn(email, password) {
   return who(r.user);
 }
 
-export async function signInGoogle() {
+// ---------- Google, by going to Google's page and back (no pop-up window) ----------
+// Pop-up windows don't work in installed apps on Android, or reliably in Firefox, so the whole page
+// goes to Google and Google sends it back to the app with a one-time code. Firebase swaps that code
+// for the sign-in. This needs the app's address in the Google client's "Authorized redirect URIs".
+
+const ERRORS = {
+  OPERATION_NOT_ALLOWED: 'auth/operation-not-allowed',
+  ADMIN_ONLY_OPERATION: 'auth/admin-restricted-operation',
+  UNAUTHORIZED_DOMAIN: 'auth/unauthorized-domain',
+  INVALID_CONTINUE_URI: 'auth/unauthorized-domain',
+  USER_DISABLED: 'auth/user-disabled',
+};
+
+async function identity(method, body) {
+  let r;
+  try {
+    r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${firebaseConfig.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+  } catch (e) {
+    throw Object.assign(new Error('network'), { code: 'auth/network-request-failed' });
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = String(j?.error?.message || `HTTP ${r.status}`);
+    const key = Object.keys(ERRORS).find(k => msg.startsWith(k));
+    throw Object.assign(new Error(msg), { code: key ? ERRORS[key] : `auth/google-${msg.split(/[ :]/)[0].toLowerCase()}` });
+  }
+  return j;
+}
+
+// Step 1: where to send the page, and a session to finish with.
+export async function googleStart(returnTo) {
+  const r = await identity('createAuthUri', { providerId: 'google.com', continueUri: returnTo, customParameter: { prompt: 'select_account' } });
+  return { url: r.authUri, sessionId: r.sessionId };
+}
+
+// Step 2: back from Google. pageUrl is the address Google sent the page back to.
+export async function googleFinish(pageUrl, sessionId) {
   start();
-  const provider = new fb.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  const r = await fb.signInWithPopup(auth, provider, fb.browserPopupRedirectResolver);
-  return who(r.user);
+  const r = await identity('signInWithIdp', { requestUri: pageUrl, sessionId, returnSecureToken: true, returnIdpCredential: true });
+  const cred = fb.GoogleAuthProvider.credential(r.oauthIdToken || null, r.oauthAccessToken || null);
+  const u = await fb.signInWithCredential(auth, cred);
+  return who(u.user);
 }
 
 export function resetPassword(email) {
