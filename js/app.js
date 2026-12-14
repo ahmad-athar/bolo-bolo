@@ -22,6 +22,8 @@ const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧']
 // Inside another page (such as a preview), the microphone, downloads and offline mode are blocked.
 const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const micOK = () => !framed && canListen();
+// The app's name, with "Bolo Bolo" in Urdu on a second line.
+const APP_NAME = 'Bolo Bolo<span class="urdu-name" lang="ur" dir="rtl">بولو بولو</span>';
 // The family account works in the installed app (and on a test computer), not inside a preview.
 const accountOK = () => !framed && sync.hostOK();
 // A child's own phone, linked with a code: only that child, and no family controls.
@@ -96,7 +98,7 @@ function showPick() {
   if (!ps.length && childMode()) return showWaitingForChild();
   if (!ps.length) return showAddChild(true);
   view('pick', `
-    <header class="top"><h1 class="logo app-name">Bolo Bolo</h1><p class="sub">Who's learning today?</p></header>
+    <header class="top"><h1 class="logo app-name">${APP_NAME}</h1><p class="sub">Who's learning today?</p></header>
     <main class="stack">
       ${ps.map(p => `
         <button class="kid" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${bestStreak(p)} ${daysWord(bestStreak(p))} in a row">
@@ -1286,7 +1288,7 @@ async function finishLink() {
 function showWaitingForChild() {
   const acc = sync.account();
   view('pick', `
-    <header class="top"><h1 class="logo app-name">Bolo Bolo</h1></header>
+    <header class="top"><h1 class="logo app-name">${APP_NAME}</h1></header>
     <main class="stack">
       <section class="card">
         <p class="lead">Getting <b>${esc(acc.name)}</b>'s progress…</p>
@@ -1611,7 +1613,7 @@ function goBack() {
 }
 
 async function init() {
-  view('loading', '<main class="center"><h1 class="logo app-name">Bolo Bolo</h1><p class="sub">Loading…</p></main>');
+  view('loading', `<main class="center"><h1 class="logo app-name">${APP_NAME}</h1><p class="sub">Loading…</p></main>`);
   const set = store.settings();
   setEnglish({ voice: set.enVoice, listen: set.enListen });
   initVoices();

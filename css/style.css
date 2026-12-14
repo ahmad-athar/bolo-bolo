@@ -589,3 +589,9 @@ details.card[open] > summary { margin-bottom: 8px; }
 .phone-row .small-btn { margin: 0; }
 .code-input { text-transform: uppercase; letter-spacing: 6px; font: 800 32px/1.2 ui-monospace, "Roboto Mono", Menlo, monospace !important; text-align: center; }
 a.google-btn { text-decoration: none; }
+/* "Bolo Bolo" in Urdu, under the app's name */
+.urdu-name {
+  display: block; margin-top: 2px;
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", serif;
+  font-size: 0.78em; font-weight: 700; line-height: 1.8; letter-spacing: 0; word-spacing: 0.3em; color: var(--sun);
+}
