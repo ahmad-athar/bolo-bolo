@@ -568,3 +568,23 @@ details.card[open] > summary { margin-bottom: 8px; }
 .share-pic { margin-top: 8px; min-height: 200px; display: grid; place-items: center; }
 .share-pic img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 18px rgba(43,33,24,.2); }
 .share-actions .hint { margin-top: 12px; text-align: center; background: rgba(255,255,255,.92); border-radius: 14px; padding: 10px 14px; }
+
+/* ---------- Google sign-in, codes and children's phones ---------- */
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 14px;
+  border-radius: 18px; border: 2px solid #c9ced6; background: #fff; color: #1f1f1f; font-size: 20px; font-weight: 800;
+  box-shadow: var(--shadow);
+}
+.google-btn:disabled { opacity: .7; }
+.g-logo { width: 26px; height: 26px; flex: none; }
+.or-line { text-align: center; color: var(--soft); font-size: 17px; }
+.phone-kid { padding: 12px 0; border-top: 1px solid var(--line); }
+.phone-kid:first-of-type { border-top: 0; }
+.phone-kid h3 { font-size: 19px; margin: 0 0 8px; }
+.code-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px; border-radius: 16px; background: var(--sky-pale); border: 2px dashed var(--sky); }
+.code-box .code { font: 900 40px/1.1 ui-monospace, "Roboto Mono", Menlo, monospace; letter-spacing: 4px; color: var(--sky); }
+.code-box small { color: var(--soft); font-size: 15px; font-weight: 700; }
+.phone-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.phone-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.phone-row .small-btn { margin: 0; }
+.code-input { text-transform: uppercase; letter-spacing: 6px; font: 800 32px/1.2 ui-monospace, "Roboto Mono", Menlo, monospace !important; text-align: center; }

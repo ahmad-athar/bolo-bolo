@@ -46,20 +46,24 @@ The app used to be called *My Dad's App*, at `…/hola-spanish/`. If a phone sti
 
 ## Family accounts (optional)
 
-A family can sign in to keep the children's progress in Firebase, so it survives a lost phone and can be used on more than one phone. The app still saves everything on the phone first and works offline; it syncs when there is a connection.
+A family can keep the children's progress in Firebase, so it survives a lost phone and can be used on more than one phone. The app still saves everything on the phone first and works offline; it syncs when there is a connection.
+
+There are two kinds of phone:
+
+- **A grown-up's phone** signs in with Google (or an email and password made in the Firebase console). It shows the whole family, and any child can use it.
+- **A child's own phone** needs no Google account. On the grown-up's phone, **For grown-ups** → **Children's phones** → **Link a phone** makes a one-time code (6 letters and numbers, works once, for 24 hours). On the child's phone, **I have a code from a grown-up** (first screen) or **For grown-ups** → **Use a code**. That phone then shows only that child, with no family controls, and syncs with the family. If it already had other children on it, it says so and takes them off. The grown-up can see each child's linked phones and remove one; the child's phone can also unlink itself.
 
 The Firebase project is `bolo-bolo-52450` (free Spark plan, database in Singapore). To set one up from scratch:
 
 1. Create a Firebase project and register a web app. Put its config in `js/firebase-config.js`.
-2. **Authentication** → **Sign-in method**: switch on **Email/Password**. Under **Settings** → **Authorized domains**, add `ahmad-athar.github.io`. Under **Settings** → **User actions**, untick **Enable create (sign-up)**, so only you can make logins.
+2. **Authentication** → **Sign-in method**: switch on **Google** (public name *Bolo Bolo*), **Anonymous** (the children's phones' nameless logins) and, if you want, **Email/Password**. Under **Settings** → **Authorized domains**, add `ahmad-athar.github.io`. Under **Settings** → **User actions**, keep **Enable create (sign-up)** ticked: a parent's first Google sign-in and a child's phone both create an account.
 3. **Firestore Database** → **Create database** (Standard edition). Then open **Rules**, replace everything with the contents of `firestore.rules`, and click **Publish**.
-4. **Authentication** → **Users** → **Add user**: one email and password per family. Give each family its login.
 
-On the phone: **For grown-ups** → **Family account** → **Sign in** (or **Already have a family account?** on a new phone). If the phone already has children, a child with the same name as one in the account is joined up with them, and the rest are added. Recordings never leave the phone.
+If a phone already has children when a grown-up signs in, a child with the same name as one in the account is joined up with them, and the rest are added. Recordings never leave the phone.
 
-How the two copies are put together (`js/merge.js`): a word keeps whichever copy has been practised more, streaks kept up on two phones join up, stories and English talk keep everything either phone did, the latest change of name or animal wins, and a child removed on one phone is removed on all of them.
+How the two copies are put together (`js/merge.js`): a word keeps whichever copy has been practised more, streaks kept up on two phones join up, stories and English talk keep everything either phone did, the latest change of name or animal wins (on a child's phone, the grown-ups' always does), and a child removed on one phone is removed on all of them.
 
-Each family's data is in `families/{login id}` (children's names, animals, lesson types) and `families/{login id}/kids/{child id}` (words, streaks, stories and English talk). The rules let each login read and write only its own family.
+Where things are kept (see the top of `js/cloud.js`): `families/{login id}` (the children's names, animals and lesson types, and the codes made), `families/{login id}/kids/{child id}` (one child: a copy of the name and animal, words, streaks, stories, English talk, milestones), `families/{login id}/devices/{phone login}` (the children's linked phones) and `pins/{code}` (codes waiting to be used). The rules in `firestore.rules` let a grown-up's login read and write only its own family. A linked phone can read and update only its own child, not the name or animal, and can't see the other children or the family's list. A code can only be looked up by typing it exactly, only before it expires, and linking uses it up.
 
 ## Milestones and pictures to share
 

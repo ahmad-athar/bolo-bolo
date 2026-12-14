@@ -13,6 +13,7 @@ import { initTalk, talkHomeHTML, talkAction, stopTalk, endPlan, talkParentsHTML,
 import { deleteRecordings, renameRecordings } from './recorder.js';
 import * as sync from './sync.js';
 import * as ms from './milestones.js';
+import { sameName } from './merge.js';
 import { drawCard, sharePicture, savePicture, canShareImages, SETUP_PAGE } from './share-card.js';
 
 const app = document.getElementById('app');
@@ -23,6 +24,8 @@ const framed = (() => { try { return window.self !== window.top; } catch { retur
 const micOK = () => !framed && canListen();
 // The family account works in the installed app (and on a test computer), not inside a preview.
 const accountOK = () => !framed && sync.hostOK();
+// A child's own phone, linked with a code: only that child, and no family controls.
+const childMode = () => accountOK() && sync.childPhone();
 
 let all = null; // every course, plus the English talk content
 let C = COURSES.es; // the course on screen
@@ -89,6 +92,7 @@ function showPick() {
   current = null;
   lesson = null;
   const ps = store.profiles();
+  if (!ps.length && childMode()) return showWaitingForChild();
   if (!ps.length) return showAddChild(true);
   view('pick', `
     <header class="top"><h1 class="logo app-name">Bolo Bolo</h1><p class="sub">Who's learning today?</p></header>
@@ -99,7 +103,7 @@ function showPick() {
           <span class="kid-name">${esc(p.name)}</span>
           <span class="kid-meta" aria-hidden="true">🔥 ${bestStreak(p)}</span>
         </button>`).join('')}
-      <button class="ghost" data-action="add">+ Add a child</button>
+      ${childMode() ? '' : '<button class="ghost" data-action="add">+ Add a child</button>'}
     </main>
     <footer class="foot"><button class="secondary" data-action="parents">For grown-ups</button>
       ${accountOK() && sync.account() ? `<p class="foot-note" data-sync="short">${esc(syncText('short'))}</p>` : ''}
@@ -114,7 +118,8 @@ function showAddChild(first = false) {
       ${first ? '<p class="sub">Make a profile for each child.</p>' : ''}
       ${first ? `<p class="have-account">
         <a class="small-btn" href="./setup.html">Set up this phone first</a>
-        ${accountOK() ? '<button class="small-btn" data-action="signin">Already have a family account? Sign in</button>' : ''}</p>` : ''}
+        ${accountOK() ? `<button class="small-btn" data-action="link-code">🔑 I have a code from a grown-up</button>
+        <button class="small-btn" data-action="signin">Grown-up with a family account? Sign in</button>` : ''}</p>` : ''}
     </header>
     <main>
       <form class="card form" id="addForm">
@@ -738,6 +743,7 @@ function showParents(message = '') {
     <main class="stack">
       ${message ? `<p class="msg">${esc(message)}</p>` : ''}
       ${accountHTML()}
+      ${phonesHTML()}
       <section class="card">
         <h2 class="h2">Phone setup</h2>
         <p>Install the voices, allow the microphone and check that this phone is ready, step by step.</p>
@@ -758,10 +764,10 @@ function showParents(message = '') {
                   <tbody>${s.byUnit.map(u => `<tr><td>${u.n}. ${esc(u.theme)}</td><td>${u.learned}/${u.total}</td><td>${u.mastered}</td></tr>`).join('')}</tbody></table>
               </details>`;
             }).join('')}
-            <div class="row-btns">
+            ${childMode() ? '' : `<div class="row-btns">
               <button class="small-btn" data-action="mode" data-id="${esc(p.id)}">Switch to ${p.mode === 'young' ? 'reading and typing' : 'pictures and sounds'}</button>
               <button class="small-btn danger" data-action="delete" data-id="${esc(p.id)}">Remove</button>
-            </div>
+            </div>`}
           </div>`).join('') : '<p>No children added yet.</p>'}
         <p class="hint">A word counts as mastered once your child gets it right on two days at least a week apart.</p>
       </section>
@@ -805,13 +811,14 @@ function showParents(message = '') {
         ${framed ? '<p class="hint">Backups work in the installed app, not in this preview.</p>' : ''}
         <div class="row-btns" ${framed ? 'hidden' : ''}>
           <button class="small-btn" data-action="export">Save a backup</button>
-          <label class="small-btn">Restore a backup<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+          ${childMode() ? '' : '<label class="small-btn">Restore a backup<input type="file" accept="application/json,.json" id="importFile" hidden></label>'}
         </div>
       </section>
       <p class="foot-note">${Object.values(COURSES).filter(c => all.courses[c.id]).map(c => `${c.name}: ${all.courses[c.id].words.length} words and phrases in ${all.courses[c.id].units.length} units.`).join(' ')}
         English talk: ${all.talk.chats.length} chats, ${all.talk.topics.length} topics, ${all.talk.sets.reduce((n, s) => n + s.sentences.length, 0)} sentences to copy.</p>
     </main>`);
   fillRecordings();
+  fillPhones();
   app.querySelectorAll('[data-setting-bool]').forEach(box => box.addEventListener('change', e => store.updateSettings({ [e.target.dataset.settingBool]: e.target.checked })));
   app.querySelectorAll('select[data-setting]').forEach(sel => sel.addEventListener('change', () => {
     store.updateSettings({ [sel.dataset.setting]: sel.value });
@@ -819,7 +826,7 @@ function showParents(message = '') {
     setEnglish({ voice: now.enVoice, listen: now.enListen });
     if (sel.dataset.setting === 'enVoice') speak('Hello! My name is Tito.', { lang: 'en' });
   }));
-  document.getElementById('importFile').addEventListener('change', async e => {
+  document.getElementById('importFile')?.addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;
     try {
@@ -1026,6 +1033,7 @@ function syncText(kind) {
       : "Can't reach the family account right now (no internet, or a very slow connection). Progress is safe on this phone and will sync later.";
     case 'signin': return short ? '⚠️ Signed out: sign in again to sync' : st.message;
     case 'error': return short ? '⚠️ Not syncing: see For grown-ups' : st.message;
+    case 'unlinked': return short ? '⚠️ Not linked: see For grown-ups' : st.message;
     default: return short ? (last ? `☁️ Last synced ${when(last)}` : '☁️ Family account') : (last ? `Last synced ${when(last)}.` : '');
   }
 }
@@ -1039,21 +1047,289 @@ function accountHTML() {
   if (!acc) {
     return `<section class="card" id="account">
       <h2 class="h2">Family account</h2>
-      <p>Sign in to keep the children's progress in your family account. It stays safe if this phone is lost, and the children can carry on from another phone.</p>
-      <button class="small-btn" data-action="signin">Sign in</button>
+      <p>Keep the children's progress in your family account. It stays safe if a phone is lost, and the children can carry on from another phone.</p>
+      <div class="row-btns">
+        <button class="small-btn" data-action="signin">Sign in (a grown-up's phone)</button>
+        <button class="small-btn" data-action="link-code">🔑 Use a code (a child's phone)</button>
+      </div>
     </section>`;
   }
   const st = sync.syncState();
+  const bad = ['error', 'signin', 'unlinked'].includes(st.status) ? ' bad' : '';
+  if (acc.kind === 'child') {
+    return `<section class="card" id="account">
+      <h2 class="h2">Family account</h2>
+      <p>This is <b>${esc(acc.name)}</b>'s phone. It is linked to the family account and shows only ${esc(acc.name)}.</p>
+      <p class="sync-msg${bad}" data-sync="long" role="status">${esc(syncText('long'))}</p>
+      <div class="row-btns">
+        ${['signin', 'unlinked'].includes(st.status) ? '<button class="small-btn" data-action="link-code">🔑 Use a new code</button>' : '<button class="small-btn" data-action="sync-now">Sync now</button>'}
+        <button class="small-btn danger" data-action="unlink">Unlink this phone</button>
+      </div>
+      <p class="hint">Unlinking takes ${esc(acc.name)} off this phone. The progress stays in the family account.</p>
+    </section>`;
+  }
   return `<section class="card" id="account">
     <h2 class="h2">Family account</h2>
     <p>Signed in as <b>${esc(acc.email)}</b>.</p>
-    <p class="sync-msg${['error', 'signin'].includes(st.status) ? ' bad' : ''}" data-sync="long" role="status">${esc(syncText('long'))}</p>
+    <p class="sync-msg${bad}" data-sync="long" role="status">${esc(syncText('long'))}</p>
     <div class="row-btns">
       ${st.status === 'signin' ? '<button class="small-btn" data-action="signin">Sign in again</button>' : '<button class="small-btn" data-action="sync-now">Sync now</button>'}
       <button class="small-btn danger" data-action="signout">Sign out</button>
     </div>
     <p class="hint">Recordings stay on the phone they were made on.</p>
   </section>`;
+}
+
+// ---------- Children's own phones (on a grown-up's phone) ----------
+
+const codeText = code => `${code.slice(0, 3)} ${code.slice(3)}`;
+function untilText(t) {
+  const d = new Date(t);
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const day = new Date();
+  if (day.toDateString() === d.toDateString()) return `${time} today`;
+  day.setDate(day.getDate() + 1);
+  return day.toDateString() === d.toDateString() ? `${time} tomorrow` : `${time} on ${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}`;
+}
+const liveCode = kid => { const c = sync.codes()[kid]; return c && c.expires > Date.now() ? c : null; };
+
+function codeHTML(p) {
+  const c = liveCode(p.id);
+  if (!c) return `<button class="small-btn" data-action="make-code" data-id="${esc(p.id)}">🔑 Link a phone for ${esc(p.name)}</button>`;
+  return `<div class="code-box" role="status">
+      <span class="code" aria-label="Code: ${esc(c.code.split('').join(' '))}">${esc(codeText(c.code))}</span>
+      <small>Works once, until ${untilText(c.expires)}.</small>
+    </div>
+    <p class="hint">On ${esc(p.name)}'s phone: open Bolo Bolo, tap <b>I have a code from a grown-up</b> (or For grown-ups → Use a code) and type it in.</p>
+    <div class="row-btns">
+      <button class="small-btn" data-action="make-code" data-id="${esc(p.id)}">New code</button>
+      <button class="small-btn danger" data-action="cancel-code" data-id="${esc(p.id)}">Cancel this code</button>
+    </div>`;
+}
+
+function phonesHTML() {
+  const acc = sync.account();
+  if (!accountOK() || !acc || acc.kind === 'child') return '';
+  const ps = store.profiles();
+  return `<section class="card" id="phones">
+    <h2 class="h2">Children's phones</h2>
+    <p>Give a child their own phone: make a one-time code here and type it on their phone. That phone then shows only that child and syncs with this one. It doesn't need a Google account. Any child can still use this phone.</p>
+    ${ps.length ? ps.map(p => `
+      <div class="phone-kid">
+        <h3>${esc(p.avatar)} ${esc(p.name)}</h3>
+        <div class="code-slot" data-code-for="${esc(p.id)}">${codeHTML(p)}</div>
+        <ul class="phone-list" data-phones-for="${esc(p.id)}"><li class="hint">Checking for linked phones…</li></ul>
+      </div>`).join('') : '<p class="hint">Add a child first.</p>'}
+    <p class="msg bad" id="phonesMsg" role="status" hidden></p>
+  </section>`;
+}
+
+function phonesMessage(text) {
+  const m = document.getElementById('phonesMsg');
+  if (!m) return;
+  m.textContent = text;
+  m.hidden = !text;
+}
+
+async function fillPhones() {
+  if (!app.querySelector('#phones .phone-list')) return;
+  let list;
+  try {
+    list = await sync.phones();
+  } catch (err) {
+    if (screen !== 'parents') return;
+    app.querySelectorAll('#phones .phone-list').forEach(ul => { ul.innerHTML = `<li class="hint">Couldn't check linked phones: ${esc(err.message)}</li>`; });
+    return;
+  }
+  if (screen !== 'parents') return;
+  const date = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  app.querySelectorAll('#phones .phone-list').forEach(ul => {
+    const mine = list.filter(d => d.kid === ul.dataset.phonesFor).sort((a, b) => (b.at || 0) - (a.at || 0));
+    ul.innerHTML = mine.length ? mine.map(d => `
+      <li class="phone-row"><span>📱 ${esc(d.label || 'Phone')}, linked ${date(d.at || Date.now())}</span>
+        <button class="small-btn danger" data-action="remove-phone" data-phone="${esc(d.id)}">Remove</button></li>`).join('')
+      : '<li class="hint">No phone linked yet.</li>';
+  });
+}
+
+async function onMakeCode(b) {
+  const p = store.getProfile(b.dataset.id);
+  if (!p) return;
+  b.disabled = true;
+  b.textContent = 'Making a code…';
+  phonesMessage('');
+  try {
+    await sync.syncNow(); // the child's progress has to be in the account first
+    await sync.makeCode(p.id, p.name);
+  } catch (err) {
+    phonesMessage(err.message);
+  }
+  const slot = app.querySelector(`[data-code-for="${CSS.escape(p.id)}"]`);
+  if (slot && screen === 'parents') slot.innerHTML = codeHTML(p);
+}
+
+async function onCancelCode(b) {
+  const p = store.getProfile(b.dataset.id);
+  if (!p) return;
+  b.disabled = true;
+  try { await sync.cancelCode(p.id); } catch (err) { phonesMessage(err.message); }
+  const slot = app.querySelector(`[data-code-for="${CSS.escape(p.id)}"]`);
+  if (slot && screen === 'parents') slot.innerHTML = codeHTML(p);
+}
+
+async function onRemovePhone(b) {
+  if (b.dataset.sure !== 'yes') {
+    b.dataset.sure = 'yes';
+    b.textContent = 'Tap again to remove';
+    return;
+  }
+  b.disabled = true;
+  try {
+    await sync.removePhone(b.dataset.phone);
+    b.closest('li').innerHTML = '<span class="hint">Removed. That phone no longer syncs.</span>';
+  } catch (err) {
+    phonesMessage(err.message);
+    b.disabled = false;
+  }
+}
+
+// ---------- Linking a child's phone with a code ----------
+
+let linking = null; // the code being used: { family, kid, name, code }
+
+function showLinkCode(message = '') {
+  current = null;
+  lesson = null;
+  view('link', `
+    <header class="top row">${backButton(store.profiles().length ? 'parents' : 'pick')}<h1 class="hello">I have a code</h1></header>
+    <main>
+      <form class="card form" id="codeForm" novalidate>
+        <p class="lead">A grown-up makes the code on their phone: <b>For grown-ups</b> → <b>Children's phones</b> → <b>Link a phone</b>. Type it here.</p>
+        <label class="field"><span class="label">Code</span>
+          <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7M 2QX" required></label>
+        <p class="msg${message ? ' bad' : ''}" id="codeMsg" role="status" ${message ? '' : 'hidden'}>${esc(message)}</p>
+        <button class="primary" type="submit" id="codeBtn">Link this phone</button>
+      </form>
+    </main>`);
+}
+
+function codeMessage(text, bad = true) {
+  const m = document.getElementById('codeMsg');
+  if (!m) return;
+  m.textContent = text;
+  m.classList.toggle('bad', bad);
+  m.hidden = !text;
+}
+
+async function onCode(form) {
+  const btn = document.getElementById('codeBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  codeMessage('Checking the code…', false);
+  try {
+    linking = await sync.checkCode(form.code.value);
+  } catch (err) {
+    if (screen !== 'link') return;
+    btn.disabled = false;
+    btn.textContent = 'Link this phone';
+    return codeMessage(err.message);
+  }
+  // Other children on this phone will be taken off it: say so first.
+  const others = store.profiles().filter(p => p.id !== linking.kid && !sameName(p.name, linking.name));
+  if (others.length) return showLinkConfirm(others);
+  return finishLink();
+}
+
+function showLinkConfirm(others) {
+  const names = others.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  view('link-confirm', `
+    <header class="top row">${backButton('link-cancel')}<h1 class="hello">${esc(linking.name)}'s phone</h1></header>
+    <main class="stack">
+      <section class="card">
+        <p class="lead">This code is for <b>${esc(linking.name)}</b>.</p>
+        <p>This phone also has <b>${esc(names)}</b>. Linking it to ${esc(linking.name)} takes ${others.length === 1 ? 'them' : 'them all'} off this phone, with their progress and recordings here.</p>
+        <p class="hint">If their progress is in a family account, it's safe there. If not, save a backup first.</p>
+      </section>
+      <button class="secondary" data-action="export">💾 Save a backup first</button>
+      <button class="primary" data-action="link-go">Link this phone to ${esc(linking.name)}</button>
+      <button class="ghost" data-action="link-cancel">Cancel</button>
+    </main>`);
+}
+
+async function finishLink() {
+  const found = linking;
+  view('link-wait', `<main class="center"><h1 class="logo small">Linking…</h1><p class="sub">Getting ${esc(found.name)}'s progress.</p></main>`);
+  let label = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android phone' : 'Phone';
+  try {
+    const hi = await navigator.userAgentData?.getHighEntropyValues?.(['model']);
+    if (hi?.model) label = hi.model;
+  } catch { /* the plain label will do */ }
+  try {
+    await sync.useCode(found, label);
+  } catch (err) {
+    linking = null;
+    return showLinkCode(err.message);
+  }
+  linking = null;
+  const p = store.getProfile(found.kid);
+  view('linked', `
+    <main class="done">
+      <div class="done-cast">${characterHTML('Tito', 'char big')}${characterHTML('Lola', 'char big')}</div>
+      <h1 class="logo small">This is ${esc(found.name)}'s phone now!</h1>
+      <p class="sub">${p ? `${esc(found.name)}'s progress is here, and it syncs with the family.` : `${esc(found.name)}'s progress will appear as soon as the phone is online.`}</p>
+      <button class="primary huge" ${p ? `data-action="open" data-id="${esc(p.id)}"` : 'data-action="pick"'}>Let's go!</button>
+    </main>`);
+}
+
+// A child's phone that is linked but hasn't got the child's progress yet (it was offline).
+function showWaitingForChild() {
+  const acc = sync.account();
+  view('pick', `
+    <header class="top"><h1 class="logo app-name">Bolo Bolo</h1></header>
+    <main class="stack">
+      <section class="card">
+        <p class="lead">Getting <b>${esc(acc.name)}</b>'s progress…</p>
+        <p data-sync="long">${esc(syncText('long'))}</p>
+        <p class="hint">This needs the internet the first time.</p>
+        <button class="small-btn" data-action="sync-now">Try again</button>
+      </section>
+    </main>
+    <footer class="foot"><button class="secondary" data-action="parents">For grown-ups</button></footer>`);
+}
+
+async function onGoogle(b) {
+  b.disabled = true;
+  const label = b.innerHTML;
+  b.textContent = 'Opening Google…';
+  signinMessage('');
+  try {
+    const res = await sync.signInGoogle();
+    if (res?.closed) {
+      b.disabled = false;
+      b.innerHTML = label;
+      return;
+    }
+    showParents(signedInMessage(sync.account()?.email || 'your Google account', res));
+  } catch (err) {
+    if (screen !== 'signin') return;
+    b.disabled = false;
+    b.innerHTML = label;
+    signinMessage(err.message, true);
+  }
+}
+
+function signedInMessage(email, res) {
+  const st = sync.syncState();
+  let msg = `Signed in as ${email}.`;
+  if (st.status === 'ok') {
+    msg += store.profiles().length ? " The children's progress is saved to the family account." : '';
+    if (res?.added?.length) msg += ` From the account: ${res.added.join(', ')}.`;
+  } else if (st.status === 'offline') {
+    msg += ' Progress will sync when the phone is online.';
+  } else if (st.message) {
+    msg += ` Syncing hasn't worked yet: ${st.message}`;
+  }
+  return msg;
 }
 
 function showSignIn() {
@@ -1063,8 +1339,13 @@ function showSignIn() {
   view('signin', `
     <header class="top row">${backButton(store.profiles().length ? 'parents' : 'pick')}<h1 class="hello">Sign in</h1></header>
     <main>
+      <section class="card google-card">
+        <p class="lead">Sign in on a grown-up's phone. Each Google account is one family. Children's own phones use a code instead.</p>
+        <button class="google-btn" data-action="google">${GOOGLE_G} Continue with Google</button>
+      </section>
+      <h2 class="h2 or-line">Or with an email and password</h2>
       <form class="card form" id="signinForm" novalidate>
-        <p class="lead">Use the email and password you were given for Bolo Bolo. A family shares one login.</p>
+        <p class="lead">If you were given an email and password for Bolo Bolo, use them here.</p>
         <label class="field"><span class="label">Email</span>
           <input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(email)}" required></label>
         <label class="field"><span class="label">Password</span>
@@ -1088,6 +1369,8 @@ function signinMessage(text, bad = false) {
   m.hidden = !text;
 }
 
+const GOOGLE_G = `<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.2-8.5 2.2-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>`;
+
 async function onSignIn(form) {
   const email = form.email.value.trim();
   const password = form.password.value;
@@ -1098,17 +1381,7 @@ async function onSignIn(form) {
   signinMessage('');
   try {
     const res = await sync.signIn(email, password);
-    const st = sync.syncState();
-    let msg = `Signed in as ${email}.`;
-    if (st.status === 'ok') {
-      msg += store.profiles().length ? " The children's progress is saved to the family account." : '';
-      if (res?.added.length) msg += ` From the account: ${res.added.join(', ')}.`;
-    } else if (st.status === 'offline') {
-      msg += ' Progress will sync when the phone is online.';
-    } else if (st.message) {
-      msg += ` Syncing hasn't worked yet: ${st.message}`;
-    }
-    showParents(msg);
+    showParents(signedInMessage(email, res));
   } catch (err) {
     if (screen !== 'signin') return;
     btn.disabled = false;
@@ -1135,7 +1408,10 @@ function onSyncData(res) {
     if (current === from) current = to;
     app.querySelectorAll(`[data-id="${CSS.escape(from)}"]`).forEach(el => { el.dataset.id = to; });
   }
-  if (screen === 'pick') return showPick();
+  if (screen === 'pick') {
+    const only = store.profiles();
+    return childMode() && only.length === 1 ? showChild(only[0].id) : showPick();
+  }
   if (screen === 'parents') return showParents();
   if (current && !store.getProfile(current)) return showPick();
   if (screen === 'child') return showChild(current);
@@ -1144,13 +1420,14 @@ function onSyncData(res) {
 function onSyncStatus(st) {
   app.querySelectorAll('[data-sync]').forEach(el => {
     el.textContent = syncText(el.dataset.sync);
-    if (el.dataset.sync === 'long') el.classList.toggle('bad', ['error', 'signin'].includes(st.status));
+    if (el.dataset.sync === 'long') el.classList.toggle('bad', ['error', 'signin', 'unlinked'].includes(st.status));
   });
   // Redraw the account card if the phone was signed in or out, or needs to sign in again.
   if (screen === 'parents') {
     const shownIn = !!app.querySelector('#account [data-sync="long"]');
-    const signinShown = !!app.querySelector('#account [data-action="signin"]');
-    if (shownIn !== !!st.account || (shownIn && (st.status === 'signin') !== signinShown)) showParents();
+    const signinShown = !!app.querySelector('#account [data-action="signin"], #account [data-action="link-code"]');
+    const needsAgain = ['signin', 'unlinked'].includes(st.status);
+    if (shownIn !== !!st.account || (shownIn && needsAgain !== signinShown)) showParents();
   }
 }
 
@@ -1173,7 +1450,7 @@ app.addEventListener('click', e => {
   if (b.dataset.action.startsWith('talk-')) return talkAction(b.dataset.action, b);
   switch (b.dataset.action) {
     case 'open': story = null; stopReading(); stopTalk(); endPlan(); return showChild(id);
-    case 'add': return showAddChild();
+    case 'add': return childMode() ? showPick() : showAddChild();
     case 'pick': stopTalk(); endPlan(); return showPick();
     case 'parents': return showParents();
     case 'subject': {
@@ -1219,6 +1496,21 @@ app.addEventListener('click', e => {
     case 'test-voice': { const c = COURSES[b.dataset.course] || COURSES.es; return speak(c.testLine, { lang: c.lang }); }
     case 'export': return exportBackup();
     case 'signin': return showSignIn();
+    case 'google': return onGoogle(b);
+    case 'link-code': return showLinkCode();
+    case 'link-go': return finishLink();
+    case 'link-cancel': linking = null; return showLinkCode();
+    case 'make-code': return onMakeCode(b);
+    case 'cancel-code': return onCancelCode(b);
+    case 'remove-phone': return onRemovePhone(b);
+    case 'unlink': {
+      if (b.dataset.sure !== 'yes') {
+        b.dataset.sure = 'yes';
+        b.textContent = `Tap again to unlink`;
+        return;
+      }
+      return sync.unlinkThisPhone().then(() => showPick());
+    }
     case 'milestones': return showMilestones(id);
     case 'milestone-card': {
       const p = store.getProfile(id);
@@ -1272,6 +1564,10 @@ app.addEventListener('submit', e => {
     e.preventDefault();
     onSignIn(e.target);
   }
+  if (e.target.id === 'codeForm') {
+    e.preventDefault();
+    onCode(e.target);
+  }
 });
 
 // Android's back button steps back inside the app instead of closing it.
@@ -1279,6 +1575,7 @@ function goBack() {
   if (screen.startsWith('talk-')) { stopTalk(); endPlan(); return showChild(current); }
   if (screen === 'signin') return store.profiles().length ? showParents() : showPick();
   if (screen === 'share') return (shareBack || (() => showChild(current)))();
+  if (screen === 'link' || screen === 'link-confirm') { linking = null; return store.profiles().length && !childMode() ? showParents() : showPick(); }
   if (screen === 'milestones') return showChild(current);
   if (screen === 'lesson' && lesson?.unit) return showUnit(lesson.unit);
   if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done', 'unit'].includes(screen)) { stopReading(); story = null; return showChild(current); }
@@ -1304,7 +1601,9 @@ async function init() {
     history.pushState({ app: 'in' }, '');
     window.addEventListener('popstate', () => { history.pushState({ app: 'in' }, ''); goBack(); });
   }
-  showPick();
+  const only = store.profiles();
+  if (childMode() && only.length === 1) showChild(only[0].id);
+  else showPick();
   if (accountOK()) {
     sync.initSync({
       isBusy: () => ['lesson', 'story', 'story-q'].includes(screen) || (screen.startsWith('talk-') && screen !== 'talk-done'),

@@ -1,14 +1,67 @@
 rules_version = '2';
 
-// Bolo Bolo: each family login can read and write its own progress, and nothing else.
+// Bolo Bolo.
+// A grown-up's login (Google, or email and password) can read and write its own family.
+// A child's phone has a nameless login. It is linked to one child with a one-time code, and
+// can then read and update only that child's progress. It can't see the family's list of
+// children, any other child, or the codes.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /families/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function childPhone() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function grownUpOf(family) {
+      return signedIn() && !childPhone() && request.auth.uid == family;
+    }
+    function phonePath(family) {
+      return /databases/$(database)/documents/families/$(family)/devices/$(request.auth.uid);
+    }
+    function phoneOf(family, kid) {
+      return signedIn() && exists(phonePath(family)) && get(phonePath(family)).data.kid == kid;
+    }
+    // A code that was made by this family for this child, and hasn't expired.
+    function codeFits(code, family, kid) {
+      let c = get(/databases/$(database)/documents/pins/$(code)).data;
+      return c.family == family && c.kid == kid && c.expires > request.time.toMillis();
+    }
+
+    match /families/{family} {
+      allow read, write: if grownUpOf(family);
 
       match /kids/{kid} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if grownUpOf(family);
+        // The child's own phone: read it, and save progress (but not the name or animal).
+        allow get: if phoneOf(family, kid);
+        allow update: if phoneOf(family, kid)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['info']);
       }
+
+      match /devices/{phone} {
+        allow read, delete: if grownUpOf(family) || (signedIn() && request.auth.uid == phone);
+        // Linking: a nameless login, with a code that fits, and the code used up in the same write.
+        allow create: if signedIn() && childPhone() && request.auth.uid == phone
+          && request.resource.data.keys().hasOnly(['kid', 'pin', 'at', 'label'])
+          && request.resource.data.pin is string && request.resource.data.pin.matches('^[A-HJKMNP-Z2-9]{6}$')
+          && codeFits(request.resource.data.pin, family, request.resource.data.kid)
+          && !existsAfter(/databases/$(database)/documents/pins/$(request.resource.data.pin));
+      }
+    }
+
+    match /pins/{code} {
+      // Only by typing the exact code (codes can't be listed), and only until it expires.
+      allow get: if signedIn() && resource.data.expires > request.time.toMillis();
+      allow create: if signedIn() && !childPhone()
+        && request.resource.data.family == request.auth.uid
+        && code.matches('^[A-HJKMNP-Z2-9]{6}$')
+        && request.resource.data.expires is int
+        && request.resource.data.expires <= request.time.toMillis() + 90000000;
+      // By the grown-up who made it, or by the phone it has just linked.
+      allow delete: if signedIn() && (resource.data.family == request.auth.uid
+        || getAfter(/databases/$(database)/documents/families/$(resource.data.family)/devices/$(request.auth.uid)).data.pin == code);
     }
   }
 }

@@ -213,9 +213,11 @@ function offlineStep(s) {
 function safeStep(s) {
   const acc = s.account;
   return step(6, 'step-safe', 'Keep the progress safe', acc ? 'ok' : 'opt', `
-    ${acc ? `<p>Signed in to the family account as <b>${esc(acc.email)}</b>. The children's progress is kept in the account as well as on the phone.</p>`
-      : `<p><b>If you were given a family login</b>, sign in so the progress is kept in your family account and can carry on from another phone. In Bolo Bolo: <b>For grown-ups</b> → <b>Family account</b> → <b>Sign in</b>. On a new phone, tap <b>Already have a family account?</b> on the first screen instead.</p>
-        <p><b>Without a login</b>, the progress lives only on this phone. Now and then, go to <b>For grown-ups</b> → <b>Save a backup</b> and keep the file somewhere safe.</p>`}
+    ${acc?.kind === 'child' ? `<p>This is <b>${esc(acc.name)}</b>'s phone, linked to the family account with a code. The progress is kept in the account as well as on the phone.</p>`
+      : acc ? `<p>Signed in to the family account as <b>${esc(acc.email)}</b>. The children's progress is kept in the account as well as on the phone.</p>`
+      : `<p><b>A grown-up's phone:</b> sign in with Google, so the progress is kept in your family account. In Bolo Bolo: <b>For grown-ups</b> → <b>Family account</b> → <b>Sign in</b>. Any child can use this phone.</p>
+        <p><b>A child's own phone:</b> no Google account needed. On the grown-up's phone, go to <b>For grown-ups</b> → <b>Children's phones</b> → <b>Link a phone</b>. Then on this phone, tap <b>I have a code from a grown-up</b> and type the code. The code works once, within 24 hours.</p>
+        <p><b>Without a family account</b>, the progress lives only on this phone. Now and then, go to <b>For grown-ups</b> → <b>Save a backup</b> and keep the file somewhere safe.</p>`}
     <p class="hint">Don't clear Chrome's browsing data or "site data" for Bolo Bolo: that deletes the progress saved on this phone.</p>`);
 }
 

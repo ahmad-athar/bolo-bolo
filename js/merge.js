@@ -336,6 +336,9 @@ export function mergeAccount(data, cloud) {
       if (Object.keys(send).length) fields.badges = send;
     }
 
+    // A copy of the name, animal and lesson type goes with the child's own progress,
+    // so the child's own phone never needs the family's list of children.
+    if (stable(obj(doc.info)) !== stable(now)) fields.info = now;
     if (Object.keys(words).length) fields.words = words;
     if (logsText !== doc.logs) fields.logs = logsText;
     if (talkText && talkText !== doc.talk) fields.talk = talkText;
@@ -345,3 +348,22 @@ export function mergeAccount(data, cloud) {
 }
 
 export const hasPush = push => !!(Object.keys(push.family).length || Object.keys(push.kids).length || push.deletes.length);
+
+// A child's own phone: only that child's document, with the name and animal kept by the grown-ups.
+// data holds just this child (id = kid). Returns what mergeAccount does, plus kidPush: the fields
+// to write (never the name or animal, which the rules keep for grown-ups).
+export function mergeChild(data, kidDoc, kid) {
+  const doc = obj(kidDoc);
+  const mine = (data.profiles || []).find(p => p.id === kid);
+  const theirInfo = doc.info && typeof doc.info === 'object' ? doc.info : mine ? { ...info(mine), createdAt: mine.createdAt || null } : {};
+  const res = mergeAccount(data, { family: { kids: { [kid]: theirInfo } }, kids: { [kid]: doc } });
+  // Only grown-ups change a child's name, animal and lesson type, so their copy always wins here.
+  const p = data.profiles.find(x => x.id === kid);
+  if (p && doc.info && typeof doc.info === 'object') {
+    const want = info(doc.info);
+    if (stable(info(p)) !== stable(want)) { Object.assign(p, want); res.changed = true; }
+  }
+  const { info: _ignored, ...kidPush } = res.push.kids[kid] || {};
+  res.kidPush = kidPush;
+  return res;
+}

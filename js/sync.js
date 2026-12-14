@@ -6,10 +6,12 @@
 // a few seconds after anything is saved, when the phone comes back online, and when the
 // app comes back to the front.
 import * as store from './store.js';
-import { mergeAccount, hasPush } from './merge.js';
+import { mergeAccount, mergeChild, hasPush, sameName } from './merge.js';
 import { ACCOUNT_HOSTS } from './firebase-config.js';
 
-const KEY = 'bolo-bolo-account'; // { uid, email, lastSync }
+// A grown-up's phone: { kind: 'parent', uid, email, lastSync } (older saves have no kind).
+// A child's phone:   { kind: 'child', uid, family, kid, name, lastSync }
+const KEY = 'bolo-bolo-account';
 const WAIT_MS = 20000;
 
 let cloud = null;
@@ -37,6 +39,9 @@ function writeAccount(a) {
 }
 
 export const account = () => readAccount();
+export const childPhone = () => readAccount()?.kind === 'child';
+let lastCodes = {}; // the codes this family has made, from the last sync: { kid: { code, expires } }
+export const codes = () => lastCodes;
 export const syncState = () => ({ ...state, account: readAccount() });
 
 function setStatus(status, message = '') {
@@ -70,10 +75,15 @@ export function explain(e) {
   if (/invalid-email|missing-email/.test(code)) return { status: 'error', message: "That email address doesn't look right." };
   if (/too-many-requests/.test(code)) return { status: 'error', message: 'Too many tries. Wait a few minutes, or reset the password.' };
   if (/user-disabled/.test(code)) return { status: 'signin', message: 'This login has been switched off.' };
-  if (/operation-not-allowed/.test(code)) return { status: 'error', message: 'Email and password sign-in is not switched on in Firebase yet (Authentication, Sign-in method).' };
+  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) return { status: 'closed', message: '' };
+  if (/popup-blocked/.test(code)) return { status: 'error', message: 'The Google window was blocked. Allow pop-ups for this site in Chrome, then try again.' };
+  if (/admin-restricted-operation/.test(code)) return { status: 'error', message: 'New accounts are switched off in Firebase. A grown-up needs to tick Enable create (sign-up) in Authentication, Settings, User actions.' };
+  if (/account-exists-with-different-credential/.test(code)) return { status: 'error', message: 'This email already has a Bolo Bolo login with a password. Sign in with the email and password below instead.' };
+  if (/operation-not-allowed/.test(code)) return { status: 'error', message: 'That way of signing in is not switched on in Firebase yet (Authentication, Sign-in method).' };
   if (/unauthorized-domain|requests-from-referer|api-key/.test(code)) return { status: 'error', message: 'Firebase does not accept sign-ins from this address yet (Authentication, Settings, Authorized domains).' };
   if (/unauthenticated|user-token-expired|invalid-user-token/.test(code)) return { status: 'signin', message: 'This phone was signed out. Sign in again to keep syncing.' };
   if (/permission-denied/.test(code)) return { status: 'error', message: 'The family database turned the app away. Check that the Bolo Bolo rules are published in Firebase (Firestore Database, Rules).' };
+  if (code === 'kid-removed') return { status: 'error', message: 'This child is no longer in the family account. A grown-up can check on their phone.' };
   if (code === 'not-found') return { status: 'error', message: 'The family database was not found. Check that a Firestore database has been created in Firebase.' };
   if (/resource-exhausted|quota/.test(code)) return { status: 'error', message: "Today's free database allowance has been used up. Syncing will start again in the early afternoon, Pakistan time." };
   return { status: 'error', message: `Syncing didn't work (${code || e?.message || 'unknown problem'}). The app will try again later.` };
@@ -86,8 +96,12 @@ function watch() {
     user = u;
     const acc = readAccount();
     if (!acc) return;
-    if (!u || u.uid !== acc.uid) return setStatus('signin', 'This phone was signed out. Sign in again to keep syncing.');
-    schedule(0);
+    if (!u || u.uid !== acc.uid) {
+      return setStatus('signin', acc.kind === 'child'
+        ? "This phone was signed out. A grown-up can make a new code on their phone to link it again."
+        : 'This phone was signed out. Sign in again to keep syncing.');
+    }
+    if (!running) schedule(0);
   });
 }
 
@@ -111,6 +125,42 @@ export function schedule(ms = 3000) {
   timer = setTimeout(syncNow, ms);
 }
 
+// A grown-up's phone: the whole family.
+async function syncFamily(acc) {
+  const remote = await withTimeout(cloud.pull(acc.uid));
+  if (hooks.isBusy()) { again = true; return null; } // a lesson started while the account was being read
+  lastCodes = remote.family?.codes || {};
+  const res = mergeAccount(store.raw(), remote);
+  if (res.changed) store.save({ quiet: true });
+  res.renames.forEach(([a, b]) => hooks.renameRecordings(a, b));
+  res.removed.forEach(id => hooks.removeRecordings(id));
+  if (hasPush(res.push)) await withTimeout(cloud.push(acc.uid, res.push));
+  // A removed child's phones and code stop working too.
+  if (res.push.deletes.length) {
+    const gone = new Set(res.push.deletes);
+    const phones = await withTimeout(cloud.devices(acc.uid));
+    await Promise.all(phones.filter(d => gone.has(d.kid)).map(d => cloud.removeDevice(acc.uid, d.id)));
+    for (const kid of gone) if (lastCodes[kid]?.code) await cloud.cancelCode(acc.uid, kid, lastCodes[kid].code).catch(() => {});
+  }
+  return res;
+}
+
+// A child's phone: that child only.
+async function syncChild(acc) {
+  const doc = await withTimeout(cloud.pullKid(acc.family, acc.kid));
+  if (hooks.isBusy()) { again = true; return null; }
+  if (!doc) throw Object.assign(new Error('removed'), { code: 'kid-removed' });
+  const data = store.raw();
+  data.profiles = data.profiles.filter(p => p.id === acc.kid || sameName(p.name, acc.name));
+  const res = mergeChild(data, doc, acc.kid);
+  if (res.changed) store.save({ quiet: true });
+  res.renames.forEach(([a, b]) => hooks.renameRecordings(a, b));
+  const p = data.profiles.find(x => x.id === acc.kid);
+  if (p && p.name !== acc.name) writeAccount({ ...readAccount(), name: p.name });
+  if (Object.keys(res.kidPush).length) await withTimeout(cloud.pushKid(acc.family, acc.kid, res.kidPush));
+  return res;
+}
+
 // Returns what changed (see mergeAccount), or null if no sync happened.
 export async function syncNow() {
   const acc = readAccount();
@@ -121,17 +171,16 @@ export async function syncNow() {
   setStatus('syncing');
   let res = null;
   try {
-    const remote = await withTimeout(cloud.pull(acc.uid));
-    if (hooks.isBusy()) { again = true; return null; } // a lesson started while the account was being read
-    res = mergeAccount(store.raw(), remote);
-    if (res.changed) store.save({ quiet: true });
-    res.renames.forEach(([a, b]) => hooks.renameRecordings(a, b));
-    res.removed.forEach(id => hooks.removeRecordings(id));
-    if (hasPush(res.push)) await withTimeout(cloud.push(acc.uid, res.push));
-    if (readAccount()) writeAccount({ ...acc, lastSync: Date.now() });
+    res = acc.kind === 'child' ? await syncChild(acc) : await syncFamily(acc);
+    if (!res) return null;
+    if (readAccount()) writeAccount({ ...readAccount(), lastSync: Date.now() });
     setStatus('ok');
     if (res.changed) hooks.onData(res);
   } catch (e) {
+    if (acc.kind === 'child' && e?.code === 'permission-denied') {
+      setStatus('unlinked', "This phone isn't linked to the family any more. A grown-up can make a new code on their phone to link it again.");
+      return null;
+    }
     const x = explain(e);
     setStatus(x.status, x.message);
     // A slow or broken connection doesn't always come with an "online" event: try again later.
@@ -156,10 +205,128 @@ export async function signIn(email, password) {
   } catch (e) {
     throw new Error(explain(e).status === 'offline' ? 'No internet connection. Connect and try again.' : explain(e).message);
   }
+  return startFamily(u);
+}
+
+function startFamily(u) {
   user = u;
-  writeAccount({ uid: u.uid, email: u.email, lastSync: null });
+  writeAccount({ kind: 'parent', uid: u.uid, email: u.email, lastSync: null });
   watch();
   return syncNow();
+}
+
+async function cloudOrSay() {
+  try {
+    return await loadCloud();
+  } catch {
+    throw new Error('The sign-in part of the app could not load. Check the internet connection and try again.');
+  }
+}
+
+const say = e => new Error(explain(e).status === 'offline' ? 'No internet connection. Connect and try again.' : explain(e).message);
+
+// Signs a grown-up in with Google. Resolves to what the first sync changed, or null if the
+// Google window was closed without choosing an account.
+export async function signInGoogle() {
+  const c = await cloudOrSay();
+  let u;
+  try {
+    u = await c.signInGoogle();
+  } catch (e) {
+    if (explain(e).status === 'closed') return { closed: true };
+    throw say(e);
+  }
+  return startFamily(u);
+}
+
+// ---------- Codes for children's phones (on a grown-up's phone) ----------
+
+export async function makeCode(kid, name) {
+  const acc = readAccount();
+  try {
+    const old = lastCodes[kid]?.code || null;
+    const made = await withTimeout(cloud.makeCode(acc.uid, kid, name, old));
+    lastCodes = { ...lastCodes, [kid]: made };
+    return made;
+  } catch (e) { throw say(e); }
+}
+
+export async function cancelCode(kid) {
+  const acc = readAccount();
+  const c = lastCodes[kid];
+  if (!c) return;
+  try {
+    await withTimeout(cloud.cancelCode(acc.uid, kid, c.code));
+    lastCodes = { ...lastCodes, [kid]: null };
+  } catch (e) { throw say(e); }
+}
+
+export async function phones() {
+  const acc = readAccount();
+  try { return await withTimeout(cloud.devices(acc.uid)); } catch (e) { throw say(e); }
+}
+
+export async function removePhone(id) {
+  const acc = readAccount();
+  try { await withTimeout(cloud.removeDevice(acc.uid, id)); } catch (e) { throw say(e); }
+}
+
+// ---------- Linking a child's phone with a code ----------
+
+export const cleanCode = text => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+// Step 1: checks the code. Resolves to { family, kid, name, expires }; throws with a message if it doesn't work.
+export async function checkCode(text) {
+  const code = cleanCode(text);
+  if (code.length !== 6) throw new Error('A code has 6 letters and numbers. Check it and try again.');
+  const c = await cloudOrSay();
+  let found;
+  try {
+    await withTimeout(c.signInChildPhone());
+    found = await withTimeout(c.checkCode(code));
+  } catch (e) { throw say(e); }
+  if (!found) throw new Error("That code didn't work. Check it, or ask for a new one: each code works once, for 24 hours.");
+  return { ...found, code };
+}
+
+// Step 2: links this phone to the child, keeps only that child here, and brings their progress.
+export async function useCode(found, label) {
+  const c = await cloudOrSay();
+  let uid;
+  try {
+    uid = await withTimeout(c.linkPhone(found.code, found, label));
+  } catch (e) {
+    if (e?.code === 'permission-denied') throw new Error("That code didn't work. It may have just been used or run out. Ask for a new one.");
+    throw say(e);
+  }
+  // Other children on this phone go; a child with the same name is joined up with this one.
+  const data = store.raw();
+  const leaving = data.profiles.filter(p => p.id !== found.kid && !sameName(p.name, found.name));
+  data.profiles = data.profiles.filter(p => !leaving.includes(p));
+  leaving.forEach(p => { delete data.progress[p.id]; hooks.removeRecordings(p.id); });
+  data.removed = {};
+  store.save({ quiet: true });
+  user = { uid, anonymous: true };
+  writeAccount({ kind: 'child', uid, family: found.family, kid: found.kid, name: found.name, lastSync: null });
+  watch();
+  return syncNow();
+}
+
+// Takes this child off this phone. Their progress stays in the family account.
+export async function unlinkThisPhone() {
+  const acc = readAccount();
+  clearTimeout(timer);
+  try { if (cloud) await withTimeout(cloud.unlinkPhone(acc.family)); } catch { /* the grown-up can remove it too */ }
+  const data = store.raw();
+  data.profiles.forEach(p => hooks.removeRecordings(p.id));
+  data.profiles = [];
+  data.progress = {};
+  data.removed = {};
+  store.save({ quiet: true });
+  writeAccount(null);
+  user = null;
+  try { if (cloud) await cloud.signOut(); } catch { /* fine */ }
+  setStatus('off');
 }
 
 export async function signOut() {

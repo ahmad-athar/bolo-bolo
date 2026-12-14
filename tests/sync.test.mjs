@@ -277,3 +277,32 @@ test('milestones are kept from both phones, with the earliest date', () => {
   sync(c, db2);
   assert.equal(c.profiles[0].badges, undefined);
 });
+
+test("a child's own phone gets only that child, with the grown-ups' name and animal", async () => {
+  const { mergeChild } = await import('../js/merge.js');
+  const db = new FakeDB();
+  const parent = { profiles: [kid('s1', 'Sara', { streak: 2, lastDay: today }), kid('a1', 'Ali')],
+    progress: { s1: { w1: practised(3) }, a1: { w9: practised(1) } } };
+  sync(parent, db);
+  assert.equal(db.kids.s1.info.name, 'Sara', "the child's document carries the name");
+  // The child's phone had Sara on it already, with some progress of its own.
+  const phone = { profiles: [kid('old', 'sara', { avatar: '🐸' })], progress: { old: { w2: practised(2) } } };
+  const res = mergeChild(phone, JSON.parse(JSON.stringify(db.kids.s1)), 's1');
+  assert.deepEqual(res.renames, [['old', 's1']]);
+  assert.deepEqual(phone.profiles.map(p => p.id), ['s1']);
+  assert.equal(phone.profiles[0].name, 'Sara');
+  assert.ok(phone.progress.s1.w1 && phone.progress.s1.w2, 'progress from both is kept');
+  assert.equal(res.kidPush.info, undefined, "the child's phone never writes the name or animal");
+  assert.ok(res.kidPush.words.w2, "the phone's own words go up");
+  db.push({ family: {}, kids: { s1: res.kidPush }, deletes: [] });
+  // A new name from the grown-ups reaches the child's phone.
+  Object.assign(parent.profiles[0], { name: 'Sarah', edited: T0 + 5000 });
+  sync(parent, db);
+  const again = mergeChild(phone, JSON.parse(JSON.stringify(db.kids.s1)), 's1');
+  assert.equal(phone.profiles[0].name, 'Sarah');
+  assert.equal(again.kidPush.info, undefined);
+  // And the grown-ups' phone gets the child's words.
+  sync(parent, db);
+  assert.ok(parent.progress.s1.w2);
+  assert.equal(parent.progress.a1.w9.seen, 1, "the other child is untouched");
+});
