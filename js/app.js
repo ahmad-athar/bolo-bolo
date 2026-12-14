@@ -26,6 +26,13 @@ const micOK = () => !framed && canListen();
 const accountOK = () => !framed && sync.hostOK();
 // A child's own phone, linked with a code: only that child, and no family controls.
 const childMode = () => accountOK() && sync.childPhone();
+// Installed on an Android phone. Google's sign-in window can't hand its answer back to an installed
+// app there (it closes without signing in), so Google sign-in happens in Chrome instead. Chrome and
+// the installed app share the same storage, so the app is signed in too.
+const installedApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const googleInChrome = () => installedApp() && /Android/i.test(navigator.userAgent);
+const chromeLink = extra => `intent://${location.host}${location.pathname}${extra}#Intent;scheme=https;package=com.android.chrome;end`;
+let cameToSignIn = false; // this page was opened from the installed app to sign in with Google
 
 let all = null; // every course, plus the English talk content
 let C = COURSES.es; // the course on screen
@@ -1297,25 +1304,45 @@ function showWaitingForChild() {
     <footer class="foot"><button class="secondary" data-action="parents">For grown-ups</button></footer>`);
 }
 
+function googleMessage(html, bad = true) {
+  const m = document.getElementById('googleMsg');
+  if (!m) return;
+  m.innerHTML = html;
+  m.classList.toggle('bad', bad);
+  m.hidden = !html;
+}
+
 async function onGoogle(b) {
   b.disabled = true;
   const label = b.innerHTML;
   b.textContent = 'Opening Google…';
+  googleMessage('');
   signinMessage('');
+  const reset = () => { b.disabled = false; b.innerHTML = label; };
   try {
     const res = await sync.signInGoogle();
     if (res?.closed) {
-      b.disabled = false;
-      b.innerHTML = label;
-      return;
+      reset();
+      return googleMessage(installedApp()
+        ? `The Google window closed before signing in finished. Installed apps sometimes can't finish Google sign-in. Open Bolo Bolo in your browser, sign in there, then come back to this app.`
+        : 'The Google window closed before signing in finished. Tap Continue with Google to try again.');
     }
-    showParents(signedInMessage(sync.account()?.email || 'your Google account', res));
+    let msg = signedInMessage(sync.account()?.email || 'your Google account', res);
+    if (cameToSignIn) msg += ' You can go back to the Bolo Bolo app now. It is signed in too.';
+    cameToSignIn = false;
+    showParents(msg);
   } catch (err) {
     if (screen !== 'signin') return;
-    b.disabled = false;
-    b.innerHTML = label;
-    signinMessage(err.message, true);
+    reset();
+    googleMessage(esc(err.message));
   }
+}
+
+// Another tab (such as Chrome, after Google sign-in for the installed app) signed this phone in
+// or out: start again with what it saved.
+let knownUid = null;
+function checkAccountElsewhere() {
+  if ((sync.account()?.uid || null) !== knownUid) location.reload();
 }
 
 function signedInMessage(email, res) {
@@ -1341,7 +1368,12 @@ function showSignIn() {
     <main>
       <section class="card google-card">
         <p class="lead">Sign in on a grown-up's phone. Each Google account is one family. Children's own phones use a code instead.</p>
-        <button class="google-btn" data-action="google">${GOOGLE_G} Continue with Google</button>
+        ${cameToSignIn ? '<p class="msg">Tap <b>Continue with Google</b> and choose your account. Then go back to the Bolo Bolo app: it will be signed in too.</p>' : ''}
+        ${googleInChrome()
+          ? `<a class="google-btn" href="${esc(chromeLink('?signin=google'))}">${GOOGLE_G} Continue with Google</a>
+             <p class="hint">Google sign-in opens in Chrome. Choose your account there, then come back to this app.</p>`
+          : `<button class="google-btn" data-action="google">${GOOGLE_G} Continue with Google</button>`}
+        <p class="msg" id="googleMsg" role="status" hidden></p>
       </section>
       <h2 class="h2 or-line">Or with an email and password</h2>
       <form class="card form" id="signinForm" novalidate>
@@ -1418,6 +1450,7 @@ function onSyncData(res) {
 }
 
 function onSyncStatus(st) {
+  knownUid = st.account?.uid || null;
   app.querySelectorAll('[data-sync]').forEach(el => {
     el.textContent = syncText(el.dataset.sync);
     if (el.dataset.sync === 'long') el.classList.toggle('bad', ['error', 'signin', 'unlinked'].includes(st.status));
@@ -1602,9 +1635,18 @@ async function init() {
     window.addEventListener('popstate', () => { history.pushState({ app: 'in' }, ''); goBack(); });
   }
   const only = store.profiles();
-  if (childMode() && only.length === 1) showChild(only[0].id);
+  const params = new URLSearchParams(location.search);
+  if (params.get('signin') === 'google') {
+    history.replaceState(null, '', location.pathname);
+    cameToSignIn = accountOK() && sync.account()?.kind !== 'parent';
+  }
+  if (cameToSignIn) showSignIn();
+  else if (childMode() && only.length === 1) showChild(only[0].id);
   else showPick();
   if (accountOK()) {
+    knownUid = sync.account()?.uid || null;
+    window.addEventListener('storage', e => { if (e.key === 'bolo-bolo-account') checkAccountElsewhere(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAccountElsewhere(); });
     sync.initSync({
       isBusy: () => ['lesson', 'story', 'story-q'].includes(screen) || (screen.startsWith('talk-') && screen !== 'talk-done'),
       onData: onSyncData,

@@ -588,3 +588,4 @@ details.card[open] > summary { margin-bottom: 8px; }
 .phone-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
 .phone-row .small-btn { margin: 0; }
 .code-input { text-transform: uppercase; letter-spacing: 6px; font: 800 32px/1.2 ui-monospace, "Roboto Mono", Menlo, monospace !important; text-align: center; }
+a.google-btn { text-decoration: none; }

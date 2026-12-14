@@ -26,10 +26,8 @@ let db = null;
 function start() {
   if (auth) return;
   const app = fb.initializeApp(firebaseConfig);
-  auth = fb.initializeAuth(app, {
-    persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence],
-    popupRedirectResolver: fb.browserPopupRedirectResolver,
-  });
+  // The Google window's helper is only loaded when someone taps Continue with Google.
+  auth = fb.initializeAuth(app, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] });
   db = fb.getFirestore(app);
 }
 
@@ -52,7 +50,7 @@ export async function signInGoogle() {
   start();
   const provider = new fb.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  const r = await fb.signInWithPopup(auth, provider);
+  const r = await fb.signInWithPopup(auth, provider, fb.browserPopupRedirectResolver);
   return who(r.user);
 }
 
