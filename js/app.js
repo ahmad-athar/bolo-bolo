@@ -1631,8 +1631,8 @@ async function init() {
   }
   const only = store.profiles();
   const pageUrl = location.href;
-  const google = accountOK() && sync.backFromGoogle(pageUrl);
-  if (location.search) history.replaceState(null, '', location.pathname); // tidy the address
+  const google = accountOK() ? sync.googleReturn(pageUrl) : null;
+  if (location.search || location.hash) history.replaceState(history.state, '', location.pathname); // tidy the address
   if (childMode() && only.length === 1 && !google) showChild(only[0].id);
   else showPick();
   if (accountOK()) {
@@ -1646,7 +1646,12 @@ async function init() {
       renameRecordings,
       removeRecordings: deleteRecordings,
     });
-    if (google) finishGoogleSignIn(pageUrl);
+    if (google === 'finish') finishGoogleSignIn(pageUrl);
+    if (google === 'lost') {
+      googleNote = "Google sent the page back without signing in. Tap Continue with Google to try again. If it keeps happening, tell us what you see after choosing your account.";
+      showSignIn();
+      googleNote = '';
+    }
   }
   if (!framed && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

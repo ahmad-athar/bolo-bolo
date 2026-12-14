@@ -78,7 +78,11 @@ async function identity(method, body) {
 
 // Step 1: where to send the page, and a session to finish with.
 export async function googleStart(returnTo) {
-  const r = await identity('createAuthUri', { providerId: 'google.com', continueUri: returnTo, customParameter: { prompt: 'select_account' } });
+  // CODE_FLOW: Google sends back a one-time code in the address (?code=...). Without it, Google sends
+  // an ID token after a # instead, which the app also understands (see googleFinishToken).
+  const r = await identity('createAuthUri', {
+    providerId: 'google.com', continueUri: returnTo, authFlowType: 'CODE_FLOW', customParameter: { prompt: 'select_account' },
+  });
   return { url: r.authUri, sessionId: r.sessionId };
 }
 
@@ -88,6 +92,13 @@ export async function googleFinish(pageUrl, sessionId) {
   const r = await identity('signInWithIdp', { requestUri: pageUrl, sessionId, returnSecureToken: true, returnIdpCredential: true });
   const cred = fb.GoogleAuthProvider.credential(r.oauthIdToken || null, r.oauthAccessToken || null);
   const u = await fb.signInWithCredential(auth, cred);
+  return who(u.user);
+}
+
+// Step 2, when Google sent back an ID token instead of a code.
+export async function googleFinishToken(idToken, accessToken = null) {
+  start();
+  const u = await fb.signInWithCredential(auth, fb.GoogleAuthProvider.credential(idToken, accessToken));
   return who(u.user);
 }
 

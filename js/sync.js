@@ -239,18 +239,34 @@ export async function googleSignIn() {
   location.assign(go.url);
 }
 
-// True when this page has just come back from Google.
-export function backFromGoogle(url = location.href) {
-  const q = new URL(url).searchParams;
-  return (q.has('code') || q.has('error')) && !!localStorage.getItem(GOOGLE_KEY);
+// Google's answer comes back in the address: after ? (a code) or after # (an ID token).
+function googleAnswer(url) {
+  const u = new URL(url);
+  const q = new URLSearchParams(u.search);
+  new URLSearchParams(u.hash.replace(/^#/, '')).forEach((v, k) => { if (!q.has(k)) q.set(k, v); });
+  return q;
+}
+
+function savedGoogle() {
+  try { return JSON.parse(localStorage.getItem(GOOGLE_KEY) || 'null'); } catch { return null; }
+}
+
+// What to do as the page opens: 'finish' (just back from Google), 'lost' (a Google sign-in was
+// started in the last 15 minutes but nothing came back), or null.
+export function googleReturn(url = location.href) {
+  const saved = savedGoogle();
+  if (!saved) return null;
+  const q = googleAnswer(url);
+  if (q.has('code') || q.has('id_token') || q.has('error')) return 'finish';
+  if (Date.now() - saved.at < 15 * 60000) { localStorage.removeItem(GOOGLE_KEY); return 'lost'; }
+  return null;
 }
 
 // Finishes signing in after coming back from Google. Resolves to what the first sync changed.
 export async function finishGoogle(url) {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(GOOGLE_KEY) || 'null'); } catch { /* none */ }
+  const saved = savedGoogle();
   localStorage.removeItem(GOOGLE_KEY);
-  const q = new URL(url).searchParams;
+  const q = googleAnswer(url);
   if (q.get('error')) {
     throw new Error(q.get('error') === 'access_denied' ? 'Google sign-in was cancelled.' : `Google said: ${q.get('error')}. Try again.`);
   }
@@ -258,7 +274,9 @@ export async function finishGoogle(url) {
   const c = await cloudOrSay();
   let u;
   try {
-    u = await withTimeout(c.googleFinish(url, saved.sessionId));
+    u = q.get('id_token')
+      ? await withTimeout(c.googleFinishToken(q.get('id_token'), q.get('access_token')))
+      : await withTimeout(c.googleFinish(url, saved.sessionId));
   } catch (e) { throw say(e); }
   return startFamily(u);
 }
