@@ -1,4 +1,4 @@
-// My Dad's App — Spanish and Arabic lessons and English speaking practice for children.
+// Bolo Bolo — Spanish and Arabic lessons and English speaking practice for children.
 // Screens, lessons and the grown-ups page.
 import { loadContent } from './content.js';
 import { COURSES } from './courses.js';
@@ -86,7 +86,7 @@ function showPick() {
   const ps = store.profiles();
   if (!ps.length) return showAddChild(true);
   view('pick', `
-    <header class="top"><h1 class="logo app-name">My Dad's App</h1><p class="sub">Who's learning today?</p></header>
+    <header class="top"><h1 class="logo app-name">Bolo Bolo</h1><p class="sub">Who's learning today?</p></header>
     <main class="stack">
       ${ps.map(p => `
         <button class="kid" data-action="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${bestStreak(p)} ${daysWord(bestStreak(p))} in a row">
@@ -901,7 +901,7 @@ function goBack() {
 }
 
 async function init() {
-  view('loading', '<main class="center"><h1 class="logo app-name">My Dad\'s App</h1><p class="sub">Loading…</p></main>');
+  view('loading', '<main class="center"><h1 class="logo app-name">Bolo Bolo</h1><p class="sub">Loading…</p></main>');
   const set = store.settings();
   setEnglish({ voice: set.enVoice, listen: set.enListen });
   initVoices();

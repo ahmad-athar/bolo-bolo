@@ -52,6 +52,7 @@ export function stopPlaying() {
 function openDB() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('no storage'));
+    // The app's old name. Keep it: changing it would lose the saved recordings.
     const req = indexedDB.open('my-dads-app', 1);
     req.onupgradeneeded = () => {
       const store = req.result.createObjectStore('recordings', { keyPath: 'id', autoIncrement: true });

@@ -1,6 +1,6 @@
 // Keeps a copy of the app and lessons on the phone so it works offline.
 // Online, it always fetches the newest files first, so updates show up straight away.
-const CACHE = 'hola-spanish-v1';
+const CACHE = 'bolo-bolo-v1';
 const FILES = [
   './',
   './index.html',

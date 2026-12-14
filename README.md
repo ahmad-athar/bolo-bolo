@@ -1,6 +1,6 @@
-# My Dad's App
+# Bolo Bolo
 
-Spanish and Arabic lessons and English speaking practice for children, built as a web app that installs on an Android phone like a normal app.
+Spanish and Arabic lessons and English speaking practice for children, built as a web app that installs on an Android phone like a normal app. *Bolo* means "speak!" in Urdu.
 No ads, no accounts, no paid tier. It costs nothing to run.
 
 - **Two modes.** *Pictures and sounds* for younger children (no reading or typing) and *Reading and typing too* for older ones.
@@ -18,12 +18,12 @@ No ads, no accounts, no paid tier. It costs nothing to run.
 ## 1. Put it online (free, about 15 minutes)
 
 1. Create a free account at **github.com** if you don't have one.
-2. Click **+** (top right) → **New repository**. Name it `hola-spanish`, choose **Public**, and click **Create repository**.
+2. Click **+** (top right) → **New repository**. Name it `bolo-bolo`, choose **Public**, and click **Create repository**.
 3. On the new repository's page, click **uploading an existing file**.
-4. Unzip `hola-spanish.zip`. Open the `hola-spanish` folder, select **everything inside it** (the `css`, `js`, `content`, `icons` and `tests` folders and the files), and drag it all onto the GitHub page. Wait for the uploads to finish, then click **Commit changes**.
+4. Unzip `bolo-bolo.zip`. Open the `bolo-bolo` folder, select **everything inside it** (the `css`, `js`, `content`, `icons` and `tests` folders and the files), and drag it all onto the GitHub page. Wait for the uploads to finish, then click **Commit changes**.
 5. Go to **Settings** → **Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, **Branch** to `main` and the folder to `/ (root)`. Click **Save**.
 6. Wait a minute or two and refresh. The page shows your app's address, something like
-   `https://YOUR-USERNAME.github.io/hola-spanish/`
+   `https://YOUR-USERNAME.github.io/bolo-bolo/`
 
 The repository is public, so anyone with the address can open the app. It holds no personal information: children's names and progress are stored only on each phone.
 
@@ -37,6 +37,8 @@ The repository is public, so anyone with the address can open the app. It holds 
 6. The first time a child taps the microphone, Chrome asks for permission. Tap **Allow**.
 
 Each phone keeps its own progress. Use **For grown-ups** → **Save a backup** now and then.
+
+The app used to be called *My Dad's App*, at `…/hola-spanish/`. If a phone still has that icon, remove it and install the app again from the new address. The children's progress and recordings are kept, because the phone stores them for the whole `github.io` site, not for one address.
 
 ## 3. Change or add words
 
@@ -83,7 +85,7 @@ Rules for the English talk files:
 
 ## 4. Build more with Claude Code
 
-Claude Code is included in your Claude Pro plan. Connect it to the `hola-spanish` repository and ask for the next feature in plain words. Good next steps:
+Claude Code is included in your Claude Pro plan. Connect it to the `bolo-bolo` repository and ask for the next feature in plain words. Good next steps:
 
 1. **More end-of-unit stories**: Unit 1's story, *¡Hola, Lola!*, is done. Add one row per line to the *Stories* tab for the next units (ideas are in the *Units* tab).
 2. **XP, badges and a family goal**: both children add mastered words to one weekly target.

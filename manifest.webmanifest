@@ -1,6 +1,6 @@
 {
-  "name": "My Dad's App",
-  "short_name": "My Dad's App",
+  "name": "Bolo Bolo",
+  "short_name": "Bolo Bolo",
   "description": "A Spanish course for children: real words, spaced practice, no ads.",
   "start_url": "./",
   "scope": "./",

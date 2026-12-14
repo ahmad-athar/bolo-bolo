@@ -1,6 +1,7 @@
 // Saves profiles and progress on this device (browser storage).
 import { newCard, dayKey, DAY } from './srs.js';
 
+// The app's old name. Keep it: changing it would hide every child's saved progress.
 const KEY = 'hola-spanish-v1';
 let data = null;
 
