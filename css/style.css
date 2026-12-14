@@ -113,7 +113,7 @@ h1, h2, h3, p { margin: 0; }
 .card { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .form .field { border: 0; padding: 0; margin: 0 0 20px; display: block; }
 .label { display: block; font-weight: 800; margin-bottom: 8px; font-size: 18px; }
-.form input:not([type]) {
+.form input:not([type]), .form input[type="email"], .form input[type="password"], .form input[type="text"] {
   width: 100%; min-height: 56px; border: 3px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 21px; background: #fffdf8;
 }
 .choice-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 3px solid var(--line); border-radius: 14px; margin-bottom: 10px; min-height: 64px; }
@@ -491,3 +491,12 @@ details.unit-table summary { cursor: pointer; font-weight: 800; color: var(--sky
 .field-row.check span { min-width: 0; flex: 1; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Family account ---------- */
+.msg.bad, .sync-msg.bad { background: var(--berry-pale); color: var(--berry); }
+.sync-msg { font-weight: 700; margin-top: 8px; }
+.sync-msg.bad { border-radius: 12px; padding: 10px 14px; }
+.form .lead { margin: 0 0 18px; font-size: 18px; }
+.form .msg { margin: 0 0 16px; }
+.have-account { text-align: center; margin-top: 6px; }
+.have-account .small-btn { margin: 4px 0 0; background: #fff; }

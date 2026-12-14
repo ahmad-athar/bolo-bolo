@@ -36,9 +36,26 @@ The repository is public, so anyone with the address can open the app. It holds 
 5. In the app, open **For grown-ups** → **Sound check** and test each voice. Most phones already have an English voice; if not, download **English (United Kingdom)** or **English (United States)** the same way. You can choose a British or American accent there.
 6. The first time a child taps the microphone, Chrome asks for permission. Tap **Allow**.
 
-Each phone keeps its own progress. Use **For grown-ups** → **Save a backup** now and then.
+Without a family account, each phone keeps its own progress. Use **For grown-ups** → **Save a backup** now and then.
 
 The app used to be called *My Dad's App*, at `…/hola-spanish/`. If a phone still has that icon, remove it and install the app again from the new address. The children's progress and recordings are kept, because the phone stores them for the whole `github.io` site, not for one address.
+
+## Family accounts (optional)
+
+A family can sign in to keep the children's progress in Firebase, so it survives a lost phone and can be used on more than one phone. The app still saves everything on the phone first and works offline; it syncs when there is a connection.
+
+The Firebase project is `bolo-bolo-52450` (free Spark plan, database in Singapore). To set one up from scratch:
+
+1. Create a Firebase project and register a web app. Put its config in `js/firebase-config.js`.
+2. **Authentication** → **Sign-in method**: switch on **Email/Password**. Under **Settings** → **Authorized domains**, add `ahmad-athar.github.io`. Under **Settings** → **User actions**, untick **Enable create (sign-up)**, so only you can make logins.
+3. **Firestore Database** → **Create database** (Standard edition). Then open **Rules**, replace everything with the contents of `firestore.rules`, and click **Publish**.
+4. **Authentication** → **Users** → **Add user**: one email and password per family. Give each family its login.
+
+On the phone: **For grown-ups** → **Family account** → **Sign in** (or **Already have a family account?** on a new phone). If the phone already has children, a child with the same name as one in the account is joined up with them, and the rest are added. Recordings never leave the phone.
+
+How the two copies are put together (`js/merge.js`): a word keeps whichever copy has been practised more, streaks kept up on two phones join up, stories and English talk keep everything either phone did, the latest change of name or animal wins, and a child removed on one phone is removed on all of them.
+
+Each family's data is in `families/{login id}` (children's names, animals, lesson types) and `families/{login id}/kids/{child id}` (words, streaks, stories and English talk). The rules let each login read and write only its own family.
 
 ## 3. Change or add words
 
@@ -100,7 +117,7 @@ node --test tests/*.test.mjs
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript modules. No build step and no libraries.
+Plain HTML, CSS and JavaScript modules, with no build step. The only library is Firebase, for family accounts, bundled into `js/vendor/firebase.js` (see the top of that file to rebuild it). Phones without a family account never download it.
 
 | File | Job |
 |---|---|
@@ -115,16 +132,20 @@ Plain HTML, CSS and JavaScript modules. No build step and no libraries.
 | `js/lesson.js` | builds each day's session: new words, due reviews, then recall |
 | `js/srs.js` | spaced repetition: boxes 1 to 5, when each word comes back, when it's mastered |
 | `js/store.js` | saves profiles and progress on the phone, streaks, backup and restore |
+| `js/sync.js` | the family account: sign in and out, when to sync, error messages |
+| `js/merge.js` | puts a phone's progress and the account's copy together |
+| `js/cloud.js`, `js/firebase-config.js`, `js/vendor/firebase.js` | talking to Firebase |
+| `firestore.rules` | the database rules: each family login sees only its own family |
 | `js/speech.js` | the phone's Spanish, Arabic and English voices, and Chrome's speech recogniser |
 | `js/characters.js` | Tito and Lola, the cartoon friends, and the other people in stories |
 | `js/text.js` | checking typed and spoken answers |
 | `js/content.js`, `js/csv.js` | reading the CSV files |
 | `sw.js` | the offline copy (it always tries the newest files first) |
 | `manifest.webmanifest`, `icons/` | what makes it installable |
-| `tests/` | tests for the scheduling, answer checking, lesson building, Arabic and English talk |
+| `tests/` | tests for the scheduling, answer checking, lesson building, Arabic, English talk and syncing |
 
 ## Privacy
 
-- Names and progress stay on the phone. There are no accounts and no tracking.
+- Without a family account, names and progress stay on the phone. With one, the children's names, animals and progress are also kept in the family's Firebase database, which only that family's login can read. There is no tracking and no advertising.
 - Speaking practice uses Chrome's speech recogniser, which sends the recording to Google to turn it into text, only while the microphone button is on.
 - *Say it like me* recordings are saved only on the phone (the latest 40 per child) and are never uploaded.

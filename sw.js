@@ -20,6 +20,11 @@ const FILES = [
   './js/talk.js',
   './js/talk-ui.js',
   './js/recorder.js',
+  './js/sync.js',
+  './js/merge.js',
+  './js/firebase-config.js',
+  // js/cloud.js and js/vendor/firebase.js are saved the first time a signed-in phone loads them,
+  // so phones without a family account never download Firebase.
   './content/words.csv',
   './content/units.csv',
   './content/stories.csv',
@@ -57,10 +62,15 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    try {
-      const res = await withTimeout(fetch(req, { cache: 'no-cache' }), 5000);
+    // One request to the network. If it is slow, the saved copy is used and the fresh one
+    // is saved for next time when it arrives.
+    const net = fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
+    });
+    net.catch(() => {});
+    try {
+      return await withTimeout(net, 5000);
     } catch {
       const hit = await cache.match(req, { ignoreSearch: true });
       if (hit) return hit;
@@ -68,7 +78,8 @@ self.addEventListener('fetch', event => {
         const home = await cache.match('./index.html');
         if (home) return home;
       }
-      return new Response('Offline', { status: 503, statusText: 'Offline' });
+      // Nothing saved yet (such as the sign-in code on a slow connection): keep waiting.
+      try { return await net; } catch { return new Response('Offline', { status: 503, statusText: 'Offline' }); }
     }
   })());
 });

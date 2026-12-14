@@ -10,7 +10,8 @@ import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen, setEngli
 import { characterHTML, castInfo, castKey } from './characters.js';
 import { esc, checkTyped, checkSpoken } from './text.js';
 import { initTalk, talkHomeHTML, talkAction, stopTalk, endPlan, talkParentsHTML, fillRecordings } from './talk-ui.js';
-import { deleteRecordings } from './recorder.js';
+import { deleteRecordings, renameRecordings } from './recorder.js';
+import * as sync from './sync.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
@@ -18,6 +19,8 @@ const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧']
 // Inside another page (such as a preview), the microphone, downloads and offline mode are blocked.
 const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const micOK = () => !framed && canListen();
+// The family account works in the installed app (and on a test computer), not inside a preview.
+const accountOK = () => !framed && sync.hostOK();
 
 let all = null; // every course, plus the English talk content
 let C = COURSES.es; // the course on screen
@@ -97,6 +100,7 @@ function showPick() {
       <button class="ghost" data-action="add">+ Add a child</button>
     </main>
     <footer class="foot"><button class="secondary" data-action="parents">For grown-ups</button>
+      ${accountOK() && sync.account() ? `<p class="foot-note" data-sync="short">${esc(syncText('short'))}</p>` : ''}
       ${framed ? '<p class="foot-note">Preview: speaking practice, offline use and backups work once the app is installed on the phone.</p>' : ''}</footer>`);
 }
 
@@ -106,6 +110,7 @@ function showAddChild(first = false) {
       ${first ? '' : backButton('pick')}
       <h1 class="logo small">${first ? '¡Bienvenidos!' : 'Add a child'}</h1>
       ${first ? '<p class="sub">Make a profile for each child.</p>' : ''}
+      ${first && accountOK() ? '<p class="have-account"><button class="small-btn" data-action="signin">Already have a family account? Sign in</button></p>' : ''}
     </header>
     <main>
       <form class="card form" id="addForm">
@@ -721,6 +726,7 @@ function showParents(message = '') {
     <header class="top row">${backButton('pick')}<h1 class="hello">For grown-ups</h1></header>
     <main class="stack">
       ${message ? `<p class="msg">${esc(message)}</p>` : ''}
+      ${accountHTML()}
       <section class="card">
         <h2 class="h2">Progress</h2>
         ${ps.length ? ps.map(p => `
@@ -771,7 +777,9 @@ function showParents(message = '') {
       </section>
       <section class="card">
         <h2 class="h2">Backup</h2>
-        <p>Progress is saved on this phone only. Save a backup now and then, and keep it somewhere safe.</p>
+        <p>${accountOK() && sync.account()
+          ? 'Progress is saved on this phone and in your family account. A backup now and then is still a good idea.'
+          : 'Progress is saved on this phone only. Save a backup now and then, and keep it somewhere safe.'}</p>
         ${framed ? '<p class="hint">Backups work in the installed app, not in this preview.</p>' : ''}
         <div class="row-btns" ${framed ? 'hidden' : ''}>
           <button class="small-btn" data-action="export">Save a backup</button>
@@ -801,11 +809,159 @@ function showParents(message = '') {
   });
 }
 
+// ---------- Family account ----------
+
+function when(t) {
+  const d = new Date(t);
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return new Date().toDateString() === d.toDateString() ? `at ${time}` : `on ${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+// short: one line under "For grown-ups". long: the account card.
+function syncText(kind) {
+  const st = sync.syncState();
+  const last = st.account?.lastSync;
+  const short = kind === 'short';
+  switch (st.status) {
+    case 'syncing': return short ? '☁️ Syncing…' : 'Syncing now…';
+    case 'ok': return short ? `☁️ Synced ${when(last)}` : `Last synced ${when(last)}.`;
+    case 'offline': return short ? '☁️ Waiting for internet to sync'
+      : "Can't reach the family account right now (no internet, or a very slow connection). Progress is safe on this phone and will sync later.";
+    case 'signin': return short ? '⚠️ Signed out: sign in again to sync' : st.message;
+    case 'error': return short ? '⚠️ Not syncing: see For grown-ups' : st.message;
+    default: return short ? (last ? `☁️ Last synced ${when(last)}` : '☁️ Family account') : (last ? `Last synced ${when(last)}.` : '');
+  }
+}
+
+function accountHTML() {
+  if (!accountOK()) {
+    return framed ? `<section class="card"><h2 class="h2">Family account</h2>
+      <p class="hint">Signing in to a family account works in the installed app, not in this preview.</p></section>` : '';
+  }
+  const acc = sync.account();
+  if (!acc) {
+    return `<section class="card" id="account">
+      <h2 class="h2">Family account</h2>
+      <p>Sign in to keep the children's progress in your family account. It stays safe if this phone is lost, and the children can carry on from another phone.</p>
+      <button class="small-btn" data-action="signin">Sign in</button>
+    </section>`;
+  }
+  const st = sync.syncState();
+  return `<section class="card" id="account">
+    <h2 class="h2">Family account</h2>
+    <p>Signed in as <b>${esc(acc.email)}</b>.</p>
+    <p class="sync-msg${['error', 'signin'].includes(st.status) ? ' bad' : ''}" data-sync="long" role="status">${esc(syncText('long'))}</p>
+    <div class="row-btns">
+      ${st.status === 'signin' ? '<button class="small-btn" data-action="signin">Sign in again</button>' : '<button class="small-btn" data-action="sync-now">Sync now</button>'}
+      <button class="small-btn danger" data-action="signout">Sign out</button>
+    </div>
+    <p class="hint">Recordings stay on the phone they were made on.</p>
+  </section>`;
+}
+
+function showSignIn() {
+  current = null;
+  lesson = null;
+  const email = sync.account()?.email || '';
+  view('signin', `
+    <header class="top row">${backButton(store.profiles().length ? 'parents' : 'pick')}<h1 class="hello">Sign in</h1></header>
+    <main>
+      <form class="card form" id="signinForm" novalidate>
+        <p class="lead">Use the email and password you were given for Bolo Bolo. A family shares one login.</p>
+        <label class="field"><span class="label">Email</span>
+          <input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(email)}" required></label>
+        <label class="field"><span class="label">Password</span>
+          <input name="password" type="password" autocomplete="current-password" required></label>
+        <label class="field-row check"><input type="checkbox" id="showPassword"><span>Show the password</span></label>
+        <p class="msg" id="signinMsg" role="status" hidden></p>
+        <button class="primary" type="submit" id="signinBtn">Sign in</button>
+        <button class="link" type="button" data-action="forgot">Forgot the password?</button>
+      </form>
+    </main>`);
+  document.getElementById('showPassword').addEventListener('change', e => {
+    document.querySelector('#signinForm [name="password"]').type = e.target.checked ? 'text' : 'password';
+  });
+}
+
+function signinMessage(text, bad = false) {
+  const m = document.getElementById('signinMsg');
+  if (!m) return;
+  m.textContent = text;
+  m.classList.toggle('bad', bad);
+  m.hidden = !text;
+}
+
+async function onSignIn(form) {
+  const email = form.email.value.trim();
+  const password = form.password.value;
+  if (!email || !password) return signinMessage('Type the email address and the password.', true);
+  const btn = document.getElementById('signinBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+  signinMessage('');
+  try {
+    const res = await sync.signIn(email, password);
+    const st = sync.syncState();
+    let msg = `Signed in as ${email}.`;
+    if (st.status === 'ok') {
+      msg += store.profiles().length ? " The children's progress is saved to the family account." : '';
+      if (res?.added.length) msg += ` From the account: ${res.added.join(', ')}.`;
+    } else if (st.status === 'offline') {
+      msg += ' Progress will sync when the phone is online.';
+    } else if (st.message) {
+      msg += ` Syncing hasn't worked yet: ${st.message}`;
+    }
+    showParents(msg);
+  } catch (err) {
+    if (screen !== 'signin') return;
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+    signinMessage(err.message, true);
+  }
+}
+
+async function onForgot() {
+  const email = document.querySelector('#signinForm [name="email"]')?.value.trim();
+  if (!email) return signinMessage('Type your email address above first, then tap "Forgot the password?" again.', true);
+  signinMessage('Sending…');
+  try {
+    await sync.resetPassword(email);
+    signinMessage(`If ${email} has a Bolo Bolo login, an email with a link to set a new password is on its way. Check the spam folder too.`);
+  } catch (err) {
+    signinMessage(err.message, true);
+  }
+}
+
+// Progress arrived from another phone: show it, unless the screen is busy with something else.
+function onSyncData(res) {
+  for (const [from, to] of res.renames) {
+    if (current === from) current = to;
+    app.querySelectorAll(`[data-id="${CSS.escape(from)}"]`).forEach(el => { el.dataset.id = to; });
+  }
+  if (screen === 'pick') return showPick();
+  if (screen === 'parents') return showParents();
+  if (current && !store.getProfile(current)) return showPick();
+  if (screen === 'child') return showChild(current);
+}
+
+function onSyncStatus(st) {
+  app.querySelectorAll('[data-sync]').forEach(el => {
+    el.textContent = syncText(el.dataset.sync);
+    if (el.dataset.sync === 'long') el.classList.toggle('bad', ['error', 'signin'].includes(st.status));
+  });
+  // Redraw the account card if the phone was signed in or out, or needs to sign in again.
+  if (screen === 'parents') {
+    const shownIn = !!app.querySelector('#account [data-sync="long"]');
+    const signinShown = !!app.querySelector('#account [data-action="signin"]');
+    if (shownIn !== !!st.account || (shownIn && (st.status === 'signin') !== signinShown)) showParents();
+  }
+}
+
 function exportBackup() {
   const blob = new Blob([store.exportData()], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `hola-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `bolo-bolo-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -865,6 +1021,17 @@ app.addEventListener('click', e => {
     case 'mic': return onMic(b);
     case 'test-voice': { const c = COURSES[b.dataset.course] || COURSES.es; return speak(c.testLine, { lang: c.lang }); }
     case 'export': return exportBackup();
+    case 'signin': return showSignIn();
+    case 'forgot': return onForgot();
+    case 'sync-now': return sync.syncNow();
+    case 'signout': {
+      if (b.dataset.sure !== 'yes') {
+        b.dataset.sure = 'yes';
+        b.textContent = 'Tap again to sign out (progress stays on this phone)';
+        return;
+      }
+      return sync.signOut().then(() => showParents('Signed out. Progress stays on this phone, but it no longer syncs.'));
+    }
     case 'mode': {
       const p = store.getProfile(id);
       if (p) store.updateProfile(id, { mode: p.mode === 'young' ? 'older' : 'young' });
@@ -890,11 +1057,16 @@ app.addEventListener('submit', e => {
     e.preventDefault();
     onTyped(document.getElementById('answer').value);
   }
+  if (e.target.id === 'signinForm') {
+    e.preventDefault();
+    onSignIn(e.target);
+  }
 });
 
 // Android's back button steps back inside the app instead of closing it.
 function goBack() {
   if (screen.startsWith('talk-')) { stopTalk(); endPlan(); return showChild(current); }
+  if (screen === 'signin') return store.profiles().length ? showParents() : showPick();
   if (screen === 'lesson' && lesson?.unit) return showUnit(lesson.unit);
   if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done', 'unit'].includes(screen)) { stopReading(); story = null; return showChild(current); }
   if (screen !== 'pick') return showPick();
@@ -919,6 +1091,15 @@ async function init() {
     window.addEventListener('popstate', () => { history.pushState({ app: 'in' }, ''); goBack(); });
   }
   showPick();
+  if (accountOK()) {
+    sync.initSync({
+      isBusy: () => ['lesson', 'story', 'story-q'].includes(screen) || (screen.startsWith('talk-') && screen !== 'talk-done'),
+      onData: onSyncData,
+      onStatus: onSyncStatus,
+      renameRecordings,
+      removeRecordings: deleteRecordings,
+    });
+  }
   if (!framed && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

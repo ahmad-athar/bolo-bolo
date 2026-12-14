@@ -104,6 +104,21 @@ export async function listRecordings(profileId, limit = 12) {
   } catch { return []; }
 }
 
+// A child's id can change when the same child is found on two phones. Their recordings follow.
+export async function renameRecordings(oldId, newId) {
+  try {
+    const db = await openDB();
+    const list = await all(db, oldId);
+    await new Promise(resolve => {
+      if (!list.length) return resolve();
+      const tx = db.transaction('recordings', 'readwrite');
+      list.forEach(r => tx.objectStore('recordings').put({ ...r, profileId: newId }));
+      tx.oncomplete = tx.onerror = () => resolve();
+    });
+    db.close();
+  } catch { /* nothing saved */ }
+}
+
 export async function deleteRecordings(profileId) {
   try {
     const db = await openDB();

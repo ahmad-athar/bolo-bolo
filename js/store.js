@@ -13,8 +13,17 @@ function load() {
   return data;
 }
 
-export function save() {
+// Everything saved on this phone, for syncing with the family account.
+export const raw = () => load();
+
+// Lets the family account know when something changed, so it can sync.
+const listeners = [];
+export const onSave = fn => listeners.push(fn);
+
+// quiet: saving progress that just arrived from the family account (no need to send it back).
+export function save({ quiet = false } = {}) {
   try { localStorage.setItem(KEY, JSON.stringify(load())); } catch { /* storage full or blocked */ }
+  if (!quiet) listeners.forEach(fn => { try { fn(); } catch { /* keep saving */ } });
 }
 
 // Ask the browser not to clear this app's data when the phone runs low on space.
@@ -45,6 +54,8 @@ export function updateProfile(id, changes) {
   const p = getProfile(id);
   if (!p) return;
   Object.assign(p, changes);
+  // A new name, animal or lesson type wins over older ones from other phones.
+  if (['name', 'mode', 'avatar'].some(k => k in changes)) p.edited = Date.now();
   save();
 }
 
@@ -87,6 +98,9 @@ export function deleteProfile(id) {
   const d = load();
   d.profiles = d.profiles.filter(p => p.id !== id);
   delete d.progress[id];
+  // Remembered so the family account removes this child on the other phones too.
+  d.removed ||= {};
+  d.removed[id] = Date.now();
   save();
 }
 
@@ -128,6 +142,9 @@ export function exportData() {
 export function importData(text) {
   const d = JSON.parse(text);
   if (!d || d.app !== KEY || !Array.isArray(d.profiles)) throw new Error('This is not a backup from this app.');
-  data = { profiles: d.profiles, progress: d.progress || {}, ...(d.settings ? { settings: d.settings } : {}) };
+  data = {
+    profiles: d.profiles, progress: d.progress || {}, removed: d.removed || {},
+    ...(d.settings ? { settings: d.settings } : {}),
+  };
   save();
 }
