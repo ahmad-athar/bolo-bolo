@@ -131,6 +131,10 @@ function setProgress(fraction) {
 
 // What the buttons say at the end of an activity: carry on with today's talk, or go back.
 function endButtons(kind, id, againAction, againLabel) {
+  return (ctx.milestones?.(profile()) || '') + endButtonsOnly(kind, id, againAction, againLabel);
+}
+
+function endButtonsOnly(kind, id, againAction, againLabel) {
   const step = plan?.steps[plan.i];
   if (step && step.kind === kind && step.id === id) {
     step.done = true;
@@ -673,6 +677,7 @@ function finishPlan() {
         <div class="stat"><b>🗣️ ${talk.talkStreak(tk)}</b><span>talk ${daysWord(talk.talkStreak(tk))} in a row</span></div>
         <div class="stat"><b>📅 ${week}</b><span>${minWord(week)} this week</span></div>
       </div>
+      ${ctx.milestones?.(p) || ''}
       <div class="card tip"><h2 class="h2">Keep talking</h2><p>Tell someone at home about your day, in English, at dinner tonight.</p></div>
       <button class="primary huge" data-action="talk-home">Back to my page</button>
     </main>`);

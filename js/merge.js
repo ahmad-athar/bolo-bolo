@@ -6,6 +6,7 @@
 //   - a streak keeps the copy with the latest day (and the longer streak on the same day);
 //   - stories, chats, topics and sentence sets keep everything either copy has done;
 //   - a child's name, animal and lesson type keep the latest edit;
+//   - milestones are kept once earned, with the earliest date;
 //   - a child removed on one phone is removed everywhere.
 // Nothing in this file touches the browser, so the tests can run it directly.
 
@@ -256,6 +257,7 @@ export function mergeAccount(data, cloud) {
   // 4. Children added on another phone.
   free.sort((x, y) => num(obj(x[1]).createdAt) - num(obj(y[1]).createdAt));
   for (const [id, k] of free) {
+    // No milestones yet: the phone records what this child has already reached without a fuss.
     data.profiles.push({ id, ...info(k), createdAt: num(obj(k).createdAt) || null, streak: 0, lastDay: null });
     data.progress[id] ||= {};
     res.added.push(info(k).name);
@@ -315,7 +317,25 @@ export function mergeAccount(data, cloud) {
       }
     }
 
+    // Milestones.
     const fields = {};
+    const myBadges = p.badges && typeof p.badges === 'object' ? p.badges : null;
+    const theirBadges = doc.badges && typeof doc.badges === 'object' && !Array.isArray(doc.badges) ? doc.badges : null;
+    if (myBadges || theirBadges) {
+      const badges = {};
+      for (const id of new Set([...Object.keys(obj(myBadges)), ...Object.keys(obj(theirBadges))])) {
+        const a = num(obj(myBadges)[id]), b = num(obj(theirBadges)[id]);
+        if (a || b) badges[id] = a && b ? Math.min(a, b) : a || b;
+      }
+      if (!myBadges || stable(badges) !== stable(myBadges)) {
+        p.badges = Object.assign(myBadges || {}, badges);
+        res.changed = true;
+      }
+      const send = {};
+      for (const [id, at] of Object.entries(badges)) if (num(obj(theirBadges)[id]) !== at) send[id] = at;
+      if (Object.keys(send).length) fields.badges = send;
+    }
+
     if (Object.keys(words).length) fields.words = words;
     if (logsText !== doc.logs) fields.logs = logsText;
     if (talkText && talkText !== doc.talk) fields.talk = talkText;

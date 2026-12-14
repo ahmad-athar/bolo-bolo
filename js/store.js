@@ -43,6 +43,7 @@ export function addProfile({ name, mode, avatar }) {
     streak: 0,
     lastDay: null,
     createdAt: Date.now(),
+    badges: {}, // milestones earned (see milestones.js)
   };
   load().profiles.push(p);
   load().progress[p.id] = {};

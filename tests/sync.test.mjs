@@ -56,6 +56,7 @@ function shared(phone) {
       name: p.name, mode: p.mode, avatar: p.avatar,
       es: [p.streak, p.lastDay, stable(p.stories || {})],
       ar: stable(p.courses?.ar || null), talk: p.talk ? stable(mergeTalk(p.talk, {})) : null, words,
+      badges: stable(p.badges || null),
     };
   }
   return out;
@@ -244,6 +245,7 @@ test('three phones syncing in any order end up the same', () => {
         }
         if (action === 4) { p.talk ||= {}; p.talk.speaks ||= []; p.talk.speaks.push({ at: now + step, topic: 't' + rand(3), seconds: 30, words: rand(40), text: 'x' }); }
         if (action === 5) Object.assign(p, { avatar: ['🦁', '🐼', '🐸'][rand(3)], edited: now + step });
+        if (action === 5 || action === 2) { p.badges ||= {}; p.badges['es-words-' + (10 * (1 + rand(4)))] ||= now + step; }
       }
     }
     for (let i = 0; i < 2; i++) phones.forEach(ph => sync(ph, db));
@@ -252,4 +254,26 @@ test('three phones syncing in any order end up the same', () => {
     assert.deepEqual(shared(phones[1]), shared(phones[0]), `round ${round}`);
     assert.deepEqual(shared(phones[2]), shared(phones[0]), `round ${round}`);
   }
+});
+
+test('milestones are kept from both phones, with the earliest date', () => {
+  const db = new FakeDB();
+  const a = { profiles: [kid('p1', 'Sara', { badges: { 'es-words-10': 5, 'es-streak-3': 9 } })], progress: { p1: {} } };
+  sync(a, db);
+  const b = { profiles: [], progress: {} };
+  sync(b, db);
+  assert.deepEqual(b.profiles[0].badges, { 'es-words-10': 5, 'es-streak-3': 9 });
+  b.profiles[0].badges['es-words-25'] = 20;
+  b.profiles[0].badges['es-streak-3'] = 7;
+  a.profiles[0].badges['talk-chats-1'] = 15;
+  sync(b, db); sync(a, db); sync(b, db);
+  const want = { 'es-words-10': 5, 'es-streak-3': 7, 'es-words-25': 20, 'talk-chats-1': 15 };
+  assert.deepEqual(a.profiles[0].badges, want);
+  assert.deepEqual(b.profiles[0].badges, want);
+  // A child from a phone that has no milestones yet stays without them, so this phone can fill them in quietly.
+  const db2 = new FakeDB();
+  sync({ profiles: [kid('q1', 'Ali')], progress: { q1: {} } }, db2);
+  const c = { profiles: [], progress: {} };
+  sync(c, db2);
+  assert.equal(c.profiles[0].badges, undefined);
 });

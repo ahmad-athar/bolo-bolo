@@ -12,6 +12,8 @@ import { esc, checkTyped, checkSpoken } from './text.js';
 import { initTalk, talkHomeHTML, talkAction, stopTalk, endPlan, talkParentsHTML, fillRecordings } from './talk-ui.js';
 import { deleteRecordings, renameRecordings } from './recorder.js';
 import * as sync from './sync.js';
+import * as ms from './milestones.js';
+import { drawCard, sharePicture, savePicture, canShareImages, SETUP_PAGE } from './share-card.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
@@ -176,14 +178,16 @@ function showChild(id) {
   current = id;
   lesson = null;
   if (p.subject === 'talk') {
+    const fresh = awardMilestones(p);
     view('child', `
       <header class="top row">${backButton('pick')}
         <span class="avatar big">${esc(p.avatar)}</span><h1 class="hello">Hi, ${esc(p.name)}!</h1></header>
       ${subjectSwitch('talk')}
-      <main>${talkHomeHTML(p)}</main>`);
+      <main>${talkHomeHTML(p)}${milestonesButton(p, fresh)}</main>`);
     return;
   }
   useCourse(p.subject);
+  const fresh = awardMilestones(p);
   const s = stats(p);
   const streak = store.currentStreak(p, Date.now(), C.id);
   const unitNow = s.byUnit.find(u => u.learned < u.total) || s.byUnit[s.byUnit.length - 1];
@@ -197,6 +201,7 @@ function showChild(id) {
         <div class="stat"><b>⭐ ${s.mastered}</b><span>words mastered</span></div>
         <div class="stat"><b>📚 ${s.learned}</b><span>words learned</span></div>
       </div>
+      ${milestonesButton(p, fresh)}
       <button class="primary huge" data-action="start">Start today's lesson</button>
       ${unitNow ? `<p class="now">Now on <b>Unit ${unitNow.n}: ${esc(unitNow.theme)}</b></p>` : ''}
       ${(() => {
@@ -470,6 +475,7 @@ function finishLesson() {
   store.finishDay(L.p.id, Date.now(), L.course);
   const p = store.getProfile(L.p.id);
   const streak = store.currentStreak(p, Date.now(), L.course);
+  const fresh = awardMilestones(p);
   lesson = null;
   view('done', `
     <main class="done">
@@ -481,6 +487,7 @@ function finishLesson() {
         <div class="stat"><b>✅ ${L.right}/${L.graded}</b><span>right first time</span></div>
         <div class="stat"><b>🔥 ${streak}</b><span>${daysWord(streak)} in a row</span></div>
       </div>
+      ${milestoneHTML(fresh, p)}
       ${L.unit ? `<button class="secondary" data-action="unit-start" data-unit="${L.unit}"><span aria-hidden="true">🔁</span> Do Unit ${L.unit} again</button>` : ''}
       <button class="primary huge" data-action="open" data-id="${esc(p.id)}">Back to my page</button>
     </main>`);
@@ -699,12 +706,14 @@ function finishStory() {
   const S = story;
   stopReading();
   store.markStoryRead(S.p.id, S.st.unit, S.right, S.st.questions.length, C.id);
+  const fresh = awardMilestones(store.getProfile(S.p.id));
   view('story-done', `
     <main class="done">
       <div class="done-cast">${characterHTML('Tito', 'char big')}${characterHTML('Lola', 'char big')}</div>
       <h1 class="logo small">${tlInline(C.wellDone)}</h1>
       <p class="sub">You finished the story <b>${tlInline(S.st.title)}</b>${/[.!?]$/.test(S.st.title) ? '' : '.'}</p>
       ${S.st.questions.length ? `<div class="stats one"><div class="stat"><b>✅ ${S.right}/${S.st.questions.length}</b><span>questions right</span></div></div>` : ''}
+      ${milestoneHTML(fresh, store.getProfile(S.p.id))}
       <div class="card tip">
         <h2 class="h2">Act it out!</h2>
         <p>One of you is Tito and the other is Lola. Read the story out loud together, in ${C.name}. A grown-up can be the teacher.</p>
@@ -783,6 +792,12 @@ function showParents(message = '') {
         <p>${micOK() ? '✅ Speaking practice works on this device (it needs internet).' : '⚠️ Speaking practice needs Chrome and an internet connection. Children can still say the words out loud.'}</p>
       </section>
       <section class="card">
+        <h2 class="h2">Milestone pictures</h2>
+        <label class="field-row check"><input type="checkbox" data-setting-bool="sharing"${set.sharing !== false ? ' checked' : ''}>
+          <span>Let the children make pictures of their milestones to send to friends</span></label>
+        <p class="hint">A picture shows the child's first name and animal, what they did, Tito and Lola. Nothing is sent unless someone taps Send and picks who gets it. The message with it includes a link to set up Bolo Bolo.</p>
+      </section>
+      <section class="card">
         <h2 class="h2">Backup</h2>
         <p>${accountOK() && sync.account()
           ? 'Progress is saved on this phone and in your family account. A backup now and then is still a good idea.'
@@ -797,7 +812,7 @@ function showParents(message = '') {
         English talk: ${all.talk.chats.length} chats, ${all.talk.topics.length} topics, ${all.talk.sets.reduce((n, s) => n + s.sentences.length, 0)} sentences to copy.</p>
     </main>`);
   fillRecordings();
-  app.querySelector('[data-setting-bool]')?.addEventListener('change', e => store.updateSettings({ [e.target.dataset.settingBool]: e.target.checked }));
+  app.querySelectorAll('[data-setting-bool]').forEach(box => box.addEventListener('change', e => store.updateSettings({ [e.target.dataset.settingBool]: e.target.checked })));
   app.querySelectorAll('select[data-setting]').forEach(sel => sel.addEventListener('change', () => {
     store.updateSettings({ [sel.dataset.setting]: sel.value });
     const now = store.settings();
@@ -814,6 +829,181 @@ function showParents(message = '') {
       showParents(err.message || 'That file could not be read.');
     }
   });
+}
+
+// ---------- Milestones and pictures to share ----------
+
+const sharingOn = () => store.settings().sharing !== false;
+const subjectName = course => (course === 'talk' ? 'English' : COURSES[course]?.name || '');
+const subjects = () => [...Object.keys(all.courses), 'talk'];
+
+// One subject's numbers, in the shape milestones.js expects.
+function subjectStats(p, course) {
+  if (course === 'talk') {
+    const tk = p.talk || {};
+    const chats = Object.values(tk.chats || {}).reduce((n, c) => n + (c.times || 0), 0);
+    const secs = Object.values(tk.daySecs || {}).reduce((n, s) => n + (Number(s) || 0), 0);
+    return { course, streak: talkStreak(tk), chats, minutes: Math.floor(secs / 60) };
+  }
+  const s = stats(p, all.courses[course]);
+  return {
+    course, learned: s.learned, mastered: s.mastered,
+    streak: store.currentStreak(p, Date.now(), course),
+    stories: Object.keys(store.courseLog(p, course).stories || {}).length,
+    units: s.byUnit.map(u => ({ n: u.n, theme: u.theme, total: u.total, learned: u.learned, done: u.total > 0 && u.learned >= u.total })),
+  };
+}
+
+// Records any milestones the child has just reached. Returns the new ones, most important first.
+function awardMilestones(p) {
+  if (!p) return [];
+  const had = !!p.badges;
+  const fresh = ms.award(p, subjects().flatMap(c => ms.reached(subjectStats(p, c))));
+  if (!had || fresh.length) store.save();
+  return fresh;
+}
+
+const unitTheme = m => (m.kind === 'unit' ? all.courses[m.course]?.units.find(u => u.n === m.n)?.theme || '' : '');
+const describeM = m => ms.describe(m, { subject: subjectName(m.course), theme: unitTheme(m) });
+const knownM = m => subjects().includes(m.course) && (ms.ICON[m.kind] || m.kind === 'streak');
+
+// The "New milestone!" box on the screen at the end of a lesson, story or talk.
+function milestoneHTML(fresh, p) {
+  if (!fresh?.length || !p) return '';
+  const top = fresh[0];
+  const d = describeM(top);
+  const more = fresh.slice(1, 4).map(m => describeM(m).title);
+  return `<section class="milestone" role="status">
+    <div class="milestone-icon" aria-hidden="true">${d.icon}</div>
+    <p class="milestone-new">New milestone!</p>
+    <h2 class="milestone-title">${esc(d.title)}</h2>
+    ${more.length ? `<p class="hint">And: ${esc(more.join(' · '))}${fresh.length > 4 ? ` and ${fresh.length - 4} more` : ''}.</p>` : ''}
+    ${sharingOn() ? `<button class="secondary share-btn" data-action="milestone-card" data-id="${esc(p.id)}" data-mid="${esc(top.id)}">
+      <span aria-hidden="true">📸</span> Make a picture to share</button>` : ''}
+  </section>`;
+}
+
+// The trophy button on a child's page, with news of milestones reached since last time.
+function milestonesButton(p, fresh = []) {
+  const count = Object.keys(p.badges || {}).filter(id => knownM(ms.parseId(id))).length;
+  return `${fresh.length ? `<p class="milestone-banner" role="status">🏆 New: <b>${esc(describeM(fresh[0]).title)}</b></p>` : ''}
+    <button class="milestones-btn" data-action="milestones" data-id="${esc(p.id)}">
+      <span aria-hidden="true">🏆</span> My milestones <b>${count}</b><span class="chev" aria-hidden="true">›</span></button>`;
+}
+
+function showMilestones(id) {
+  const p = store.getProfile(id);
+  if (!p) return showPick();
+  current = id;
+  awardMilestones(p);
+  const subject = subjects().includes(p.subject) ? p.subject : subjects()[0];
+  const date = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const earned = Object.entries(p.badges || {})
+    .map(([mid, at]) => ({ ...ms.parseId(mid), at }))
+    .filter(knownM)
+    .sort((a, b) => b.at - a.at || ms.byRank(a, b));
+  const coming = subjects().flatMap(c => ms.upcoming(subjectStats(p, c), p.badges || {}))
+    .sort((a, b) => b.share - a.share).slice(0, 4);
+  const item = m => {
+    const d = describeM(m);
+    const inner = `<span class="badge-icon" aria-hidden="true">${d.icon}</span>
+      <span class="badge-text"><b>${esc(d.title)}</b><small>${date(m.at)}</small></span>`;
+    return sharingOn()
+      ? `<li><button class="badge" data-action="milestone-card" data-id="${esc(p.id)}" data-mid="${esc(m.id)}" aria-label="${esc(d.title)}. Make a picture to share.">
+          ${inner}<span class="chev" aria-hidden="true">📸</span></button></li>`
+      : `<li class="badge">${inner}</li>`;
+  };
+  view('milestones', `
+    <header class="top row"><button class="back" data-action="open" data-id="${esc(p.id)}" aria-label="Back" title="Back"><span aria-hidden="true">←</span></button>
+      <h1 class="hello">My milestones</h1></header>
+    <main>
+      ${sharingOn() ? `<button class="primary" data-action="progress-card" data-id="${esc(p.id)}" data-subject="${subject}">
+        <span aria-hidden="true">📸</span> A picture of my ${subjectName(subject)} so far</button>` : ''}
+      <h2 class="h2">Earned${earned.length ? ` (${earned.length})` : ''}</h2>
+      ${earned.length ? `<ul class="badges">${earned.map(item).join('')}</ul>${sharingOn() ? '<p class="hint">Tap one to make a picture of it.</p>' : ''}`
+        : '<p class="hint">None yet. Finish a lesson and the first one will come soon!</p>'}
+      ${coming.length ? `<h2 class="h2">Coming up</h2>
+        <ul class="badges soon">${coming.map(m => {
+          const d = describeM(m);
+          return `<li class="badge"><span class="badge-icon" aria-hidden="true">${d.icon}</span>
+            <span class="badge-text"><b>${esc(d.title)}</b><small>${esc(ms.togoText(m))}</small></span></li>`;
+        }).join('')}</ul>` : ''}
+    </main>`);
+}
+
+function milestoneCard(p, mid) {
+  const m = ms.parseId(mid);
+  const d = describeM(m);
+  const course = COURSES[m.course];
+  return {
+    key: mid + p.id, icon: d.icon, name: p.name, avatar: p.avatar, did: d.did,
+    cheer: course ? course.wellDone : 'Great job!', cheerDir: course?.dir || 'ltr',
+    foot: m.course === 'talk' ? 'Practising English with Bolo Bolo' : `Learning ${subjectName(m.course)} with Bolo Bolo`,
+    alt: `${p.name} ${d.did}`, file: `${p.name}-${mid}`,
+    text: `${p.name} ${d.did} 🎉\nBolo Bolo is a free app for learning ${m.course === 'talk' ? 'to speak English' : subjectName(m.course)}: ${SETUP_PAGE}`,
+  };
+}
+
+function progressCard(p, course) {
+  const s = subjectStats(p, course);
+  const stats = course === 'talk'
+    ? [['🗣️', s.streak, `${daysWord(s.streak)} in a row`], ['💬', s.chats, s.chats === 1 ? 'chat' : 'chats'], ['⏱️', s.minutes, 'minutes talking']]
+    : [['🔥', s.streak, `${daysWord(s.streak)} in a row`], ['📚', s.learned, 'words learned'], ['⭐', s.mastered, 'words mastered']];
+  const did = course === 'talk' ? 'is practising speaking English!' : `is learning ${subjectName(course)}!`;
+  const c = COURSES[course];
+  return {
+    key: `${p.id}-${course}-${Date.now()}`, name: p.name, avatar: p.avatar, did, stats,
+    cheer: c ? c.wellDone : 'Keep talking!', cheerDir: c?.dir || 'ltr',
+    foot: course === 'talk' ? 'Practising English with Bolo Bolo' : `Learning ${subjectName(course)} with Bolo Bolo`,
+    alt: `${p.name} ${did} ${stats.map(([, n, l]) => `${n} ${l}`).join(', ')}.`, file: `${p.name}-${course}-progress`,
+    text: `${p.name} ${did} ${stats.map(([i, n, l]) => `${i} ${n} ${l}`).join(' · ')}\nBolo Bolo is a free app for children: ${SETUP_PAGE}`,
+  };
+}
+
+let shareBack = null; // where Back goes from the picture screen
+let picture = null; // { blob, card }
+
+async function showPicture(card, back) {
+  shareBack = back;
+  picture = null;
+  const canShare = canShareImages();
+  view('share', `
+    <header class="top row">${backButton('share-back')}<h1 class="hello">Your picture</h1></header>
+    <main>
+      <div class="share-pic" aria-live="polite"><p class="sub">Drawing your picture…</p></div>
+      <div class="share-actions" hidden>
+        ${canShare ? '<button class="primary huge" data-action="share-image"><span aria-hidden="true">📤</span> Send to friends</button>' : ''}
+        <button class="${canShare ? 'secondary' : 'primary huge'}" data-action="save-image"><span aria-hidden="true">💾</span> Save the picture</button>
+        <p class="hint share-note" role="status">${canShare ? 'Pick WhatsApp, or any other app, and choose who gets it. Ask a grown-up first!' : 'The picture is saved to the phone. Send it from the gallery or Downloads. Ask a grown-up first!'}</p>
+      </div>
+    </main>`);
+  let blob = null;
+  try { blob = await drawCard(card); } catch { blob = null; }
+  if (screen !== 'share') return;
+  const box = app.querySelector('.share-pic');
+  if (!blob) { box.innerHTML = '<p class="msg bad">The picture could not be made on this phone.</p>'; return; }
+  picture = { blob, card };
+  const url = URL.createObjectURL(blob);
+  box.innerHTML = `<img src="${url}" alt="${esc(card.alt)}" width="1080" height="1350">`;
+  app.querySelector('.share-actions').hidden = false;
+}
+
+function shareNote(text) {
+  const n = app.querySelector('.share-note');
+  if (n) n.textContent = text;
+}
+
+async function onSharePicture() {
+  if (!picture) return;
+  const r = await sharePicture(picture.blob, picture.card.file, picture.card.text);
+  if (r === 'shared') shareNote('Sent! 🎉');
+  if (r === 'saved') shareNote('Sharing didn\'t open here, so the picture was saved to the phone instead. Send it from the gallery or Downloads.');
+}
+
+function onSavePicture() {
+  if (!picture) return;
+  savePicture(picture.blob, picture.card.file);
+  shareNote('Saved. Find it in the phone\'s gallery or Downloads.');
 }
 
 // ---------- Family account ----------
@@ -1029,6 +1219,20 @@ app.addEventListener('click', e => {
     case 'test-voice': { const c = COURSES[b.dataset.course] || COURSES.es; return speak(c.testLine, { lang: c.lang }); }
     case 'export': return exportBackup();
     case 'signin': return showSignIn();
+    case 'milestones': return showMilestones(id);
+    case 'milestone-card': {
+      const p = store.getProfile(id);
+      if (!p) return showPick();
+      const from = screen;
+      return showPicture(milestoneCard(p, b.dataset.mid), from === 'milestones' ? () => showMilestones(p.id) : () => showChild(p.id));
+    }
+    case 'progress-card': {
+      const p = store.getProfile(id);
+      return p && showPicture(progressCard(p, b.dataset.subject), () => showMilestones(p.id));
+    }
+    case 'share-image': return onSharePicture();
+    case 'save-image': return onSavePicture();
+    case 'share-back': return (shareBack || (() => showChild(current)))();
     case 'forgot': return onForgot();
     case 'sync-now': return sync.syncNow();
     case 'signout': {
@@ -1074,6 +1278,8 @@ app.addEventListener('submit', e => {
 function goBack() {
   if (screen.startsWith('talk-')) { stopTalk(); endPlan(); return showChild(current); }
   if (screen === 'signin') return store.profiles().length ? showParents() : showPick();
+  if (screen === 'share') return (shareBack || (() => showChild(current)))();
+  if (screen === 'milestones') return showChild(current);
   if (screen === 'lesson' && lesson?.unit) return showUnit(lesson.unit);
   if (['lesson', 'done', 'empty', 'story', 'story-q', 'story-done', 'unit'].includes(screen)) { stopReading(); story = null; return showChild(current); }
   if (screen !== 'pick') return showPick();
@@ -1084,7 +1290,8 @@ async function init() {
   const set = store.settings();
   setEnglish({ voice: set.enVoice, listen: set.enListen });
   initVoices();
-  initTalk({ view, backButton, framed, getContent: () => all, getCurrent: () => current, showChild });
+  initTalk({ view, backButton, framed, getContent: () => all, getCurrent: () => current, showChild,
+    milestones: p => (p ? milestoneHTML(awardMilestones(p), p) : '') });
   try {
     all = await loadContent();
     useCourse('es');

@@ -535,3 +535,36 @@ a.primary { display: flex; align-items: center; justify-content: center; }
 #setup .msg p, #setup .msg ol { margin: 0 0 6px; }
 details.card > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; margin: 0; }
 details.card[open] > summary { margin-bottom: 8px; }
+
+/* ---------- Milestones and pictures to share ---------- */
+.milestone {
+  margin-top: 18px; padding: 18px 18px 6px; border-radius: var(--radius); text-align: center;
+  background: linear-gradient(160deg, #fff7d6, #ffe4ef); border: 3px solid #f5c542; box-shadow: var(--shadow);
+}
+.milestone-icon { font-size: 64px; line-height: 1.1; }
+.milestone-new { font-weight: 900; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-size: 16px; margin-top: 4px; }
+.milestone-title { font-size: 24px; font-weight: 900; margin: 4px 0 6px; }
+.milestone .hint { margin-bottom: 4px; }
+.milestone .share-btn { margin-bottom: 12px; }
+.milestone-banner { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: #fff7d6; border: 2px solid #f5c542; font-weight: 700; }
+.milestones-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 14px; padding: 10px 18px;
+  border-radius: 18px; border: 2px solid #f5c542; background: #fffbea; box-shadow: var(--shadow); font-size: 19px; font-weight: 800; text-align: left;
+}
+.milestones-btn b { margin-left: auto; background: #f5c542; color: #4a2c05; border-radius: 999px; padding: 2px 12px; font-size: 17px; }
+.milestones-btn .chev { font-size: 26px; color: var(--soft); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.badge {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left;
+  border-radius: 16px; border: 2px solid var(--line); background: var(--card); box-shadow: var(--shadow);
+}
+.badges.soon .badge { box-shadow: none; border-style: dashed; background: rgba(255,255,255,.92); }
+.badges.soon .badge-icon { filter: grayscale(.7); opacity: .75; }
+.badge-icon { font-size: 34px; flex: none; width: 44px; text-align: center; }
+.badge-text { flex: 1; min-width: 0; }
+.badge-text b { display: block; font-size: 18px; }
+.badge-text small { display: block; color: var(--soft); font-size: 15px; margin-top: 2px; }
+.badge .chev { font-size: 22px; }
+.share-pic { margin-top: 8px; min-height: 200px; display: grid; place-items: center; }
+.share-pic img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 18px rgba(43,33,24,.2); }
+.share-actions .hint { margin-top: 12px; text-align: center; background: rgba(255,255,255,.92); border-radius: 14px; padding: 10px 14px; }

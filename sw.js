@@ -22,6 +22,8 @@ const FILES = [
   './js/recorder.js',
   './js/sync.js',
   './js/merge.js',
+  './js/milestones.js',
+  './js/share-card.js',
   './js/firebase-config.js',
   // js/cloud.js and js/vendor/firebase.js are saved the first time a signed-in phone loads them,
   // so phones without a family account never download Firebase.

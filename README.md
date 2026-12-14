@@ -61,6 +61,14 @@ How the two copies are put together (`js/merge.js`): a word keeps whichever copy
 
 Each family's data is in `families/{login id}` (children's names, animals, lesson types) and `families/{login id}/kids/{child id}` (words, streaks, stories and English talk). The rules let each login read and write only its own family.
 
+## Milestones and pictures to share
+
+Children earn milestones for words learned and mastered, days in a row, units finished, stories read, and English chats and minutes of talk. A new one shows up at the end of a lesson, story or talk, and every one is on the child's **My milestones** page, with the next few to aim for.
+
+Any milestone, or a summary of the child's progress, can be turned into a bright picture (1080 × 1350, made on the phone) and sent with the phone's share menu, such as WhatsApp, or saved to the gallery. The picture shows the child's first name and animal, what they did, and Tito and Lola. The message with it has a link to the setup page. Grown-ups can switch the picture buttons off under **For grown-ups** → **Milestone pictures**.
+
+Milestones earned on one phone appear on the others through the family account. Children who already had progress when milestones arrived get theirs quietly, without a pile of announcements.
+
 ## 3. Change or add words
 
 The app reads these files in the `content` folder:
@@ -139,6 +147,8 @@ Plain HTML, CSS and JavaScript modules, with no build step. The only library is 
 | `js/store.js` | saves profiles and progress on the phone, streaks, backup and restore |
 | `js/sync.js` | the family account: sign in and out, when to sync, error messages |
 | `js/merge.js` | puts a phone's progress and the account's copy together |
+| `js/milestones.js` | which milestones a child has reached, what's next, and the words for each |
+| `js/share-card.js` | draws a milestone as a picture and opens the share menu |
 | `js/cloud.js`, `js/firebase-config.js`, `js/vendor/firebase.js` | talking to Firebase |
 | `firestore.rules` | the database rules: each family login sees only its own family |
 | `js/speech.js` | the phone's Spanish, Arabic and English voices, and Chrome's speech recogniser |
