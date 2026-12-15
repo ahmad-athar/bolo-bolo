@@ -270,6 +270,9 @@ h1, h2, h3, p { margin: 0; }
   border: 3px solid #c2387e; border-radius: 18px; background: #fff0f7; color: #8a1d4f; font-size: 19px; text-align: left; box-shadow: 0 4px 0 #f2b8d6;
 }
 .char { display: block; width: 110px; height: auto; }
+/* Tito and Lola keep their own colours in dark mode (Chrome's automatic dark theme skips "only light"),
+   and a long press on them doesn't offer to save the picture. */
+img.char, img.pal { color-scheme: only light; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .char.tiny { width: 52px; flex: none; }
 .char.big { width: 120px; }
 .char-emoji { width: auto; font-size: 84px; line-height: 1; }

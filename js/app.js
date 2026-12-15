@@ -7,7 +7,7 @@ import * as store from './store.js';
 import { buildSession, poolFor } from './lesson.js';
 import { grade, introduce, isMastered, isLearned, isDue } from './srs.js';
 import { speak, stopSpeaking, initVoices, voiceInfo, canListen, listen, setEnglish } from './speech.js';
-import { characterHTML, castInfo, castKey } from './characters.js';
+import { characterHTML, characterSrc, castInfo, castKey } from './characters.js';
 import { esc, checkTyped, checkSpoken } from './text.js';
 import { initTalk, talkHomeHTML, talkAction, stopTalk, endPlan, talkParentsHTML, fillRecordings } from './talk-ui.js';
 import { deleteRecordings, renameRecordings } from './recorder.js';
@@ -17,6 +17,7 @@ import { sameName } from './merge.js';
 import { drawCard, sharePicture, savePicture, canShareImages, SETUP_PAGE } from './share-card.js';
 
 const app = document.getElementById('app');
+document.querySelectorAll('img[data-char]').forEach(img => { img.src = characterSrc(img.dataset.char); });
 const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐨', '🦄', '🐧'];
 
 // Inside another page (such as a preview), the microphone, downloads and offline mode are blocked.
@@ -171,13 +172,14 @@ function stats(p, K = content) {
   return { byUnit, learned, mastered, total: pool.length };
 }
 
-// The switch at the top of a child's page: Spanish, Arabic or English talk.
+// The switch at the top of a child's page, in this order: English talk, Arabic, Spanish.
+const SUBJECT_ORDER = ['talk', 'ar', 'es'];
 function subjectSwitch(subject) {
   const btn = (key, icon, label) => `
     <button class="subject${subject === key ? ' on' : ''}" data-action="subject" data-subject="${key}" aria-pressed="${subject === key}">
       <span class="subject-icon" aria-hidden="true">${icon}</span> ${label}</button>`;
-  const courses = Object.values(COURSES).filter(c => all.courses[c.id]).map(c => btn(c.id, c.icon, c.name)).join('');
-  return `<div class="subjects n${Object.keys(all.courses).length + 1}" role="group" aria-label="What to practise">${courses}${btn('talk', '🗣️', 'English talk')}</div>`;
+  const buttons = subjects().map(k => (k === 'talk' ? btn('talk', '🗣️', 'English talk') : btn(k, COURSES[k].icon, COURSES[k].name))).join('');
+  return `<div class="subjects n${subjects().length}" role="group" aria-label="What to practise">${buttons}</div>`;
 }
 
 function showChild(id) {
@@ -845,7 +847,9 @@ function showParents(message = '') {
 
 const sharingOn = () => store.settings().sharing !== false;
 const subjectName = course => (course === 'talk' ? 'English' : COURSES[course]?.name || '');
-const subjects = () => [...Object.keys(all.courses), 'talk'];
+// Courses that loaded, plus English talk, in the order of the switch. A course missing from SUBJECT_ORDER goes last.
+const subjects = () => [...SUBJECT_ORDER.filter(k => k === 'talk' || all.courses[k]),
+  ...Object.keys(all.courses).filter(k => !SUBJECT_ORDER.includes(k))];
 
 // One subject's numbers, in the shape milestones.js expects.
 function subjectStats(p, course) {
@@ -906,7 +910,7 @@ function showMilestones(id) {
   if (!p) return showPick();
   current = id;
   awardMilestones(p);
-  const subject = subjects().includes(p.subject) ? p.subject : subjects()[0];
+  const subject = subjects().includes(p.subject) ? p.subject : (all.courses.es ? 'es' : subjects()[0]);
   const date = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   const earned = Object.entries(p.badges || {})
     .map(([mid, at]) => ({ ...ms.parseId(mid), at }))

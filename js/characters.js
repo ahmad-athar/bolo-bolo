@@ -70,10 +70,25 @@ export const castInfo = who => {
   return c.svg || !who ? c : { ...c, name: who };
 };
 
+// Tito or Lola as an SVG picture address. They are shown with <img>, not drawn into the page, because
+// dark-mode add-ons such as Dark Reader recolour shapes drawn in the page and turn the two friends dark,
+// but leave pictures alone.
+const srcs = {};
+export function characterSrc(key) {
+  const c = CAST[key];
+  if (!c?.svg) return '';
+  return (srcs[key] ||= 'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c.viewBox}" width="188" height="196">${c.svg}</svg>`));
+}
+
 // A picture of a character. Decorative unless a label is given.
 export function characterHTML(who, cls = 'char', label = '') {
   const c = castInfo(who);
+  const key = castKey(who);
+  if (c.svg) {
+    const alt = label ? `alt="${label}"` : 'alt="" aria-hidden="true"';
+    return `<img class="${cls} char-${key}" src="${characterSrc(key)}" ${alt} draggable="false">`;
+  }
   const aria = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
-  if (c.svg) return `<svg class="${cls} char-${castKey(who)}" viewBox="${c.viewBox}" ${aria}>${c.svg}</svg>`;
-  return `<span class="${cls} char-emoji char-${castKey(who) || 'other'}" ${aria}>${c.emoji}</span>`;
+  return `<span class="${cls} char-emoji char-${key || 'other'}" ${aria}>${c.emoji}</span>`;
 }
