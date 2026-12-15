@@ -18,7 +18,7 @@ export const COURSES = {
     listen: 'es-MX', // what the speech recogniser listens for
     dir: 'ltr',
     column: 'Spanish', // the header of the word columns in the CSV files
-    files: { words: 'words.csv', units: 'units.csv', stories: 'stories.csv' },
+    files: { words: 'spanish-words.csv', units: 'spanish-units.csv', stories: 'spanish-stories.csv' },
     hello: '¡Hola',
     praise: [['¡Muy bien!'], ['¡Excelente!'], ['¡Bravo!'], ['¡Genial!'], ['¡Perfecto!']],
     almost: ['¡Casi!', 'Almost!'],
@@ -37,7 +37,7 @@ export const COURSES = {
     listen: 'ar-SA',
     dir: 'rtl',
     column: 'Arabic',
-    files: { words: 'ar-words.csv', units: 'ar-units.csv', stories: 'ar-stories.csv' },
+    files: { words: 'arabic-words.csv', units: 'arabic-units.csv', stories: 'arabic-stories.csv' },
     letters: true, // shows English letters under Arabic words, if the grown-ups setting is on
     hello: 'مَرْحَبًا',
     praise: [['مُمْتَاز!', 'Excellent!'], ['أَحْسَنْت!', 'Well done!'], ['رَائِع!', 'Wonderful!'], ['جَمِيلٌ جِدًّا!', 'Very good!']],

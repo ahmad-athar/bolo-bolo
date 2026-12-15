@@ -1,6 +1,6 @@
 // Keeps a copy of the app and lessons on the phone so it works offline.
 // Online, it always fetches the newest files first, so updates show up straight away.
-const CACHE = 'bolo-bolo-v1';
+const CACHE = 'bolo-bolo-v2';
 const FILES = [
   './',
   './index.html',
@@ -27,15 +27,15 @@ const FILES = [
   './js/firebase-config.js',
   // js/cloud.js and js/vendor/firebase.js are saved the first time a signed-in phone loads them,
   // so phones without a family account never download Firebase.
-  './content/words.csv',
-  './content/units.csv',
-  './content/stories.csv',
-  './content/ar-words.csv',
-  './content/ar-units.csv',
-  './content/ar-stories.csv',
-  './content/talk-chats.csv',
-  './content/talk-topics.csv',
-  './content/talk-sentences.csv',
+  './content/spanish-words.csv',
+  './content/spanish-units.csv',
+  './content/spanish-stories.csv',
+  './content/arabic-words.csv',
+  './content/arabic-units.csv',
+  './content/arabic-stories.csv',
+  './content/english-talk-chats.csv',
+  './content/english-talk-topics.csv',
+  './content/english-talk-sentences.csv',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './setup.html',

@@ -9,7 +9,7 @@ import {
 import { DAY } from '../js/srs.js';
 
 const read = f => readFileSync(new URL(`../content/${f}`, import.meta.url), 'utf8');
-const T = buildTalk(read('talk-chats.csv'), read('talk-topics.csv'), read('talk-sentences.csv'));
+const T = buildTalk(read('english-talk-chats.csv'), read('english-talk-topics.csv'), read('english-talk-sentences.csv'));
 
 test('talk content loads for both levels', () => {
   for (const mode of ['young', 'older']) {

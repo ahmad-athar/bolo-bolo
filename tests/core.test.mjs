@@ -8,9 +8,9 @@ import { newCard, introduce, grade, isMastered, DAY } from '../js/srs.js';
 import { buildSession, poolFor } from '../js/lesson.js';
 import { checkTyped, checkSpoken, speakable, canType, norm } from '../js/text.js';
 
-const words = readFileSync(new URL('../content/words.csv', import.meta.url), 'utf8');
-const units = readFileSync(new URL('../content/units.csv', import.meta.url), 'utf8');
-const stories = readFileSync(new URL('../content/stories.csv', import.meta.url), 'utf8');
+const words = readFileSync(new URL('../content/spanish-words.csv', import.meta.url), 'utf8');
+const units = readFileSync(new URL('../content/spanish-units.csv', import.meta.url), 'utf8');
+const stories = readFileSync(new URL('../content/spanish-stories.csv', import.meta.url), 'utf8');
 const content = buildContent(words, units, stories);
 
 // A repeatable random number generator, so tests give the same result every run.

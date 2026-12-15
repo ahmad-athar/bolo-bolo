@@ -11,12 +11,14 @@ import { courseLog, finishDay, currentStreak } from '../js/store.js';
 import { dayKey } from '../js/srs.js';
 
 const read = f => readFileSync(new URL(`../content/${f}`, import.meta.url), 'utf8');
-const ar = buildContent(read('ar-words.csv'), read('ar-units.csv'), read('ar-stories.csv'), COURSES.ar);
-const es = buildContent(read('words.csv'), read('units.csv'), read('stories.csv'), COURSES.es);
+const ar = buildContent(read('arabic-words.csv'), read('arabic-units.csv'), read('arabic-stories.csv'), COURSES.ar);
+const es = buildContent(read('spanish-words.csv'), read('spanish-units.csv'), read('spanish-stories.csv'), COURSES.es);
 
-test('the Arabic course loads: 12 units, words with three examples each', () => {
-  assert.equal(ar.units.length, 12);
-  assert.ok(ar.words.length >= 250, `${ar.words.length} words`);
+test('the Arabic course loads: 18 units, words with three examples each', () => {
+  assert.equal(ar.units.length, 18);
+  assert.ok(ar.words.length >= 400, `${ar.words.length} words`);
+  for (let n = 1; n <= 18; n++) assert.ok(ar.words.filter(w => w.unit === n).length >= 15, `unit ${n} has words`);
+  assert.ok(ar.words.every(w => w.examples.every(e => !/\|\s*$/.test(e.en))), 'no stray | after an English example');
   for (const w of ar.words) {
     assert.equal(w.examples.length, 3, w.target);
     assert.ok(w.examples.every(e => e.target && e.en && e.tr), w.target);
@@ -58,7 +60,7 @@ test('English letters read like Roman Urdu', () => {
   const cases = {
     'كِتَاب': 'kitaab', 'مَرْحَبًا': 'marhaban', 'شُكْرًا': 'shukran', 'السَّلَامُ عَلَيْكُم': 'as-salaamu ʿalaykum',
     'فِي الْبَيْت': 'fil-bayt', 'مَا اسْمُك؟': 'masmuk?', 'أَنَا': 'ana', 'لَا': 'laa', 'الْحَمْدُ لِلّٰه': 'al-hamdu lillah',
-    'إِلَى اللِّقَاء': 'ilal-liqaa\'', 'الِاثْنَيْن': 'al-ithnayn', 'أُمّ': 'umm', 'عِيدُ مِيلَاد': 'ʿeedu meelaad', 'هٰذَا': 'haadha',
+    'إِلَى اللِّقَاء': 'ilal-liqaa\'', 'الِاثْنَيْن': 'al-ithnayn', 'لِلسُّحُور': 'lis-suhoor', 'لِلْفُقَرَاء': 'lil-fuqaraa\'', 'أُمّ': 'umm', 'عِيدُ مِيلَاد': 'ʿeedu meelaad', 'هٰذَا': 'haadha',
   };
   for (const [a, want] of Object.entries(cases)) assert.equal(transliterate(a), want, a);
   assert.equal(transliterate('مَرْحَبًا! أَنَا تِيتُو.', null, { sentence: true }), 'Marhaban! Ana teetoo.');

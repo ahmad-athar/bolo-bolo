@@ -28,9 +28,9 @@ export async function loadContent(base = './content/') {
     if (words) courses[c.id] = buildContent(words, units, stories, c);
   });
   const [chats, topics, sentences] = await Promise.all([
-    optional('talk-chats.csv'),
-    optional('talk-topics.csv'),
-    optional('talk-sentences.csv'),
+    optional('english-talk-chats.csv'),
+    optional('english-talk-topics.csv'),
+    optional('english-talk-sentences.csv'),
     ...loads,
   ]);
   // English speaking practice (the Talk section).
@@ -50,7 +50,7 @@ export function buildContent(wordsText, unitsText = '', storiesText = '', course
         [w[`Example (${col})`], w['Example (English)']],
         [w[`Example 2 (${col})`], w['Example 2 (English)']],
         [w[`Example 3 (${col})`], w['Example 3 (English)']],
-      ].filter(([t]) => t).map(([t, en]) => ({ target: t, en: en || '', tr: sentenceLetters(t) }));
+      ].filter(([t]) => t).map(([t, en]) => ({ target: t, en: (en || '').replace(/\s*\|\s*$/, ''), tr: sentenceLetters(t) }));
       return {
         id: w['ID'],
         unit: Number(w['Unit']),

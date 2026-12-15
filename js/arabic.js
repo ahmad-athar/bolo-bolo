@@ -75,6 +75,11 @@ function wordLetters(word, joined, problems) {
     // A word starting with a plain alif (اِسْم): its vowel is dropped after a word ending in a vowel.
     if (joined) { join = true; } else out = { a: 'a', u: 'u', i: 'i' }[L[0].v] || 'i';
     i = 1;
+  } else if (L.length > 3 && L[0].c === 'ل' && L[0].v === 'i' && isArticle(1)) {
+    // li + al- drops the alif: لِلسُّحُور -> "lis-suhoor", لِلْفُقَرَاء -> "lil-fuqaraa'"
+    out = 'li' + article(1);
+    i = 2;
+    afterArticle = 2;
   } else if (L.length > 3 && PREFIX.has(L[0].c) && L[0].v && ALIF.has(L[1].c) && bare(L[1]) && isArticle(2)) {
     // wa + al- -> "wal-", bi + al- -> "bil-"
     out = SOUND[L[0].c] + L[0].v + article(2);

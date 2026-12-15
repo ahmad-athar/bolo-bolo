@@ -7,7 +7,6 @@ import * as store from './store.js';
 import { esc } from './text.js';
 
 const PAGE = 'https://ahmad-athar.github.io/bolo-bolo/setup.html';
-const CACHE = 'bolo-bolo-v1'; // the offline copy's name in sw.js
 const root = document.getElementById('setup');
 const ua = navigator.userAgent;
 const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
@@ -65,9 +64,9 @@ async function checkOffline() {
     return render();
   }
   try {
-    const cache = await caches.open(CACHE);
-    const need = ['./index.html', './js/app.js', './content/words.csv', './content/ar-words.csv', './content/talk-chats.csv'];
-    const hits = await Promise.all(need.map(u => cache.match(new URL(u, location.href).href, { ignoreSearch: true })));
+    // Looks in every cache, so a new cache name in sw.js needs no change here.
+    const need = ['./index.html', './js/app.js', './content/spanish-words.csv', './content/arabic-words.csv', './content/english-talk-chats.csv'];
+    const hits = await Promise.all(need.map(u => caches.match(new URL(u, location.href).href, { ignoreSearch: true })));
     offlineReady = hits.every(Boolean);
   } catch {
     offlineReady = false;

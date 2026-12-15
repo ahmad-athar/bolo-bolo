@@ -11,7 +11,7 @@ No ads, no accounts, no paid tier. It costs nothing to run.
 - **Any unit, any order.** Tap a unit on a child's page to start it, practise it or redo it, with its word list and story. Redoing words early doesn't upset the review schedule.
 - **English talk.** A second tab on each child's page for spoken English: chats with Tito and Lola where the child answers out loud, *Speak for 30 seconds* on a topic (the app counts the words, and the time grows to 60 and 90 seconds as they get better), and *Say it like me*, where the child copies a sentence and hears their own recording. *Start today's talk* strings one of each together, about 5 minutes. Grown-ups see minutes spoken, words per 30 seconds over time, and recordings.
 - **Works offline** once opened, except speaking practice, which needs internet.
-- **Lessons come from your spreadsheets.** The Spanish words live in `content/words.csv`, exported from the *Spanish A1 word list* Sheet, and the Arabic words in `content/ar-words.csv`, from the *Arabic word list* Sheet.
+- **Lessons come from your spreadsheets.** The Spanish words live in `content/spanish-words.csv`, exported from the *Spanish A1 word list* Sheet, and the Arabic words in `content/arabic-words.csv`, from the *Arabic word list* Sheet.
 
 ---
 
@@ -76,22 +76,22 @@ Milestones earned on one phone appear on the others through the family account. 
 
 ## 3. Change or add words
 
-The app reads these files in the `content` folder:
+The app reads these files in the `content` folder. Each name starts with the language it teaches.
 
 | File | Comes from | What it holds |
 |---|---|---|
-| `words.csv` | the *Word list* tab of the Sheet | one row per word or phrase |
-| `units.csv` | the *Units* tab of the Sheet | unit names (and goals) |
-| `stories.csv` | the *Stories* tab of the Sheet | the end-of-unit stories and their questions |
-| `ar-words.csv`, `ar-units.csv`, `ar-stories.csv` | the *Word list*, *Units* and *Stories* tabs of the Arabic Sheet | the same, for Arabic |
-| `talk-chats.csv` | edit on GitHub | English chats: one row per line Tito or Lola says |
-| `talk-topics.csv` | edit on GitHub | *Speak for 30 seconds* topics, helper questions and an example talk |
-| `talk-sentences.csv` | edit on GitHub | *Say it like me* sentences, in sets of five |
+| `spanish-words.csv` | the *Word list* tab of the *Spanish A1 word list* Sheet | one row per word or phrase |
+| `spanish-units.csv` | the *Units* tab of the Spanish Sheet | unit names (and goals) |
+| `spanish-stories.csv` | the *Stories* tab of the Spanish Sheet | the end-of-unit stories and their questions |
+| `arabic-words.csv`, `arabic-units.csv`, `arabic-stories.csv` | the *Word list*, *Units* and *Stories* tabs of the *Arabic word list* Sheet | the same, for Arabic |
+| `english-talk-chats.csv` | edit on GitHub | English chats: one row per line Tito or Lola says |
+| `english-talk-topics.csv` | edit on GitHub | *Speak for 30 seconds* topics, helper questions and an example talk |
+| `english-talk-sentences.csv` | edit on GitHub | *Say it like me* sentences, in sets of five |
 
 To update them:
 
 1. Edit the Sheet.
-2. Download the tab as a **CSV** file from the Sheet's download menu, and rename it to match the table above (for example `words.csv`, or `ar-words.csv` for Arabic).
+2. Download the tab as a **CSV** file from the Sheet's download menu, and rename it to match the table above (for example `spanish-words.csv`, or `arabic-words.csv` for Arabic). A file with any other name is ignored.
 3. On GitHub, open the `content` folder → **Add file** → **Upload files**, drop the new file in, and click **Commit changes**.
 
 Phones get the new words the next time they open the app with internet.
@@ -114,7 +114,7 @@ Rules for the Arabic word list:
 Rules for the English talk files:
 
 - **Level** is `young` (the *Pictures and sounds* child) or `older`.
-- In `talk-chats.csv`, a row with an **Example** is the child's turn: the character says **Says**, the child answers out loud, then the character says **Reply**. **Starter** is the sentence start shown to help (`My favourite colour is ___.`). **Min words** is how many words count as a full answer; **Needs** lists words that must be in it, separated by `|` (for example `please`). `{name}` becomes the child's name, and `{answer}` in **Reply with answer** becomes what the child said in the blank.
+- In `english-talk-chats.csv`, a row with an **Example** is the child's turn: the character says **Says**, the child answers out loud, then the character says **Reply**. **Starter** is the sentence start shown to help (`My favourite colour is ___.`). **Min words** is how many words count as a full answer; **Needs** lists words that must be in it, separated by `|` (for example `please`). `{name}` becomes the child's name, and `{answer}` in **Reply with answer** becomes what the child said in the blank.
 - Keep each chat, topic and set ID the same once children have started, because progress is saved by ID.
 
 ## 4. Build more with Claude Code
